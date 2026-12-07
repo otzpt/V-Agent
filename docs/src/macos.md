@@ -17,7 +17,7 @@ See the [macOS development documentation](./development/macos.md) for build inst
 
 ## System Requirements
 
-- macOS 10.15.7 (Catalina) or later
+- macOS 12.0 (Monterey) or later
 - Apple Silicon (M1/M2/M3/M4) or Intel processor
 
 V-Agent uses Metal for GPU-accelerated rendering, which is available on all supported macOS versions.

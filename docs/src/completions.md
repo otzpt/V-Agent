@@ -8,7 +8,7 @@ description: V-Agent's code completions from language servers and edit predictio
 V-Agent supports two sources for completions:
 
 1. "Code Completions" provided by Language Servers (LSPs) automatically installed by V-Agent or via [V-Agent Language Extensions](languages.md).
-2. "Edit Predictions" provided by V-Agent's own Zeta model or by external providers like [GitHub Copilot](#github-copilot).
+2. "Edit Predictions" provided by V-Agent's own Zeta model or by external providers like [GitHub Copilot](./ai/edit-prediction.md#github-copilot).
 
 ## Language Server Code Completions {#code-completions}
 

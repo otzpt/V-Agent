@@ -64,4 +64,5 @@ shfmt --version
 ## See also:
 
 - [V-Agent Docs: Language Support: Bash](./bash.md)
+- [V-Agent Docs: Language Support: Env](./env.md)
 - [V-Agent Docs: Language Support: Fish](./fish.md)

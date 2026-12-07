@@ -36,6 +36,9 @@ Clone the [V-Agent repository](https://github.com/zed-industries/zed).
   brew install cmake
   ```
 
+Release bundling with `script/bundle-mac` requires the macOS 26 SDK or newer, provided by Xcode 26 or newer.
+The bundled app requires macOS 12.0 (Monterey) or later.
+
 ## Building V-Agent from Source
 
 Once you have the dependencies installed, you can build V-Agent using [Cargo](https://doc.rust-lang.org/cargo/).
@@ -74,7 +77,7 @@ You must grant Screen Recording permission to your terminal:
 ### Running Visual Tests
 
 ```sh
-cargo run -p zed --bin zed_visual_test_runner --features visual-tests
+cargo run -p zed --bin zed-visual-test-runner --features visual-tests
 ```
 
 ### Baseline Images
@@ -89,7 +92,7 @@ Before making any UI changes, generate baseline images from a known-good state:
 
 ```sh
 git checkout origin/main
-UPDATE_BASELINE=1 cargo run -p zed --bin zed_visual_test_runner --features visual-tests
+UPDATE_BASELINE=1 cargo run -p zed --bin zed-visual-test-runner --features visual-tests
 git checkout -
 ```
 
@@ -100,11 +103,34 @@ This creates baselines that reflect the current expected UI.
 When UI changes are intentional, update the baseline images after your changes:
 
 ```sh
-UPDATE_BASELINE=1 cargo run -p zed --bin zed_visual_test_runner --features visual-tests
+UPDATE_BASELINE=1 cargo run -p zed --bin zed-visual-test-runner --features visual-tests
 ```
 
 > **Note:** In the future, baselines may be stored externally. For now, they
 > remain local-only to keep the git repository lightweight.
+
+## Sampling released builds
+
+How to get a CPU profile from a released (non-dev) V-Agent instance.
+Use this when V-Agent is using a lot of CPU.
+
+Released macOS binaries are stripped of local symbols, so `sample` and Instruments show raw addresses for most frames.
+V-Agent releases do not archive their debug symbols, so those addresses cannot be resolved later.
+
+### During the incident
+
+- Find the process ID of V-Agent (for example with Activity Monitor or `pgrep -l zed`).
+- Run `sample <pid> 10 -f zed-sample.txt`.
+- Get the exact build: type {#action zed::About} in the command palette and copy the version and commit.
+
+Attach the `zed-sample.txt` file to your bug report together with the exact version.
+
+### Later
+
+This step is for whoever is investigating the report.
+
+The sample still shows the call structure and any frames from system libraries.
+For fully symbolicated frames, reproduce the problem on a build with symbols, such as a debug build from `cargo run`, and run `sample` against that process.
 
 ## Troubleshooting
 

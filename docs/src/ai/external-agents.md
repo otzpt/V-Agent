@@ -124,16 +124,16 @@ You can also create keybindings for specific agents with {#action agent::NewExte
 
 External Agents run as separate processes that communicate with V-Agent over ACP. This creates a boundary between V-Agent configuration and agent-native configuration.
 
-| Capability                       | Behavior in External Agent threads                                                             |
-| -------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Model/provider config            | Usually owned by the External Agent                                                            |
-| Auth/API keys/subscriptions      | Usually owned by the External Agent                                                            |
-| V-Agent Agent profiles           | Do not apply unless the integration says otherwise                                             |
-| V-Agent Skills                   | Do not apply as V-Agent Skills                                                                 |
-| Native agent skills/instructions | Depends on the agent                                                                           |
-| V-Agent MCP servers              | May be forwarded over ACP                                                                      |
-| Native MCP config                | May also be read by the agent                                                                  |
-| Tool permissions                 | V-Agent ACP/tool forwarding permissions may apply; native tool permissions depend on the agent |
+| Capability                                    | Behavior in External Agent threads                                                             |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Model/provider config                         | Usually owned by the External Agent                                                            |
+| Auth/API keys/subscriptions                   | Usually owned by the External Agent                                                            |
+| [V-Agent Agent profiles](./agent-profiles.md) | Do not apply unless the integration says otherwise                                             |
+| V-Agent Skills                                | Do not apply as V-Agent Skills                                                                 |
+| Native agent skills/instructions              | Depends on the agent                                                                           |
+| V-Agent MCP servers                           | May be forwarded over ACP                                                                      |
+| Native MCP config                             | May also be read by the agent                                                                  |
+| Tool permissions                              | V-Agent ACP/tool forwarding permissions may apply; native tool permissions depend on the agent |
 
 For V-Agent's native agent configuration, see [V-Agent Agent](./zed-agent.md).
 

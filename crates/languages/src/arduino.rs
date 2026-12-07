@@ -3,8 +3,9 @@ use async_trait::async_trait;
 use collections::HashMap;
 use futures::StreamExt as _;
 use gpui::{App, AppContext as _, AsyncApp, Entity, Task};
-use http_client::github::{AssetKind, GitHubLspBinaryVersion, latest_github_release};
-use http_client::github_download::download_server_binary;
+use github_releases::{
+    AssetKind, GitHubLspBinaryVersion, download_server_binary, latest_github_release,
+};
 use language::{
     Buffer, CodeLabel, ContextLocation, ContextProvider, Language, LanguageToolchainStore,
     LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain,
@@ -525,7 +526,8 @@ impl LspInstaller for ArduinoLspAdapter {
                     AssetKind::TarGz
                 };
                 download_server_binary(
-                    &*delegate.http_client(),
+                    delegate.background_executor(),
+                    delegate.http_client(),
                     &version.url,
                     version.digest.as_deref(),
                     &version_dir,
@@ -653,7 +655,9 @@ mod tests {
         let grammar = language.grammar().unwrap();
         let source = "void setup() {\n  Serial.begin(9600);\n  mySerial.begin(4800);\n  \
                       pinMode(LED_BUILTIN, OUTPUT);\n  helper();\n}\n";
-        let runs = language.highlight_text(&Rope::from(source), 0..source.len());
+        let runs: Vec<_> = language
+            .highlight_text(&Rope::from(source), 0..source.len())
+            .collect();
         let highlight_of = |word: &str| {
             let start = source.find(word).unwrap();
             runs.iter()
