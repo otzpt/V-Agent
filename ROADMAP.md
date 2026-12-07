@@ -540,8 +540,9 @@ the app.
 
 Upstream `.rules` now carries a "HARD RULE" telling agents to prepend a
 review banner to `README.md` whenever source files change (upstream commits
-`9b5b58607b`, `2890c340e0`). It came in with this sync and was not applied.
-Whether the fork keeps that rule is an open decision.
+`9b5b58607b`, `2890c340e0`). It came in with this sync and is kept: the
+banner was added to `README.md` after the sync commit, and stays until a human
+has reviewed the branch and removes it by hand.
 
 Next: upstream stable is `v1.31.0`.
 
