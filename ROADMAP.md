@@ -379,7 +379,7 @@ Remaining: verify against a real Fedora install — the binary is built on
 Ubuntu 22.04, so the generated glibc/soname requires must resolve on Fedora,
 which has not been tested on a real system yet.
 
-## Upstream sync: synced to v1.16.3 (2026-10-10; v1.16.2 was 2026-09-14)
+## Upstream sync: synced to v1.28.1 (2026-12-07; v1.16.3 was 2026-10-10)
 
 Synced to `v1.16.2` (`a5faebb646a0`, see `CREDITS.md`), up from `v1.16.1`
 (`eb8e1c8b5502`), one stable tag at a time per this file's convention, using
@@ -479,6 +479,71 @@ between `v1.16.2` and `v1.17.2`, and a subject search of that range finds only
 the Wasmtime sandbox fix the fork already has. That search is not a security
 review. Taking `v1.17.2` needs those conflicts resolved by hand and a full
 `cargo check --workspace --all-targets` plus tests; not started.
+
+### v1.28.1 (2026-12-07)
+
+Synced from `v1.16.3` (`03e2e21e3094`) to `v1.28.1` (`e8bc16acee5a`) in one
+step, breaking the one-tag-at-a-time convention: 1238 upstream commits, 1724
+files. The fork was eleven minor releases behind, and walking every tag would
+have repeated most conflicts once per tag. The merge is a three-way
+`git merge-tree --merge-base=03e2e21e3094` (a plain `git merge` failed on a
+lazy blob fetch in this blob-filtered clone), so there is no merge commit.
+
+83 files conflicted (41 docs pages, 42 others). All 81 files the fork had
+deleted stay deleted (71 of them still exist upstream), and four new
+upstream workflows (`community_pr_cleanup`, `maintainer_edits_nudge`,
+`welcome_first_contribution`, `wezel`, plus `.wezel/`'s experiment file) were
+left out because they would run on this repository's GitHub. Resolution:
+
+- Code and settings (42 files): each file was resolved against `git diff v1.16.3 HEAD`
+  (fork intent) and the upstream log for that file, then every resolution was
+  re-read as a diff against `v1.28.1`. Every remaining deviation from upstream
+  is a fork change: the rebrand, removed Zed account / plan / trial / telemetry
+  UI (`agent_panel.rs`, `page_data.rs`, `ai_onboarding`), DCR-only MCP OAuth
+  (`context_server/src/oauth.rs`, now with upstream's new `scope` field), the
+  413 per-minute-quota handling re-applied on top of upstream's new
+  `ProviderErrorCategory` (`language_model_core.rs`, with a test), `/model`
+  `/effort` `/clear` and thinking-block timing (`thread_view.rs`,
+  `entry_view_state.rs`), the FreeBSD `scap` cfg (`gpui/src/platform.rs`), and
+  the Gemini thinking-level fixes (`google_ai`).
+- Upstream moved extension suggestions into a new `crates/extension_suggest`
+  crate and deleted `crates/extensions_ui/src/extension_suggest.rs`. The fork's
+  entries (assembly, devicetree, kconfig, linkerscript, pioasm, platformio) and
+  its two test assertions were ported to the new crate.
+- `assets/settings/default.json`: parses as JSONC with no duplicate keys;
+  pyright-first Python servers, telemetry off, `auto_update: false`,
+  `format_on_save: "off"`, agent dock right, and the Lean profile all survived.
+- Docs (41 pages): 27 were resolved per page against the fork's rebrand and
+  then checked for missed rebrands and truncation. The other 14 were merged as
+  `rebrand(base)`, the fork's page, `rebrand(v1.28.1)`, so only real conflicts
+  remained (8 hunks, resolved by hand: fork's install and uninstall text in
+  `linux.md`, Pyrefly added under pyright-first in `python.md`, upstream's
+  tables in `migrate/`, the sign-in and user-menu keys dropped from
+  `visual-customization.md`).
+
+Checks: no file the fork never touched differs from `v1.28.1` except the items
+above. `crates/agent/src/templates/system_prompt.hbs` is the fork's
+(sha256 `6633bf18...`); upstream did not change it in this range. Wasmtime is
+48.0.7, same as upstream. The Stable extension API range is unchanged at
+0.0.1 to 0.7.0.
+
+**Build-verified**: `cargo check --workspace --all-targets` exits 0 with 0
+warnings, on the toolchain `rust-toolchain.toml` now pins (1.98.1).
+**Tested**: `cargo test --no-fail-fast` on the crates with hand-resolved
+conflicts (`context_server`, `language_model_core`, `extension_suggest`,
+`google_ai`, `open_router`, `settings`, `settings_content`,
+`auto_update_helper`): 316 passed, 1 ignored. That needed one fix:
+`test_settings_store_basic` still expected `auto_update: true` and had been
+failing since `bbf1eced6e` turned the default off (fixed in the follow-up
+commit). Not run: the other crates' tests, clippy, a release build, launching
+the app.
+
+Upstream `.rules` now carries a "HARD RULE" telling agents to prepend a
+review banner to `README.md` whenever source files change (upstream commits
+`9b5b58607b`, `2890c340e0`). It came in with this sync and was not applied.
+Whether the fork keeps that rule is an open decision.
+
+Next: upstream stable is `v1.31.0`.
 
 ## Other tracked items (not blocking use)
 
