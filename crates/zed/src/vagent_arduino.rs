@@ -16,8 +16,9 @@ use db::kvp::KeyValueStore;
 use editor::{Editor, actions::RestartLanguageServer};
 use fuzzy::{StringMatch, StringMatchCandidate, match_strings};
 use gpui::{
-    AnyElement, AnyWindowHandle, App, AppContext as _, Context, DismissEvent, Entity, EventEmitter,
-    FocusHandle, Focusable, Global, Subscription, Task, TaskExt as _, WeakEntity, Window, actions,
+    Action, AnyElement, AnyWindowHandle, App, AppContext as _, Context, DismissEvent, Entity,
+    EventEmitter, FocusHandle, Focusable, Global, Subscription, Task, TaskExt as _, WeakEntity,
+    Window, actions,
 };
 use languages::arduino::{self, DetectedBoard, KnownBoard};
 use picker::{Picker, PickerDelegate};
@@ -324,12 +325,13 @@ pub(crate) fn refresh(sketch: &Sketch, cx: &mut App) {
 
 /// Attaches a board to the sketch with `arduino-cli board attach`. `window` is
 /// where to restart the Arduino language server afterwards, so it picks up
-/// the new board.
+/// the new board, and where `then` runs once the board is attached.
 fn attach(
     sketch: &Sketch,
     fqbn: Option<String>,
     port: Option<String>,
     window: Option<AnyWindowHandle>,
+    then: Option<Command>,
     cx: &mut App,
 ) {
     let Some(state) = state(cx) else {
@@ -371,6 +373,15 @@ fn attach(
                 window
                     .update(cx, |_, window, cx| {
                         window.dispatch_action(Box::new(RestartLanguageServer), cx)
+                    })
+                    .log_err();
+            }
+            if let Some(window) = window
+                && let Some(command) = then
+            {
+                window
+                    .update(cx, |_, window, cx| {
+                        window.dispatch_action(command.action(), cx)
                     })
                     .log_err();
             }
@@ -492,6 +503,7 @@ fn board_menu(sketch: &Sketch, window: &mut Window, cx: &mut App) -> Entity<Cont
                         Some(fqbn.clone()),
                         Some(board.port.clone()),
                         Some(window.window_handle()),
+                        None,
                         cx,
                     ),
                     // Clones with a CH340-style USB chip are not recognised,
@@ -530,6 +542,16 @@ enum Command {
     Verify,
     Upload,
     SerialMonitor,
+}
+
+impl Command {
+    fn action(self) -> Box<dyn Action> {
+        match self {
+            Command::Verify => Box::new(ArduinoVerify),
+            Command::Upload => Box::new(ArduinoUpload),
+            Command::SerialMonitor => Box::new(ArduinoSerialMonitor),
+        }
+    }
 }
 
 pub(crate) fn upload(workspace: &mut Workspace, window: &mut Window, cx: &mut Context<Workspace>) {
@@ -580,8 +602,9 @@ fn run(
     };
     let (fqbn, port) = state.read(cx).board_for(&sketch);
     if fqbn.is_none() && command != Command::SerialMonitor {
-        // Like Arduino IDE 2, ask which board it is instead of failing.
-        open_board_picker(workspace, sketch, port, window, cx);
+        // Like Arduino IDE 2, ask which board it is instead of failing, then
+        // carry on with the command once it is attached.
+        open_board_picker(workspace, sketch, port, Some(command), window, cx);
         return;
     }
 
@@ -614,8 +637,6 @@ fn run(
         if let Some(baud_rate) = baud_rate {
             args.push(format!("--config=baudrate={baud_rate}"));
         }
-    } else {
-        args.push(sketch.dir.to_string_lossy().into_owned());
     }
 
     let sketch_name = sketch
@@ -629,6 +650,9 @@ fn run(
         label: format!("Arduino: {verb} {sketch_name}"),
         command: "arduino-cli".to_owned(),
         args,
+        // arduino-cli builds the sketch in its working directory. Passing the
+        // folder as `cwd` rather than as an argument keeps a folder name with
+        // shell characters in it out of the shell command line.
         cwd: Some(sketch.dir.to_string_lossy().into_owned()),
         save: SaveStrategy::All,
         ..TaskTemplate::default()
@@ -677,19 +701,20 @@ fn select_board(workspace: &mut Workspace, window: &mut Window, cx: &mut Context
     let port = state
         .update(cx, |state, _| state.picker_port.take())
         .or_else(|| state.read(cx).board_for(&sketch).1);
-    open_board_picker(workspace, sketch, port, window, cx);
+    open_board_picker(workspace, sketch, port, None, window, cx);
 }
 
 fn open_board_picker(
     workspace: &mut Workspace,
     sketch: Sketch,
     port: Option<String>,
+    then: Option<Command>,
     window: &mut Window,
     cx: &mut Context<Workspace>,
 ) {
     let workspace_handle = cx.weak_entity();
     workspace.toggle_modal(window, cx, move |window, cx| {
-        BoardPicker::new(workspace_handle, sketch, port, window, cx)
+        BoardPicker::new(workspace_handle, sketch, port, then, window, cx)
     });
 }
 
@@ -700,6 +725,7 @@ fn install_and_attach(
     sketch: Sketch,
     board: KnownBoard,
     port: Option<String>,
+    then: Option<Command>,
     window: &mut Window,
     cx: &mut App,
 ) {
@@ -723,8 +749,10 @@ fn install_and_attach(
                     if result != ScheduledTaskResult::Success {
                         return;
                     }
-                    cx.update(|_, cx| attach_by_name(sketch, board.name, port, window_handle, cx))
-                        .log_err();
+                    cx.update(|_, cx| {
+                        attach_by_name(sketch, board.name, port, window_handle, then, cx)
+                    })
+                    .log_err();
                 },
                 window,
                 cx,
@@ -738,6 +766,7 @@ fn attach_by_name(
     name: String,
     port: Option<String>,
     window: AnyWindowHandle,
+    then: Option<Command>,
     cx: &mut App,
 ) {
     cx.spawn(async move |cx| {
@@ -747,7 +776,7 @@ fn attach_by_name(
             .find(|board| board.name == name)
             .and_then(|board| board.fqbn)
             .with_context(|| format!("{name} still has no FQBN after installing its core"))?;
-        cx.update(|cx| attach(&sketch, Some(fqbn), port, Some(window), cx));
+        cx.update(|cx| attach(&sketch, Some(fqbn), port, Some(window), then, cx));
         anyhow::Ok(())
     })
     .detach_and_log_err(cx);
@@ -763,6 +792,7 @@ impl BoardPicker {
         workspace: WeakEntity<Workspace>,
         sketch: Sketch,
         port: Option<String>,
+        then: Option<Command>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -771,6 +801,7 @@ impl BoardPicker {
             workspace,
             sketch,
             port,
+            then,
             boards: Vec::new(),
             candidates: Vec::new(),
             matches: Vec::new(),
@@ -826,6 +857,8 @@ struct BoardPickerDelegate {
     workspace: WeakEntity<Workspace>,
     sketch: Sketch,
     port: Option<String>,
+    /// The command that opened the picker, run once the board is attached.
+    then: Option<Command>,
     boards: Vec<KnownBoard>,
     candidates: Vec<StringMatchCandidate>,
     matches: Vec<StringMatch>,
@@ -942,6 +975,7 @@ impl PickerDelegate for BoardPickerDelegate {
                     Some(fqbn),
                     self.port.clone(),
                     Some(window.window_handle()),
+                    self.then,
                     cx,
                 ),
                 None => install_and_attach(
@@ -949,6 +983,7 @@ impl PickerDelegate for BoardPickerDelegate {
                     self.sketch.clone(),
                     board,
                     self.port.clone(),
+                    self.then,
                     window,
                     cx,
                 ),
