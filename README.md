@@ -224,8 +224,9 @@ self-hosted repository would take.
   the release page. It never installs anything. See
   [Updating](#updating)
 - **Suggestions for embedded work**: opening an assembly (`.asm`, `.s`,
-  `.S`), Pico (`.pio`, `.mpy`) or Arduino (`.pde`) file offers the matching
-  extension and shows the icon of the language it is based on
+  `.S`) or Pico PIO (`.pio`) file offers the matching extension. MicroPython
+  (`.mpy`) files open as Python. These and old Arduino (`.pde`) sketches show
+  the icon of the language they are based on
 - **Arduino**: `.ino` sketches get Arduino IDE 2's toolbar (Verify, Upload, a
   board selector, Serial Monitor), a **Tools** menu, Arduino-aware
   completions, and extra colours for the Arduino API (see [Arduino](#arduino))
