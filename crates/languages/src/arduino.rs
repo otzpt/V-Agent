@@ -11,7 +11,7 @@ use language::{
     Buffer, CodeLabel, ContextLocation, ContextProvider, Language, LanguageToolchainStore,
     LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain,
 };
-use lsp::{LanguageServerBinary, LanguageServerName};
+use lsp::{InitializeParams, LanguageServerBinary, LanguageServerName};
 use serde::Deserialize;
 use std::{
     borrow::Cow,
@@ -591,6 +591,31 @@ impl LspAdapter for ArduinoLspAdapter {
         // The completions are clangd's, passed through.
         CLspAdapter.label_for_completion(completion, language).await
     }
+
+    fn prepare_initialize_params(
+        &self,
+        mut original: InitializeParams,
+        _: &App,
+    ) -> Result<InitializeParams> {
+        // arduino-language-server (0.7.7) hands the client's capabilities on
+        // to clangd, then cannot handle two kinds of answer they lead to: a
+        // workspace/semanticTokens/refresh request makes it panic, and a
+        // completion edit in insert/replace form fails to decode, which it
+        // treats as a lost clangd connection. Either way the server exits.
+        if let Some(workspace) = original.capabilities.workspace.as_mut() {
+            workspace.semantic_tokens = None;
+        }
+        if let Some(completion_item) = original
+            .capabilities
+            .text_document
+            .as_mut()
+            .and_then(|text_document| text_document.completion.as_mut())
+            .and_then(|completion| completion.completion_item.as_mut())
+        {
+            completion_item.insert_replace_support = None;
+        }
+        Ok(original)
+    }
 }
 
 /// The SHA-256 of `asset_name` from the release's `<tag>-checksums.txt`.
@@ -695,6 +720,42 @@ mod tests {
     use rope::Rope;
     use task::TaskContext;
     use theme::SyntaxTheme;
+
+    #[gpui::test]
+    fn test_capabilities_the_server_cannot_handle_are_removed(cx: &mut gpui::TestAppContext) {
+        let mut params = InitializeParams::default();
+        params.capabilities.workspace = Some(lsp::WorkspaceClientCapabilities {
+            semantic_tokens: Some(lsp::SemanticTokensWorkspaceClientCapabilities {
+                refresh_support: Some(true),
+            }),
+            ..Default::default()
+        });
+        params.capabilities.text_document = Some(lsp::TextDocumentClientCapabilities {
+            completion: Some(lsp::CompletionClientCapabilities {
+                completion_item: Some(lsp::CompletionItemCapability {
+                    insert_replace_support: Some(true),
+                    snippet_support: Some(true),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        let params = cx
+            .update(|cx| ArduinoLspAdapter.prepare_initialize_params(params, cx))
+            .unwrap();
+        let workspace = params.capabilities.workspace.unwrap();
+        assert!(workspace.semantic_tokens.is_none());
+        let completion_item = params
+            .capabilities
+            .text_document
+            .and_then(|text_document| text_document.completion)
+            .and_then(|completion| completion.completion_item)
+            .unwrap();
+        assert_eq!(completion_item.insert_replace_support, None);
+        // Everything else is left as the client sent it.
+        assert_eq!(completion_item.snippet_support, Some(true));
+    }
 
     #[test]
     fn test_checksum_for() {
