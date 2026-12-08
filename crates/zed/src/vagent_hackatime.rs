@@ -17,6 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use gpui::{App, Context, Entity};
 use notifications::status_toast::StatusToast;
 use ui::{Color, Icon, IconName, IconSize};
+use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
 /// Identifies V-Agent to the WakaTime API.
@@ -116,7 +117,7 @@ fn send_heartbeat(entity: String, is_write: bool) {
         .unwrap_or_default()
         .as_secs_f64();
 
-    let mut cmd = std::process::Command::new(cli);
+    let mut cmd = smol::process::Command::new(cli);
     cmd.args([
         "--entity",
         &entity,
@@ -134,14 +135,15 @@ fn send_heartbeat(entity: String, is_write: bool) {
     // api_key / api_url from ~/.wakatime.cfg.
     #[cfg(windows)]
     {
-        use std::os::windows::process::CommandExt;
+        use smol::process::windows::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         cmd.creation_flags(CREATE_NO_WINDOW);
     }
     cmd.stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null());
-    let _ = cmd.spawn();
+    // Dropping the child leaves it running; smol reaps it once it exits.
+    cmd.spawn().log_err();
 }
 
 /// Download `wakatime-cli` from the official WakaTime releases into
@@ -179,7 +181,7 @@ fn launch_cli_install() {
         if std::fs::write(&path, script).is_ok()
             && let Some(p) = path.to_str()
         {
-            let _ = std::process::Command::new("powershell")
+            smol::process::Command::new("powershell")
                 .args([
                     "-NoProfile",
                     "-ExecutionPolicy",
@@ -188,16 +190,18 @@ fn launch_cli_install() {
                     "-File",
                     p,
                 ])
-                .spawn();
+                .spawn()
+                .log_err();
         }
     }
     #[cfg(not(windows))]
     {
         // On Unix the official installer script is the documented path; open
         // the releases page rather than piping a remote script into a shell.
-        let _ = std::process::Command::new("sh")
+        smol::process::Command::new("sh")
             .args(["-c", &format!("xdg-open {WAKATIME_CLI_REPO}/releases/latest || open {WAKATIME_CLI_REPO}/releases/latest")])
-            .spawn();
+            .spawn()
+            .log_err();
     }
 }
 

@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use gpui::{App, Context, Entity};
 use notifications::status_toast::StatusToast;
 use ui::{Color, Icon, IconName, IconSize};
+use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
 /// Toolchains we already prompted about this session, keyed by [`Toolchain::key`],
@@ -131,9 +132,10 @@ fn launch_install(script: &str) {
         if std::fs::write(&path, body).is_ok()
             && let Some(p) = path.to_str()
         {
-            let _ = std::process::Command::new("cmd")
+            smol::process::Command::new("cmd")
                 .args(["/c", "start", "V-Agent Install", "cmd", "/k", p])
-                .spawn();
+                .spawn()
+                .log_err();
         }
     }
     #[cfg(not(windows))]
@@ -143,13 +145,16 @@ fn launch_install(script: &str) {
         let launched = ["x-terminal-emulator", "gnome-terminal", "konsole"]
             .iter()
             .any(|term| {
-                std::process::Command::new(term)
+                smol::process::Command::new(term)
                     .args(["-e", "sh", "-c", &format!("{script}; read -p 'Done. Press enter…'")])
                     .spawn()
                     .is_ok()
             });
         if !launched {
-            let _ = std::process::Command::new("sh").args(["-c", script]).spawn();
+            smol::process::Command::new("sh")
+                .args(["-c", script])
+                .spawn()
+                .log_err();
         }
     }
 }
