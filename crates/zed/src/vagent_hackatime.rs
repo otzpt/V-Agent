@@ -17,6 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use gpui::{App, Context, Entity};
 use notifications::status_toast::StatusToast;
 use ui::{Color, Icon, IconName, IconSize};
+use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
 /// Identifies V-Agent to the WakaTime API.
@@ -116,7 +117,8 @@ fn send_heartbeat(entity: String, is_write: bool) {
         .unwrap_or_default()
         .as_secs_f64();
 
-    let mut cmd = std::process::Command::new(cli);
+    // Also opens no console window on Windows.
+    let mut cmd = util::command::new_command(cli);
     cmd.args([
         "--entity",
         &entity,
@@ -132,22 +134,17 @@ fn send_heartbeat(entity: String, is_write: bool) {
     }
     // `wakatime-cli` infers language and project (from git) itself, and reads
     // api_key / api_url from ~/.wakatime.cfg.
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
-    cmd.stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    let _ = cmd.spawn();
+    cmd.stdin(util::command::Stdio::null())
+        .stdout(util::command::Stdio::null())
+        .stderr(util::command::Stdio::null());
+    cmd.spawn().log_err();
 }
 
 /// Download `wakatime-cli` from the official WakaTime releases into
 /// `~/.wakatime/`. Deliberately runs in a **visible** console that prints the
 /// URL and destination first — the user sees exactly what is fetched and where.
-fn launch_cli_install() {
+#[cfg_attr(windows, allow(unused_variables))]
+fn launch_cli_install(cx: &mut App) {
     #[cfg(windows)]
     {
         let Some(home) = dirs_home() else {
@@ -195,9 +192,7 @@ fn launch_cli_install() {
     {
         // On Unix the official installer script is the documented path; open
         // the releases page rather than piping a remote script into a shell.
-        let _ = std::process::Command::new("sh")
-            .args(["-c", &format!("xdg-open {WAKATIME_CLI_REPO}/releases/latest || open {WAKATIME_CLI_REPO}/releases/latest")])
-            .spawn();
+        cx.open_url(&format!("{WAKATIME_CLI_REPO}/releases/latest"));
     }
 }
 
@@ -226,7 +221,7 @@ fn prompt_install_cli(workspace: Entity<Workspace>, cx: &mut App) {
                         .color(Color::Warning),
                 )
                 .auto_dismiss(false)
-                .action("Install wakatime-cli", move |_, _| launch_cli_install())
+                .action("Install wakatime-cli", move |_, cx| launch_cli_install(cx))
                 .dismiss_button(true)
             },
         );
