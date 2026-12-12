@@ -56,6 +56,10 @@ const RUNNABLE_EXTENSIONS: &[&str] = &[
     "rb", "php", "lua", "sh",
 ];
 
+fn run_dir() -> PathBuf {
+    paths::temp_dir().join("run")
+}
+
 fn extension(file: &Path) -> Option<String> {
     Some(file.extension()?.to_str()?.to_ascii_lowercase())
 }
@@ -105,8 +109,10 @@ fn run_plan(file: &Path) -> Option<RunPlan> {
         Some(interpreter) => RunPlan::Command(format!("{interpreter} {source}")),
         None => RunPlan::MissingToolchain,
     };
-    // Compiled programs go to the temp folder so the project folder stays clean.
-    let binary = std::env::temp_dir().join("vagent-run").join(format!(
+    // Compiled programs go outside the project so its folder stays clean, and
+    // into V-Agent's per-user cache rather than the shared /tmp, where another
+    // user could create the folder first and swap the binary before it runs.
+    let binary = run_dir().join(format!(
         "{}{}",
         file.file_stem()?.to_string_lossy(),
         std::env::consts::EXE_SUFFIX
@@ -196,7 +202,7 @@ fn build_and_run(workspace: &mut Workspace, window: &mut Window, cx: &mut Contex
             return;
         }
     };
-    let output_dir = std::env::temp_dir().join("vagent-run");
+    let output_dir = run_dir();
     if let Err(error) = std::fs::create_dir_all(&output_dir) {
         show_toast(
             workspace,

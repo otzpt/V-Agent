@@ -266,7 +266,9 @@ fn maybe_prompt(workspace: Entity<Workspace>, ext: &str, cx: &mut App) {
 
     // Only prompt once per toolchain per session.
     {
-        let mut guard = PROMPTED.lock().unwrap();
+        let Ok(mut guard) = PROMPTED.lock() else {
+            return;
+        };
         let seen = guard.get_or_insert_with(HashSet::new);
         if !seen.insert(tc.key) {
             return;

@@ -21,7 +21,7 @@ use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
 /// Identifies V-Agent to the WakaTime API.
-const PLUGIN: &str = "V-Agent/1.0.0";
+const PLUGIN: &str = concat!("V-Agent/", env!("CARGO_PKG_VERSION"));
 
 /// WakaTime's convention: at most one heartbeat per file per two minutes,
 /// unless the file was just saved (a "write", which always sends).
@@ -243,7 +243,11 @@ fn track_or_prompt(entity: String, is_write: bool, workspace: &Entity<Workspace>
 }
 
 /// Absolute path of the item's file, if it has one on disk.
-fn entity_for(item: &dyn workspace::ItemHandle, workspace: &Entity<Workspace>, cx: &App) -> Option<String> {
+fn entity_for(
+    item: &dyn workspace::ItemHandle,
+    workspace: &Entity<Workspace>,
+    cx: &App,
+) -> Option<String> {
     let project_path = item.project_path(cx)?;
     let worktree = workspace
         .read(cx)

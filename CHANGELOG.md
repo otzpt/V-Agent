@@ -70,6 +70,8 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   for a port.
 - **Install wakatime-cli** on Linux opens the releases page with the system's
   URL handler instead of running `xdg-open` through `sh`.
+- Hackatime heartbeats reported the editor as `V-Agent/1.0.0` in every
+  release. They now report the version that is running.
 - `cargo clippy -p zed` failed on Linux: `vagent_hackatime.rs` and
   `vagent_toolchain.rs` called `std::process::Command`, which `clippy.toml`
   disallows. Both now use `util::command`, and a failed `wakatime-cli` start
@@ -85,6 +87,10 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   Task terminals get the project's environment and activate a detected Python
   venv first, so a repository shipping `.venv/bin/sudo` could have captured
   the password typed into the install prompt.
+- Build & Run compiles into V-Agent's per-user cache folder
+  (`~/.cache/v-agent/run` on Linux) instead of the shared `/tmp/vagent-run`.
+  On a machine with other users, one of them could create `/tmp/vagent-run`
+  first and replace the program between compiling and running it.
 
 ## 1.2.1 (2026-10-10)
 
