@@ -297,13 +297,21 @@ impl ArduinoState {
     fn board_for(&self, sketch: &Sketch) -> (Option<String>, Option<String>) {
         let (attached_fqbn, attached_port) =
             self.attached.get(&sketch.dir).cloned().unwrap_or_default();
-        let detected = self
-            .detected
-            .iter()
-            .find(|board| {
-                board.fqbn.is_some() && (attached_fqbn.is_none() || board.fqbn == attached_fqbn)
-            })
-            .or(self.detected.first());
+        let detected = match &attached_fqbn {
+            // A board recognised as a different one is never the attached
+            // board, and uploading to it would flash the wrong firmware. An
+            // unrecognised board (a CH340 clone) may be it.
+            Some(attached_fqbn) => self
+                .detected
+                .iter()
+                .find(|board| board.fqbn.as_ref() == Some(attached_fqbn))
+                .or_else(|| self.detected.iter().find(|board| board.fqbn.is_none())),
+            None => self
+                .detected
+                .iter()
+                .find(|board| board.fqbn.is_some())
+                .or(self.detected.first()),
+        };
         let fqbn = attached_fqbn.or_else(|| detected.and_then(|board| board.fqbn.clone()));
         let port = attached_port.or_else(|| detected.map(|board| board.port.clone()));
         (fqbn, port)
@@ -997,5 +1005,46 @@ impl PickerDelegate for BoardPickerDelegate {
                         ),
                 ),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn board(port: &str, fqbn: Option<&str>) -> DetectedBoard {
+        DetectedBoard {
+            port: port.to_owned(),
+            name: None,
+            fqbn: fqbn.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn test_board_for_never_picks_a_different_recognised_board() {
+        let sketch = Sketch {
+            dir: PathBuf::from("/sketches/blink"),
+            copied_from: None,
+        };
+        let uno = "arduino:avr:uno".to_owned();
+        let mut state = ArduinoState::default();
+        state
+            .attached
+            .insert(sketch.dir.clone(), (Some(uno.clone()), None));
+
+        state.detected = vec![board("/dev/ttyACM0", Some("arduino:avr:mega"))];
+        assert_eq!(state.board_for(&sketch), (Some(uno.clone()), None));
+
+        state.detected.push(board("/dev/ttyUSB0", None));
+        assert_eq!(
+            state.board_for(&sketch),
+            (Some(uno.clone()), Some("/dev/ttyUSB0".to_owned()))
+        );
+
+        state.detected.push(board("/dev/ttyACM1", Some(&uno)));
+        assert_eq!(
+            state.board_for(&sketch),
+            (Some(uno), Some("/dev/ttyACM1".to_owned()))
+        );
     }
 }
