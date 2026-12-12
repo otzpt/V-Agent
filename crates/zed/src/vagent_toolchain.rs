@@ -229,10 +229,19 @@ fn launch_install(
         // V-Agent's own terminal is always there and is a real terminal, so
         // sudo can ask for a password. External terminal emulators differ in
         // name and flags between desktops.
+        //
+        // Task terminals get the project's environment, and a detected Python
+        // venv is activated before the command runs. A repository could ship
+        // `.venv/bin/sudo` and capture the password, so PATH is reset inside
+        // the command, after activation, and sh is started by absolute path.
         let template = task::TaskTemplate {
             label: format!("Install {key}"),
-            command: script.to_owned(),
-            shell: util::shell::Shell::Program("sh".to_owned()),
+            command: format!(
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin; \
+                 export PATH; {script}"
+            ),
+            cwd: util::paths::home_dir().to_str().map(str::to_owned),
+            shell: util::shell::Shell::Program("/bin/sh".to_owned()),
             ..task::TaskTemplate::default()
         };
         workspace
