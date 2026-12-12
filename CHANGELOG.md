@@ -51,8 +51,29 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   that was never defined anywhere in the repository. It now runs the active
   file directly. The README said <kbd>F9</kbd> ran it, but F9 toggles a
   breakpoint; the README now points to the toolbar button and the menu.
+- **Install prompts for missing toolchains ran Windows commands on Linux.**
+  Opening a C, C++, Python, JavaScript, Go, Rust, Java, Ruby, PHP or Lua file
+  with no toolchain offered an Install button that ran `winget`, `scoop` or
+  `choco`. It now uses apt, dnf, pacman or xbps (the package managers
+  `install.sh` supports), with package names checked against Debian 13,
+  Ubuntu 24.04, Fedora 44, Arch and Void, and rustup for Rust. The package
+  manager lists what it will install and asks before installing. The install
+  runs in V-Agent's terminal, where sudo can ask for a password, instead of
+  trying three terminal emulators and, failing those, running with no window.
+  Windows is unchanged.
 - The missing-arduino-cli prompt on Linux tried to run `winget`. It now runs
   arduino-cli's official `install.sh` into `~/.local/bin`.
+- **Upload could flash the wrong board.** With a board chosen for a sketch but
+  no port saved, Upload used the first board plugged in, even one arduino-cli
+  recognised as a different board. It now uses a plugged-in board of the
+  chosen type, else an unrecognised one (a CH340 clone may be it), else asks
+  for a port.
+- **Install wakatime-cli** on Linux opens the releases page with the system's
+  URL handler instead of running `xdg-open` through `sh`.
+- `cargo clippy -p zed` failed on Linux: `vagent_hackatime.rs` and
+  `vagent_toolchain.rs` called `std::process::Command`, which `clippy.toml`
+  disallows. Both now use `util::command`, and a failed `wakatime-cli` start
+  is logged instead of ignored.
 
 ### Security
 
@@ -60,6 +81,10 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   ignored unless they only contain characters an FQBN or port uses, since
   `sketch.yaml` can come from someone else's project and the values reach
   shell commands.
+- Toolchain installs run with a fixed system `PATH`, from the home folder.
+  Task terminals get the project's environment and activate a detected Python
+  venv first, so a repository shipping `.venv/bin/sudo` could have captured
+  the password typed into the install prompt.
 
 ## 1.2.1 (2026-10-10)
 

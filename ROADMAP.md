@@ -367,7 +367,9 @@ conflicts (`context_server`, `language_model_core`, `extension_suggest`,
 `test_settings_store_basic` still expected `auto_update: true` and had been
 failing since `bbf1eced6e` turned the default off (fixed in the follow-up
 commit). Not run: the other crates' tests, clippy, a release build, launching
-the app.
+the app. Later (2026-12-12), on Linux: `cargo clippy -p zed --no-deps
+--all-targets` passes, and the `vagent_` tests in `crates/zed` pass. Clippy on
+the other crates is still not run.
 
 Upstream `.rules` now carries a "HARD RULE" telling agents to prepend a
 review banner to `README.md` whenever source files change (upstream commits
@@ -388,3 +390,8 @@ Next: upstream stable is `v1.31.0`.
 - `uvx` guidance for Python-based MCP servers.
 - `/model` listing configured external agents (Claude/Codex ACP) alongside
   local and BYO-key models.
+- Clippy on Windows. The Windows-only branches of `vagent_toolchain.rs`
+  (`launch_install`) and `vagent_hackatime.rs` (`launch_cli_install`) still
+  call `std::process::Command`, which `clippy.toml` disallows. Clippy on Linux
+  does not compile those branches. Clippy on Windows is expected to flag them,
+  but has not been run.
