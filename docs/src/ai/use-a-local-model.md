@@ -116,7 +116,13 @@ V-Agent automatically discovers models that Ollama has pulled. To disable autodi
 
 ### Ollama Context Length {#ollama-context}
 
-V-Agent requests to Ollama include context length as the `num_ctx` parameter. By default, V-Agent uses `4096` tokens.
+V-Agent sends the context length to Ollama as the `num_ctx` parameter. It uses the first of:
+
+1. `context_window` for all models, or `max_tokens` in `available_models` for one model.
+2. The `num_ctx` in the model's Modelfile.
+3. The context length the model was trained for, up to `131072` tokens.
+
+When a model runs out of memory while loading with the length from step 3, V-Agent halves it, down to `32768` tokens, and keeps the length that loaded until the model is pulled or rebuilt. If it still does not fit, the thread shows Ollama's error. Lengths you set in steps 1 and 2 are never changed.
 
 Set a context length for all Ollama models:
 
@@ -143,6 +149,10 @@ V-Agent sends a temperature of `1.0` to Ollama, which replaces the one saved in 
   }
 }
 ```
+
+### Thread Titles {#local-thread-titles}
+
+Unless `agent.thread_summary_model` is set, or your default model's provider has a fast model, a thread makes its title with its own model, including after you switch models. A second local model would push the first out of memory. If a title fails, the first line of your first message becomes the title, and V-Agent does not try again in that thread.
 
 ### Unloading Ollama Models {#ollama-unload}
 
