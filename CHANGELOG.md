@@ -52,6 +52,13 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 - **Ollama's default temperature is 0.3** instead of 1.0, so answers vary less
   when coding. It overrides the temperature saved in the Ollama model, as 1.0
   did. A value in `agent.model_parameters` still wins.
+- **Ollama models are unloaded when you are done with them.** V-Agent asked
+  Ollama to keep every model loaded with no time limit, so a model stayed in
+  VRAM after the app was closed. It is now unloaded when you close the app, and
+  30 seconds after you close the agent panel or the last thread using it. A
+  running answer finishes first. If V-Agent crashes, Ollama's own time limit
+  applies (5 minutes by default). Models with a `keep_alive` in
+  `available_models` are left to Ollama.
 
 ### Fixed
 

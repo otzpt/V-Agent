@@ -581,6 +581,11 @@ pub trait LanguageModelProvider: LanguageModelClient {
     fn is_authenticated(&self, cx: &App) -> bool;
     fn authenticate(&self, cx: &mut App) -> Task<Result<(), AuthenticateError>>;
     fn refresh_models(&self, _cx: &mut App) {}
+
+    /// Frees the memory of the models this provider loaded on a local server,
+    /// except those in `in_use`. Hosted providers have nothing to free.
+    fn unload_models(&self, _in_use: &[LanguageModel], _cx: &mut App) {}
+
     fn settings_view(&self, cx: &mut App) -> Option<ProviderSettingsView>;
 
     fn set_api_key(&self, _key: Option<String>, _cx: &mut App) -> Task<Result<()>> {

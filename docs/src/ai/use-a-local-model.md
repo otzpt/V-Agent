@@ -144,6 +144,28 @@ V-Agent sends a temperature of `0.3` to Ollama, which replaces the one saved in 
 }
 ```
 
+### Unloading Ollama Models {#ollama-unload}
+
+V-Agent unloads the Ollama models it used when you close the app, and 30 seconds after you close the Agent Panel or the last thread using the model. A running answer finishes first. Other programs using the same model on that server have to load it again.
+
+Otherwise, Ollama's own time limit applies, which is 5 minutes after the last request by default. To set the limit yourself, add `keep_alive` to the model in `available_models`. V-Agent then never unloads that model. Use a duration such as `"30m"`, or `-1` to keep the model loaded:
+
+```json [settings]
+{
+  "language_models": {
+    "ollama": {
+      "available_models": [
+        {
+          "name": "qwen2.5-coder",
+          "max_tokens": 32768,
+          "keep_alive": "30m"
+        }
+      ]
+    }
+  }
+}
+```
+
 ### Ollama Server Connection {#ollama-server}
 
 If your Ollama server requires a key, enter the key in the provider UI or set `OLLAMA_API_KEY`. For remote Ollama services such as Ollama Turbo, set the API URL to the remote endpoint and provide an API key.

@@ -220,7 +220,8 @@ pub struct OllamaAvailableModel {
     pub display_name: Option<String>,
     /// The Context Length parameter to the model (aka num_ctx or n_ctx)
     pub max_tokens: u64,
-    /// The number of seconds to keep the connection open after the last request
+    /// How long Ollama keeps the model loaded after the last request. When set,
+    /// V-Agent leaves unloading the model to Ollama.
     pub keep_alive: Option<KeepAlive>,
     /// Whether the model supports tools
     pub supports_tools: Option<bool>,
@@ -237,19 +238,6 @@ pub enum KeepAlive {
     Seconds(isize),
     /// Keep model alive for a fixed duration. Accepts durations like "5m", "10m", "1h", "1d", etc.
     Duration(String),
-}
-
-impl KeepAlive {
-    /// Keep model alive until a new model is loaded or until Ollama shuts down
-    pub fn indefinite() -> Self {
-        Self::Seconds(-1)
-    }
-}
-
-impl Default for KeepAlive {
-    fn default() -> Self {
-        Self::indefinite()
-    }
 }
 
 #[with_fallible_options]

@@ -1,8 +1,11 @@
 use anyhow::{Result, anyhow};
-use collections::HashMap;
+use collections::{HashMap, HashSet};
 use credentials_provider::CredentialsProvider;
 use fs::Fs;
-use futures::{FutureExt, StreamExt, future::BoxFuture};
+use futures::{
+    FutureExt, StreamExt,
+    future::{self, BoxFuture},
+};
 use futures::{Stream, TryFutureExt, stream};
 use gpui::{App, AsyncApp, Context, Entity, Task, TaskExt};
 use http_client::{CustomHeaders, HttpClient};
@@ -19,6 +22,7 @@ use menu;
 use ollama::{
     ChatMessage, ChatOptions, ChatRequest, ChatResponseDelta, OLLAMA_API_URL, OllamaFunctionCall,
     OllamaFunctionTool, OllamaToolCall, get_models, show_model, stream_chat_completion,
+    unload_model,
 };
 pub use settings::OllamaAvailableModel as AvailableModel;
 use settings::{Settings, SettingsStore, update_settings_file};
@@ -65,6 +69,9 @@ pub struct State {
     fetched_models: Vec<ollama::Model>,
     fetch_model_task: Option<Task<()>>,
     last_fetch_models_error: Option<String>,
+    /// Models V-Agent has sent requests to and is responsible for unloading.
+    /// Those with a `keep_alive` in the settings are left to Ollama.
+    loaded_models: HashSet<String>,
 }
 
 impl State {
@@ -188,6 +195,42 @@ impl State {
         })
     }
 
+    fn unload_models(
+        &mut self,
+        in_use: &[LanguageModel],
+        cx: &App,
+    ) -> impl Future<Output = ()> + Send + use<> {
+        let http_client = self.http_client.clone();
+        let api_url = OllamaLanguageModelProvider::api_url(cx);
+        let api_key = self.api_key_state.key(&api_url);
+        let extra_headers = OllamaLanguageModelProvider::settings(cx)
+            .custom_headers
+            .clone();
+        let unused_models = self
+            .loaded_models
+            .extract_if(|name| {
+                !in_use.iter().any(|model| {
+                    model.provider_id == PROVIDER_ID && model.id.0.as_ref() == name.as_str()
+                })
+            })
+            .collect::<Vec<_>>();
+
+        async move {
+            future::join_all(unused_models.iter().map(|name| async {
+                unload_model(
+                    http_client.as_ref(),
+                    &api_url,
+                    api_key.as_deref(),
+                    name,
+                    &extra_headers,
+                )
+                .await
+                .log_err();
+            }))
+            .await;
+        }
+    }
+
     fn restart_fetch_models_task(&mut self, cx: &mut Context<Self>) {
         let fetch_task = self.fetch_models(cx);
         let task = cx.spawn(async move |this, cx| {
@@ -230,6 +273,7 @@ impl OllamaLanguageModelProvider {
                                     cx,
                                 );
                                 this.fetched_models.clear();
+                                this.loaded_models.clear();
                                 this.authenticate(cx).detach();
                             }
                             cx.notify();
@@ -238,11 +282,15 @@ impl OllamaLanguageModelProvider {
                 })
                 .detach();
 
+                cx.on_app_quit(|this: &mut State, cx| this.unload_models(&[], cx))
+                    .detach();
+
                 State {
                     http_client,
                     fetched_models: Default::default(),
                     fetch_model_task: None,
                     last_fetch_models_error: None,
+                    loaded_models: HashSet::default(),
                     api_key_state: ApiKeyState::new(Self::api_url(cx), (*API_KEY_ENV_VAR).clone()),
                     credentials_provider,
                 }
@@ -401,7 +449,7 @@ impl OllamaLanguageModelProvider {
         Ok(ChatRequest {
             model: config.name.clone(),
             messages,
-            keep_alive: config.keep_alive.clone().unwrap_or_default(),
+            keep_alive: config.keep_alive.clone(),
             stream: true,
             options: Some(ChatOptions {
                 num_ctx: Some(config.max_tokens),
@@ -506,6 +554,13 @@ impl LanguageModelProvider for OllamaLanguageModelProvider {
             .update(cx, |state, cx| state.restart_fetch_models_task(cx));
     }
 
+    fn unload_models(&self, in_use: &[LanguageModel], cx: &mut App) {
+        let unload = self
+            .state
+            .update(cx, |state, cx| state.unload_models(in_use, cx));
+        cx.background_spawn(unload).detach();
+    }
+
     fn settings_view(&self, _cx: &mut App) -> Option<ProviderSettingsView> {
         let state = self.state.clone();
         Some(ProviderSettingsView::SubPage(
@@ -537,6 +592,14 @@ impl LanguageModelClient for OllamaLanguageModelProvider {
             Ok(request) => request,
             Err(error) => return async move { Err(error.into()) }.boxed(),
         };
+
+        if config.keep_alive.is_none() {
+            cx.update(|cx| {
+                self.state.update(cx, |state, _| {
+                    state.loaded_models.insert(config.name.clone());
+                })
+            });
+        }
 
         let http_client = self.http_client.clone();
         let (api_key, api_url, extra_headers) = self.state.read_with(cx, |state, cx| {
@@ -1298,6 +1361,72 @@ mod tests {
         ) -> Pin<Box<dyn std::future::Future<Output = Result<()>> + 'a>> {
             Box::pin(async { Ok(()) })
         }
+    }
+
+    #[gpui::test]
+    async fn test_unloads_only_unused_models_without_a_keep_alive_setting(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            let mut settings_store = SettingsStore::test(cx);
+            settings_store
+                .set_user_settings(
+                    r#"{"language_models": {"ollama": {
+                        "auto_discover": false,
+                        "available_models": [
+                            {"name": "used", "max_tokens": 4096},
+                            {"name": "unused", "max_tokens": 4096},
+                            {"name": "kept-by-settings", "max_tokens": 4096, "keep_alive": -1},
+                            {"name": "never-loaded", "max_tokens": 4096}
+                        ]
+                    }}}"#,
+                    cx,
+                )
+                .unwrap();
+            cx.set_global(settings_store);
+        });
+
+        let unloaded = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let http_client = http_client::FakeHttpClient::create({
+            let unloaded = unloaded.clone();
+            move |mut request| {
+                let unloaded = unloaded.clone();
+                async move {
+                    if request.uri().path() == "/api/generate" {
+                        let mut body = String::new();
+                        futures::AsyncReadExt::read_to_string(request.body_mut(), &mut body)
+                            .await?;
+                        let body: serde_json::Value = serde_json::from_str(&body)?;
+                        assert_eq!(body["keep_alive"], 0);
+                        unloaded
+                            .lock()
+                            .push(body["model"].as_str().unwrap_or_default().to_string());
+                    }
+                    Ok(http_client::Response::builder()
+                        .status(200)
+                        .body(http_client::AsyncBody::default())?)
+                }
+            }
+        });
+        let provider = cx.update(|cx| {
+            OllamaLanguageModelProvider::new(http_client, Arc::new(TestCredentialsProvider), cx)
+        });
+        let model = |name: &str| language_model(&ollama::Model::new(name, None, None, None, None));
+
+        for name in ["used", "unused", "kept-by-settings"] {
+            let stream = provider
+                .stream_completion(&model(name), Default::default(), &cx.to_async())
+                .await
+                .unwrap();
+            drop(stream);
+        }
+
+        cx.update(|cx| provider.unload_models(&[model("used")], cx));
+        cx.run_until_parked();
+        assert_eq!(std::mem::take(&mut *unloaded.lock()), ["unused"]);
+
+        cx.update(|cx| cx.shutdown());
+        assert_eq!(*unloaded.lock(), ["used"]);
     }
 
     #[gpui::test]

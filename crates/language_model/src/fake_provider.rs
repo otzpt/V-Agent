@@ -27,6 +27,7 @@ struct FakeProviderState {
     forbid_requests: bool,
     input_token_counts: VecDeque<u64>,
     input_token_count_requests: Vec<LanguageModelRequest>,
+    unload_requests: Vec<Vec<LanguageModel>>,
 }
 
 struct PendingCompletion {
@@ -80,6 +81,10 @@ impl LanguageModelProvider for FakeLanguageModelProvider {
 
     fn authenticate(&self, _: &mut App) -> Task<Result<(), AuthenticateError>> {
         Task::ready(Ok(()))
+    }
+
+    fn unload_models(&self, in_use: &[LanguageModel], _: &mut App) {
+        self.state.lock().unload_requests.push(in_use.to_vec());
     }
 
     fn settings_view(&self, _: &mut App) -> Option<crate::ProviderSettingsView> {
@@ -187,6 +192,12 @@ impl FakeLanguageModelProvider {
 
     pub fn input_token_count_requests(&self) -> Vec<LanguageModelRequest> {
         self.state.lock().input_token_count_requests.clone()
+    }
+
+    /// The models in use at each `unload_models` call since the last time this
+    /// was called.
+    pub fn take_unload_requests(&self) -> Vec<Vec<LanguageModel>> {
+        std::mem::take(&mut self.state.lock().unload_requests)
     }
 
     /// Requests still streaming, to any model, oldest first.

@@ -41,7 +41,7 @@ impl Model {
             name: name.to_owned(),
             display_name: name.strip_suffix(":latest").map(ToString::to_string),
             max_tokens: max_tokens.unwrap_or_else(|| get_max_tokens(name)),
-            keep_alive: Some(KeepAlive::indefinite()),
+            keep_alive: None,
             supports_tools,
             supports_vision,
             supports_thinking,
@@ -54,7 +54,7 @@ impl Model {
             name: name.to_owned(),
             display_name: name.strip_suffix(":latest").map(ToString::to_string),
             max_tokens: get_max_tokens(name),
-            keep_alive: Some(KeepAlive::indefinite()),
+            keep_alive: None,
             supports_tools: None,
             supports_vision: None,
             supports_thinking: None,
@@ -131,7 +131,9 @@ pub struct ChatRequest {
     pub model: String,
     pub messages: Vec<ChatMessage>,
     pub stream: bool,
-    pub keep_alive: KeepAlive,
+    /// Ollama's own time limit applies when this is not sent.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keep_alive: Option<KeepAlive>,
     pub options: Option<ChatOptions>,
     pub tools: Vec<OllamaTool>,
     pub think: Option<bool>,
@@ -399,6 +401,41 @@ pub async fn show_model(
     );
     let details: ModelShow = serde_json::from_str(body.as_str())?;
     Ok(details)
+}
+
+/// Frees the memory used by `model`. Ollama finishes any answer it is writing
+/// with the model first, and does nothing if the model is not loaded.
+pub async fn unload_model(
+    client: &dyn HttpClient,
+    api_url: &str,
+    api_key: Option<&str>,
+    model: &str,
+    extra_headers: &CustomHeaders,
+) -> Result<()> {
+    let uri = format!("{api_url}/api/generate");
+    let request = HttpRequest::builder()
+        .method(Method::POST)
+        .uri(uri)
+        .header("Content-Type", "application/json")
+        .when_some(api_key, |builder, api_key| {
+            builder.header("Authorization", format!("Bearer {api_key}"))
+        })
+        .extra_headers(extra_headers)
+        .body(AsyncBody::from(
+            serde_json::json!({ "model": model, "keep_alive": 0 }).to_string(),
+        ))?;
+
+    let mut response = client.send(request).await?;
+    let mut body = String::new();
+    response.body_mut().read_to_string(&mut body).await?;
+
+    anyhow::ensure!(
+        response.status().is_success(),
+        "Failed to unload {model} from Ollama: {} {}",
+        response.status(),
+        body,
+    );
+    Ok(())
 }
 
 #[cfg(test)]
