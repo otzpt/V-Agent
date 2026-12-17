@@ -59,6 +59,20 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
 ### Fixed
 
+- **Ollama models without a context length in their Modelfile could not
+  load.** V-Agent asked for the full length the model was trained for, 1,048,576
+  tokens for Qwen4, which does not fit on most GPUs: the first message waited
+  minutes and then failed with no explanation. V-Agent now asks for at most
+  131,072 tokens. If the model still runs out of memory, it halves that, down to
+  32,768, and remembers the length that loaded until the model is pulled again.
+  If nothing fits, the thread shows Ollama's error and does not retry. Lengths
+  set in the settings or the Modelfile are left as they are.
+- **Thread titles reloaded the thread's first model after switching models.**
+  Titles kept using the model the thread started with, so with Ollama each
+  title pushed the model in use out of memory and reloading it added about
+  two minutes after every answer. Titles now use the thread's current model
+  unless `agent.thread_summary_model` is set. A title that fails is replaced by
+  the first line of the first message instead of being retried every turn.
 - **Run > ▶ Build & Run did nothing.** It started a task named "▶ Build & Run"
   that was never defined anywhere in the repository. It now runs the active
   file directly. The README said <kbd>F9</kbd> ran it, but F9 toggles a

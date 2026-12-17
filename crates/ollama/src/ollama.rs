@@ -11,6 +11,15 @@ pub use settings_content::KeepAlive;
 
 pub const OLLAMA_API_URL: &str = "http://localhost:11434";
 
+/// The largest context V-Agent requests when neither the settings nor the
+/// Modelfile set one. Many models are trained for far more (1M tokens for
+/// Qwen4), which does not fit in the memory of most machines.
+pub const MAX_AUTOMATIC_CONTEXT: u64 = 131_072;
+
+/// The smallest context V-Agent falls back to when a model fails to load.
+/// The agent's system prompt and tools alone are about 6,300 tokens.
+pub const MIN_AUTOMATIC_CONTEXT: u64 = 32_768;
+
 #[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Model {
@@ -22,6 +31,13 @@ pub struct Model {
     pub supports_vision: Option<bool>,
     pub supports_thinking: Option<bool>,
     pub disabled: Option<String>,
+    /// Whether `max_tokens` was chosen by V-Agent rather than by the user's
+    /// settings or the Modelfile, so it may be lowered if the model fails to load.
+    #[serde(default)]
+    pub automatic_context: bool,
+    /// Identifies the model's files, to notice when it is pulled or rebuilt.
+    #[serde(default)]
+    pub digest: Option<String>,
 }
 
 fn get_max_tokens(_name: &str) -> u64 {
@@ -46,6 +62,8 @@ impl Model {
             supports_vision,
             supports_thinking,
             disabled: None,
+            automatic_context: false,
+            digest: None,
         }
     }
 
@@ -59,6 +77,8 @@ impl Model {
             supports_vision: None,
             supports_thinking: None,
             disabled: Some(reason),
+            automatic_context: false,
+            digest: None,
         }
     }
 
@@ -199,7 +219,10 @@ pub struct ModelDetails {
 #[derive(Debug)]
 pub struct ModelShow {
     pub capabilities: Vec<String>,
+    /// The context length the model was trained for.
     pub context_length: Option<u64>,
+    /// The context size set in the model's Modelfile.
+    pub num_ctx: Option<u64>,
     pub architecture: Option<String>,
 }
 
@@ -267,10 +290,10 @@ impl<'de> Deserialize<'de> for ModelShow {
                     }
                 }
 
-                let context_length = num_ctx.or(context_length);
                 Ok(ModelShow {
                     capabilities,
                     context_length,
+                    num_ctx,
                     architecture,
                 })
             }
@@ -281,6 +304,14 @@ impl<'de> Deserialize<'de> for ModelShow {
 }
 
 impl ModelShow {
+    /// The Modelfile's `num_ctx` when set, otherwise the trained context length
+    /// capped at [`MAX_AUTOMATIC_CONTEXT`].
+    pub fn context_window(&self) -> Option<u64> {
+        self.num_ctx.or(self
+            .context_length
+            .map(|length| length.min(MAX_AUTOMATIC_CONTEXT)))
+    }
+
     pub fn supports_tools(&self) -> bool {
         // .contains expects &String, which would require an additional allocation
         self.capabilities.iter().any(|v| v == "tools")
@@ -299,7 +330,7 @@ pub async fn stream_chat_completion(
     client: &dyn HttpClient,
     api_url: &str,
     api_key: Option<&str>,
-    request: ChatRequest,
+    request: &ChatRequest,
     extra_headers: &CustomHeaders,
 ) -> Result<BoxStream<'static, Result<ChatResponseDelta>>> {
     let uri = format!("{api_url}/api/chat");
@@ -311,7 +342,7 @@ pub async fn stream_chat_completion(
             builder.header("Authorization", format!("Bearer {api_key}"))
         })
         .extra_headers(extra_headers)
-        .body(AsyncBody::from(serde_json::to_string(&request)?))?;
+        .body(AsyncBody::from(serde_json::to_string(request)?))?;
 
     let mut response = client.send(request).await?;
     if response.status().is_success() {
@@ -656,7 +687,8 @@ mod tests {
 
         let result: ModelShow = serde_json::from_value(response).unwrap();
 
-        assert_eq!(result.context_length, Some(32768));
+        assert_eq!(result.num_ctx, Some(32768));
+        assert_eq!(result.context_length, Some(131072));
     }
 
     #[test]
@@ -714,6 +746,30 @@ mod tests {
         let result: ModelShow = serde_json::from_value(response).unwrap();
 
         assert_eq!(result.context_length, Some(131072));
+    }
+
+    #[test]
+    fn context_window_caps_only_the_trained_length() {
+        let context_window = |parameters: &str, trained: u64| {
+            let show: ModelShow = serde_json::from_value(serde_json::json!({
+                "parameters": parameters,
+                "model_info": {
+                    "general.architecture": "qwen4exp",
+                    "qwen4exp.context_length": trained,
+                },
+                "capabilities": ["completion"],
+            }))
+            .unwrap();
+            show.context_window()
+        };
+
+        assert_eq!(context_window("", 1_048_576), Some(131_072));
+        assert_eq!(context_window("", 8_192), Some(8_192));
+        assert_eq!(
+            context_window("num_ctx 262144", 1_048_576),
+            Some(262_144),
+            "a Modelfile num_ctx is the user's choice and is not capped"
+        );
     }
 
     #[test]

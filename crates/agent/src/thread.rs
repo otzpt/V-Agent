@@ -2100,6 +2100,13 @@ impl Thread {
             cx.emit(TokenUsageUpdated(new_usage));
         }
         self.prompt_capabilities_tx.send(new_caps).log_err();
+        if self.summarization_model.is_some() {
+            let summarization_model =
+                LanguageModelRegistry::read_global(cx).thread_summary_model_for(Some(&model), cx);
+            if summarization_model.is_some() {
+                self.set_summarization_model(summarization_model, cx);
+            }
+        }
         cx.emit(ModelChanged);
 
         for subagent in &self.running_subagents {
@@ -4264,6 +4271,14 @@ impl Thread {
                     Err(error) => {
                         let error = format!("{error:#}");
                         log::error!("{error}");
+                        // A title set here stops the next turn from asking
+                        // again. With a local model each failed try can cost
+                        // minutes of loading.
+                        if this.title.is_none()
+                            && let Some(title) = this.title_from_first_message()
+                        {
+                            this.set_title(title, cx);
+                        }
                         this.title_generation_error = Some(error.into());
                         cx.emit(TitleUpdated);
                         cx.notify();
@@ -4272,6 +4287,25 @@ impl Thread {
             });
         }));
         cx.notify();
+    }
+
+    fn title_from_first_message(&self) -> Option<SharedString> {
+        const MAX_FALLBACK_TITLE_CHARS: usize = 60;
+        let text = self
+            .messages
+            .iter()
+            .find_map(|message| match message.as_ref() {
+                Message::User(message) => {
+                    message.content.iter().find_map(|content| match content {
+                        UserMessageContent::Text(text) => {
+                            text.lines().map(str::trim).find(|line| !line.is_empty())
+                        }
+                        _ => None,
+                    })
+                }
+                _ => None,
+            })?;
+        Some(util::truncate_and_trailoff(text, MAX_FALLBACK_TITLE_CHARS).into())
     }
 
     pub fn set_title(&mut self, title: SharedString, cx: &mut Context<Self>) {

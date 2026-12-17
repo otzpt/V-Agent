@@ -936,12 +936,11 @@ impl NativeAgent {
             acp_thread
         });
 
-        let registry = LanguageModelRegistry::read_global(cx);
-        let summarization_model = registry.thread_summary_model(cx);
-
         let weak = cx.weak_entity();
         let weak_thread = thread_handle.downgrade();
         thread_handle.update(cx, |thread, cx| {
+            let summarization_model =
+                LanguageModelRegistry::read_global(cx).thread_summary_model_for(thread.model(), cx);
             thread.set_summarization_model(summarization_model, cx);
             thread.add_default_tools(
                 Rc::new(NativeThreadEnvironment {
@@ -1594,7 +1593,6 @@ impl NativeAgent {
 
         let registry = LanguageModelRegistry::read_global(cx);
         let default_model = registry.default_model();
-        let summarization_model = registry.thread_summary_model(cx);
 
         for session in self.sessions.values_mut() {
             session.thread.update(cx, |thread, cx| {
@@ -1603,7 +1601,9 @@ impl NativeAgent {
                     thread.refresh_model(provider_id, cx);
                 }
 
-                if let Some(model) = summarization_model.clone() {
+                let summarization_model = LanguageModelRegistry::read_global(cx)
+                    .thread_summary_model_for(thread.model(), cx);
+                if let Some(model) = summarization_model {
                     if thread.summarization_model().is_none()
                         || matches!(event, language_model::Event::ThreadSummaryModelChanged)
                     {
@@ -1801,9 +1801,6 @@ impl NativeAgent {
                     .projects
                     .get(&project_id)
                     .context("project state not found")?;
-                let summarization_model =
-                    LanguageModelRegistry::read_global(cx).thread_summary_model(cx);
-
                 Ok(cx.new(|cx| {
                     let mut thread = Thread::from_db(
                         id.clone(),
@@ -1814,6 +1811,8 @@ impl NativeAgent {
                         this.templates.clone(),
                         cx,
                     );
+                    let summarization_model = LanguageModelRegistry::read_global(cx)
+                        .thread_summary_model_for(thread.model(), cx);
                     thread.set_summarization_model(summarization_model, cx);
                     thread
                 }))

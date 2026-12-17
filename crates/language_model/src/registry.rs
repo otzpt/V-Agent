@@ -512,6 +512,17 @@ impl LanguageModelRegistry {
     }
 
     pub fn thread_summary_model(&self, cx: &App) -> Option<LanguageModel> {
+        self.thread_summary_model_for(None, cx)
+    }
+
+    /// The model for a thread's titles and summaries when it uses `thread_model`.
+    /// Without a configured or fast model this is the thread's own model: with
+    /// local providers any other model would unload it from memory on each title.
+    pub fn thread_summary_model_for(
+        &self,
+        thread_model: Option<&LanguageModel>,
+        cx: &App,
+    ) -> Option<LanguageModel> {
         #[cfg(debug_assertions)]
         if std::env::var("ZED_SIMULATE_NO_LLM_PROVIDER").is_ok() {
             return None;
@@ -520,6 +531,7 @@ impl LanguageModelRegistry {
         self.thread_summary_model
             .clone()
             .or_else(|| self.default_fast_model(cx))
+            .or_else(|| thread_model.cloned())
             .or_else(|| self.default_model())
     }
 
@@ -645,6 +657,30 @@ mod tests {
         assert!(SelectedModel::from_str("custom-provider").is_err());
         assert!(SelectedModel::from_str("/organization/model-name").is_err());
         assert!(SelectedModel::from_str("custom-provider/").is_err());
+    }
+
+    #[gpui::test]
+    fn test_thread_summary_model_follows_the_thread_unless_configured(cx: &mut App) {
+        let registry = cx.new(|_| LanguageModelRegistry::default());
+        let provider = Arc::new(FakeLanguageModelProvider::default());
+        let thread_model = provider.model("thread-model");
+        let configured = provider.model("configured");
+        registry.update(cx, |registry, cx| {
+            registry.register_provider(provider.clone(), cx)
+        });
+
+        let summary_model_id = |cx: &App| {
+            registry
+                .read(cx)
+                .thread_summary_model_for(Some(&thread_model), cx)
+                .map(|model| model.id)
+        };
+        assert_eq!(summary_model_id(cx), Some(thread_model.id.clone()));
+
+        registry.update(cx, |registry, cx| {
+            registry.set_thread_summary_model(Some(configured.clone()), cx)
+        });
+        assert_eq!(summary_model_id(cx), Some(configured.id.clone()));
     }
 
     #[gpui::test]
