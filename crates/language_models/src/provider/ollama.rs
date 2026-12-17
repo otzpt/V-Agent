@@ -721,6 +721,13 @@ impl LanguageModelClient for OllamaLanguageModelProvider {
                 if let Some(options) = request.options.as_mut() {
                     options.num_ctx = Some(smaller);
                 }
+                // Later requests this session, such as the title after a failed
+                // turn, start here instead of repeating the failed loads. Only a
+                // length that loads is saved to disk.
+                context_windows
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .insert(config.name.clone(), smaller);
                 lowered = true;
             };
             Ok(map_to_language_model_completion_events(stream))
@@ -1794,7 +1801,10 @@ mod tests {
         else {
             panic!("a model that never fits should fail to load");
         };
-        assert_eq!(*requested.lock(), [131_072, 65_536, 32_768]);
+        assert_eq!(
+            std::mem::take(&mut *requested.lock()),
+            [131_072, 65_536, 32_768]
+        );
         assert!(
             !error.is_transient(),
             "the thread should not retry the load"
@@ -1802,6 +1812,23 @@ mod tests {
         let message = error.to_string();
         assert!(message.contains("ran out of memory"), "{message}");
         assert!(message.contains("32768"), "{message}");
+
+        // The title request that follows a failed turn tries the smallest length only.
+        let model = cx.update(|cx| {
+            provider
+                .provided_models(cx)
+                .into_iter()
+                .find(|model| model.id.0.as_ref() == name)
+                .unwrap()
+        });
+        assert_eq!(model.max_token_count, 32_768);
+        assert!(
+            provider
+                .stream_completion(&model, Default::default(), &cx.to_async())
+                .await
+                .is_err()
+        );
+        assert_eq!(*requested.lock(), [32_768]);
     }
 
     #[test]
