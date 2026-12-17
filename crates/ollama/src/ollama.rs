@@ -727,7 +727,7 @@ mod tests {
                 images: Some(vec![base64_image.to_string()]),
             }],
             stream: false,
-            keep_alive: KeepAlive::default(),
+            keep_alive: None,
             options: None,
             think: None,
             tools: vec![],
@@ -747,7 +747,7 @@ mod tests {
                 images: None,
             }],
             stream: false,
-            keep_alive: KeepAlive::default(),
+            keep_alive: None,
             options: None,
             think: None,
             tools: vec![],
@@ -768,7 +768,7 @@ mod tests {
                 images: Some(vec![base64_image.to_string()]),
             }],
             stream: false,
-            keep_alive: KeepAlive::default(),
+            keep_alive: None,
             options: None,
             think: None,
             tools: vec![],
@@ -824,7 +824,7 @@ mod tests {
                 images: None,
             }],
             stream: true,
-            keep_alive: KeepAlive::default(),
+            keep_alive: None,
             options: Some(ChatOptions {
                 stop: Some(vec!["<|eot_id|>".to_string(), "<|end|>".to_string()]),
                 ..Default::default()
@@ -854,7 +854,7 @@ mod tests {
                 images: None,
             }],
             stream: true,
-            keep_alive: KeepAlive::default(),
+            keep_alive: None,
             options: Some(ChatOptions {
                 num_ctx: Some(4096),
                 stop: None, // No stop tokens - should be omitted from JSON
