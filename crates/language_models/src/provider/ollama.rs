@@ -414,7 +414,7 @@ impl OllamaLanguageModelProvider {
                 } else {
                     Some(request.stop)
                 },
-                temperature: request.temperature.or(Some(1.0)),
+                temperature: request.temperature.or(Some(0.3)),
                 ..Default::default()
             }),
             think: config
@@ -1248,6 +1248,25 @@ mod tests {
             "3b model should have its own display_name"
         );
         assert_eq!(model_3b.max_tokens, 6000);
+    }
+
+    #[test]
+    fn test_temperature_defaults_to_a_low_value_and_can_be_overridden() {
+        let temperature = |requested| {
+            let request = LanguageModelRequest {
+                temperature: requested,
+                ..Default::default()
+            };
+            let config = ollama::Model::new("model", None, None, None, None);
+            OllamaLanguageModelProvider::to_ollama_request(&config, request)
+                .unwrap()
+                .options
+                .unwrap()
+                .temperature
+        };
+
+        assert_eq!(temperature(None), Some(0.3));
+        assert_eq!(temperature(Some(0.8)), Some(0.8));
     }
 
     struct TestCredentialsProvider;

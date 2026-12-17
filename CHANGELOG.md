@@ -47,6 +47,12 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   Lua and shell scripts. If none is installed, it offers to install one. On a
   sketch, Build & Run uploads.
 
+### Changed
+
+- **Ollama's default temperature is 0.3** instead of 1.0, so answers vary less
+  when coding. It overrides the temperature saved in the Ollama model, as 1.0
+  did. A value in `agent.model_parameters` still wins.
+
 ### Fixed
 
 - **Run > ▶ Build & Run did nothing.** It started a task named "▶ Build & Run"

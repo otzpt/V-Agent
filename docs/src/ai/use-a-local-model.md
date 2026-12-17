@@ -132,6 +132,20 @@ Set a context length for all Ollama models:
 
 You can also configure context length per model with `max_tokens` in `available_models`.
 
+### Ollama Temperature {#ollama-temperature}
+
+V-Agent sends a temperature of `0.3` to Ollama, which replaces the one saved in the Ollama model. To use another value:
+
+```json [settings]
+{
+  "agent": {
+    "model_parameters": [{ "provider": "ollama", "temperature": 0.8 }]
+  }
+}
+```
+
+### Ollama Server Connection {#ollama-server}
+
 If your Ollama server requires a key, enter the key in the provider UI or set `OLLAMA_API_KEY`. For remote Ollama services such as Ollama Turbo, set the API URL to the remote endpoint and provide an API key.
 
 ## LM Studio {#lm-studio}
