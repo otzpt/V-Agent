@@ -134,7 +134,7 @@ You can also configure context length per model with `max_tokens` in `available_
 
 ### Ollama Temperature {#ollama-temperature}
 
-V-Agent sends a temperature of `0.3` to Ollama, which replaces the one saved in the Ollama model. To use another value:
+V-Agent sends a temperature of `1.0` to Ollama, which replaces the one saved in the Ollama model. To use another value:
 
 ```json [settings]
 {

@@ -462,7 +462,7 @@ impl OllamaLanguageModelProvider {
                 } else {
                     Some(request.stop)
                 },
-                temperature: request.temperature.or(Some(0.3)),
+                temperature: request.temperature.or(Some(1.0)),
                 ..Default::default()
             }),
             think: config
@@ -1314,7 +1314,7 @@ mod tests {
     }
 
     #[test]
-    fn test_temperature_defaults_to_a_low_value_and_can_be_overridden() {
+    fn test_temperature_defaults_to_one_and_can_be_overridden() {
         let temperature = |requested| {
             let request = LanguageModelRequest {
                 temperature: requested,
@@ -1328,7 +1328,7 @@ mod tests {
                 .temperature
         };
 
-        assert_eq!(temperature(None), Some(0.3));
+        assert_eq!(temperature(None), Some(1.0));
         assert_eq!(temperature(Some(0.8)), Some(0.8));
     }
 
