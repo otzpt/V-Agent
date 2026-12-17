@@ -232,18 +232,16 @@ Packaged and Vulkan-verified in 1.1.2 (see CHANGELOG.md). Upstream inclusion
 in `void-packages` is the step left, and it is an adoption problem rather than
 a technical one.
 
-**The glibc floor in this repository is wrong.** README.md, docs/src/linux.md
-and docs/src/installation.md all state glibc >= 2.31, inherited from upstream
-Zed. MEASURED on the v1.1.1 release binary (sha256 verified against the release
-asset): `objdump -T` reports non-weak `__libc_start_main@GLIBC_2.34` and
+**The glibc floor is 2.35.** README.md, docs/src/linux.md,
+docs/src/installation.md, the Void docs and the `.xbps` dependency
+(`glibc>=2.35_1`) all state it; upstream Zed's docs said 2.31. MEASURED on the
+v1.1.1 release binary (sha256 verified against the release asset):
+`objdump -T` reports non-weak `__libc_start_main@GLIBC_2.34` and
 `hypot@GLIBC_2.35`, so it cannot start below 2.35. The release workflow builds
-on `ubuntu-22.04`, which ships glibc 2.35, so the floor tracks the runner.
-Upstream's 2.31 may well be correct for upstream's own binaries; it is not
-correct for ours. Only the Void package and its docs were corrected here,
-because the repository-wide fix is a decision rather than an edit: either
-restate the requirement as 2.35 everywhere, or move the Linux build to an older
-runner or a sysroot so 2.31 becomes true again. Ubuntu 20.04 runners are
-retired, so the second option means a container or `cargo-zigbuild`.
+on `ubuntu-22.04`, which ships glibc 2.35, so the floor tracks the runner:
+moving the runner means re-measuring and updating every place above. Getting
+back to 2.31 would need a container or `cargo-zigbuild`, since Ubuntu 20.04
+runners are retired.
 
 Notes for whoever touches this next:
 

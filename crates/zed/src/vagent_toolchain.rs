@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use gpui::{App, Context, Entity, WeakEntity, Window};
 use notifications::status_toast::StatusToast;
 use ui::{Color, Icon, IconName, IconSize};
+use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
 /// Toolchains we already prompted about this session, keyed by [`Toolchain::key`],
@@ -218,14 +219,14 @@ fn launch_install(
         if std::fs::write(&path, body).is_ok()
             && let Some(p) = path.to_str()
         {
-            let _ = std::process::Command::new("cmd")
+            smol::process::Command::new("cmd")
                 .args(["/c", "start", "V-Agent Install", "cmd", "/k", p])
-                .spawn();
+                .spawn()
+                .log_err();
         }
     }
     #[cfg(not(windows))]
     {
-        use util::ResultExt as _;
         // V-Agent's own terminal is always there and is a real terminal, so
         // sudo can ask for a password. External terminal emulators differ in
         // name and flags between desktops.

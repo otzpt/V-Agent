@@ -1,16 +1,17 @@
 use anyhow::{Context as _, Result, bail};
 use async_trait::async_trait;
 use collections::HashMap;
-use futures::StreamExt as _;
-use gpui::{App, AppContext as _, AsyncApp, Entity, Task};
+use futures::{AsyncReadExt as _, StreamExt as _};
 use github_releases::{
-    AssetKind, GitHubLspBinaryVersion, download_server_binary, latest_github_release,
+    AssetKind, GitHubLspBinaryVersion, GithubRelease, download_server_binary, latest_github_release,
 };
+use gpui::{App, AppContext as _, AsyncApp, Entity, Task};
+use http_client::{AsyncBody, HttpClient};
 use language::{
     Buffer, CodeLabel, ContextLocation, ContextProvider, Language, LanguageToolchainStore,
     LspAdapter, LspAdapterDelegate, LspInstaller, Toolchain,
 };
-use lsp::{LanguageServerBinary, LanguageServerName};
+use lsp::{InitializeParams, LanguageServerBinary, LanguageServerName};
 use serde::Deserialize;
 use std::{
     borrow::Cow,
@@ -501,10 +502,17 @@ impl LspInstaller for ArduinoLspAdapter {
             .iter()
             .find(|asset| asset.name == asset_name)
             .with_context(|| format!("no asset found matching {asset_name:?}"))?;
+        // Its releases have no GitHub asset digest (0.7.7 has none), and
+        // without one the download is not verified, so the hash comes from
+        // the checksums file published with the release instead.
+        let digest = match &asset.digest {
+            Some(digest) => digest.clone(),
+            None => release_checksum(&release, &asset_name, delegate.http_client()).await?,
+        };
         Ok(GitHubLspBinaryVersion {
             name: release.tag_name,
             url: asset.browser_download_url.clone(),
-            digest: asset.digest.clone(),
+            digest: Some(digest),
         })
     }
 
@@ -583,6 +591,81 @@ impl LspAdapter for ArduinoLspAdapter {
         // The completions are clangd's, passed through.
         CLspAdapter.label_for_completion(completion, language).await
     }
+
+    fn prepare_initialize_params(
+        &self,
+        mut original: InitializeParams,
+        _: &App,
+    ) -> Result<InitializeParams> {
+        // arduino-language-server (0.7.7) hands the client's capabilities on
+        // to clangd, then cannot handle two kinds of answer they lead to: a
+        // workspace/semanticTokens/refresh request makes it panic, and a
+        // completion edit in insert/replace form fails to decode, which it
+        // treats as a lost clangd connection. Either way the server exits.
+        if let Some(workspace) = original.capabilities.workspace.as_mut() {
+            workspace.semantic_tokens = None;
+        }
+        if let Some(completion_item) = original
+            .capabilities
+            .text_document
+            .as_mut()
+            .and_then(|text_document| text_document.completion.as_mut())
+            .and_then(|completion| completion.completion_item.as_mut())
+        {
+            completion_item.insert_replace_support = None;
+        }
+        Ok(original)
+    }
+}
+
+/// The SHA-256 of `asset_name` from the release's `<tag>-checksums.txt`.
+async fn release_checksum(
+    release: &GithubRelease,
+    asset_name: &str,
+    http_client: Arc<dyn HttpClient>,
+) -> Result<String> {
+    let checksums_name = format!("{}-checksums.txt", release.tag_name);
+    let checksums_asset = release
+        .assets
+        .iter()
+        .find(|asset| asset.name == checksums_name)
+        .with_context(|| {
+            format!("{asset_name} has no digest and the release has no {checksums_name}")
+        })?;
+    let mut response = http_client
+        .get(
+            &checksums_asset.browser_download_url,
+            AsyncBody::default(),
+            true,
+        )
+        .await
+        .with_context(|| format!("downloading {checksums_name}"))?;
+    anyhow::ensure!(
+        response.status().is_success(),
+        "downloading {checksums_name}: status {}",
+        response.status()
+    );
+    let mut checksums = String::new();
+    response
+        .body_mut()
+        .read_to_string(&mut checksums)
+        .await
+        .with_context(|| format!("reading {checksums_name}"))?;
+    checksum_for(&checksums, asset_name)
+        .with_context(|| format!("{checksums_name} has no SHA-256 for {asset_name}"))
+}
+
+/// Finds `asset_name` in `sha256sum` output ("<hash>  <name>" per line).
+fn checksum_for(checksums: &str, asset_name: &str) -> Option<String> {
+    checksums.lines().find_map(|line| {
+        let mut fields = line.split_whitespace();
+        let hash = fields.next()?;
+        let name = fields.next()?.trim_start_matches('*');
+        (name == asset_name
+            && hash.len() == 64
+            && hash.chars().all(|character| character.is_ascii_hexdigit()))
+        .then(|| hash.to_owned())
+    })
 }
 
 fn arduino_task_templates() -> TaskTemplates {
@@ -637,6 +720,76 @@ mod tests {
     use rope::Rope;
     use task::TaskContext;
     use theme::SyntaxTheme;
+
+    #[gpui::test]
+    fn test_capabilities_the_server_cannot_handle_are_removed(cx: &mut gpui::TestAppContext) {
+        let mut params = InitializeParams::default();
+        params.capabilities.workspace = Some(lsp::WorkspaceClientCapabilities {
+            semantic_tokens: Some(lsp::SemanticTokensWorkspaceClientCapabilities {
+                refresh_support: Some(true),
+            }),
+            ..Default::default()
+        });
+        params.capabilities.text_document = Some(lsp::TextDocumentClientCapabilities {
+            completion: Some(lsp::CompletionClientCapabilities {
+                completion_item: Some(lsp::CompletionItemCapability {
+                    insert_replace_support: Some(true),
+                    snippet_support: Some(true),
+                    ..Default::default()
+                }),
+                ..Default::default()
+            }),
+            ..Default::default()
+        });
+        let params = cx
+            .update(|cx| ArduinoLspAdapter.prepare_initialize_params(params, cx))
+            .unwrap();
+        let workspace = params.capabilities.workspace.unwrap();
+        assert!(workspace.semantic_tokens.is_none());
+        let completion_item = params
+            .capabilities
+            .text_document
+            .and_then(|text_document| text_document.completion)
+            .and_then(|completion| completion.completion_item)
+            .unwrap();
+        assert_eq!(completion_item.insert_replace_support, None);
+        // Everything else is left as the client sent it.
+        assert_eq!(completion_item.snippet_support, Some(true));
+    }
+
+    #[test]
+    fn test_checksum_for() {
+        let checksums = "\
+5fa42497b2e962ed31930e415de4c8324df0181431aa7e48bd90a1d62badcb3d  arduino-language-server_0.7.7_Linux_32bit.tar.gz
+a9586965f951ffe8d2c366fb0206a1fa672bec5f3b38f2a3883fcf3abada6a2e  arduino-language-server_0.7.7_Linux_64bit.tar.gz
+1b034b53b13df7e5126eccfae9b6bbfa2b99d72ebdd888812713db8347eebfea *arduino-language-server_0.7.7_Windows_64bit.zip
+not-a-hash  arduino-language-server_0.7.7_macOS_64bit.tar.gz
+";
+        assert_eq!(
+            checksum_for(
+                checksums,
+                "arduino-language-server_0.7.7_Linux_64bit.tar.gz"
+            )
+            .as_deref(),
+            Some("a9586965f951ffe8d2c366fb0206a1fa672bec5f3b38f2a3883fcf3abada6a2e")
+        );
+        // sha256sum marks binary-mode entries with '*'.
+        assert_eq!(
+            checksum_for(checksums, "arduino-language-server_0.7.7_Windows_64bit.zip").as_deref(),
+            Some("1b034b53b13df7e5126eccfae9b6bbfa2b99d72ebdd888812713db8347eebfea")
+        );
+        assert_eq!(
+            checksum_for(
+                checksums,
+                "arduino-language-server_0.7.7_macOS_64bit.tar.gz"
+            ),
+            None
+        );
+        assert_eq!(
+            checksum_for(checksums, "arduino-language-server_0.7.7_Linux"),
+            None
+        );
+    }
 
     #[test]
     fn test_arduino_highlights() {

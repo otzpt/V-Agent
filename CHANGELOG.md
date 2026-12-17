@@ -23,7 +23,8 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   - **Select Other Board…** searches every board arduino-cli knows. Boards
     whose core is not installed are marked; picking one installs the core in a
     terminal, then selects the board.
-  - With no board chosen, Verify and Upload ask for one instead of failing.
+  - With no board chosen, Verify and Upload ask for one instead of failing,
+    then carry on with the board picked.
 - **Tools menu** with Verify, Upload, Serial Monitor and Board…, and an
   **Arduino Upload for C/C++ Files** toggle (remembered between sessions).
   With it on, `.c` and `.cpp` files get the Arduino controls. arduino-cli only
@@ -32,8 +33,9 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   not changed.
 - **arduino-language-server** for `.ino` completions and diagnostics, the
   server Arduino IDE 2 uses. Downloaded on first use, together with clangd if
-  none is available. It starts for the chosen board (the Uno when none is
-  chosen) and restarts when the board changes.
+  none is available; the download is checked against the SHA-256 in the
+  release's checksums file. It starts for the chosen board (the Uno when none
+  is chosen) and restarts when the board changes.
 - **Serial monitor baud rate from the sketch.** The monitor opens at the rate
   in the first `Serial.begin(...)` instead of arduino-cli's 9600 default.
 - **Arduino tasks** (task: spawn): Upload, Compile, Serial Monitor and Install
