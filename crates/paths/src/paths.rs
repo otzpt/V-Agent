@@ -223,11 +223,11 @@ fn move_previous_dir(old: &Path, new: &Path) -> anyhow::Result<()> {
     #[cfg(unix)]
     anyhow::ensure!(
         !has_live_socket(old)?,
-        "{PREVIOUS_APP_NAME} is still open. Close it, then start {APP_NAME} again."
+        "{PREVIOUS_APP_NAME} is still open.\nClose it, then start {APP_NAME} again."
     );
     std::fs::rename(old, new).with_context(|| {
         format!(
-            "Could not move {} to {}. If {PREVIOUS_APP_NAME} is open, close it, \
+            "Could not move {} to {}.\nIf {PREVIOUS_APP_NAME} is open, close it, \
              then start {APP_NAME} again.",
             old.display(),
             new.display()

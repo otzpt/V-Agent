@@ -6332,6 +6332,8 @@ mod tests {
                 "theme_selector",
                 "toast",
                 "toolchain",
+                // Deprecated aliases from before the app was renamed.
+                "vagent",
                 "variable_list",
                 "vim",
                 "which_key",
