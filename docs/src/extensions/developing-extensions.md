@@ -1,11 +1,11 @@
 ---
 title: Developing Extensions
-description: "Create V-Agent extensions: languages, themes, debuggers, and more."
+description: "Create Codebreu extensions: languages, themes, debuggers, and more."
 ---
 
 # Developing Extensions {#developing-extensions}
 
-V-Agent extensions are Git repositories containing an `extension.toml` manifest. They can provide languages, themes, debuggers, snippets, and MCP servers.
+Codebreu extensions are Git repositories containing an `extension.toml` manifest. They can provide languages, themes, debuggers, snippets, and MCP servers.
 
 ## Extension Features {#extension-features}
 
@@ -24,23 +24,23 @@ Note that published extensions must meet our [extension publishing prerequisites
 
 ## Developing an Extension Locally
 
-Before starting to develop an extension for V-Agent, be sure to [install Rust via rustup](https://www.rust-lang.org/tools/install).
+Before starting to develop an extension for Codebreu, be sure to [install Rust via rustup](https://www.rust-lang.org/tools/install).
 
-> V-Agent uses the `wasm32-wasip2` Rust target to compile extensions. If Rust is installed via rustup, V-Agent will install the target automatically. If Rust is installed another way (e.g., via Homebrew or Nix), you must make the `wasm32-wasip2` target available yourself — for example, by adding it to the `targets` of a Nix rust-overlay or fenix toolchain.
+> Codebreu uses the `wasm32-wasip2` Rust target to compile extensions. If Rust is installed via rustup, Codebreu will install the target automatically. If Rust is installed another way (e.g., via Homebrew or Nix), you must make the `wasm32-wasip2` target available yourself — for example, by adding it to the `targets` of a Nix rust-overlay or fenix toolchain.
 
-Extensions that provide grammars additionally require the [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) to compile Tree-sitter parsers. V-Agent downloads it automatically, but you can point V-Agent at an existing installation by setting the `WASI_SDK_PATH` environment variable to its root directory (the one containing `bin/clang`).
+Extensions that provide grammars additionally require the [wasi-sdk](https://github.com/WebAssembly/wasi-sdk) to compile Tree-sitter parsers. Codebreu downloads it automatically, but you can point Codebreu at an existing installation by setting the `WASI_SDK_PATH` environment variable to its root directory (the one containing `bin/clang`).
 
-When developing an extension, you can use it in V-Agent without needing to publish it by installing it as a _dev extension_.
+When developing an extension, you can use it in Codebreu without needing to publish it by installing it as a _dev extension_.
 
 From the extensions page, click the `Install Dev Extension` button (or the {#action zed::InstallDevExtension} action) and select the directory containing your extension.
 
-If you need to troubleshoot, check V-Agent.log ({#action zed::OpenLog}) for additional output. For debug output, close and relaunch V-Agent from the command line with `v-agent` (on Windows, add `--foreground` to attach the console).
+If you need to troubleshoot, check Codebreu.log ({#action zed::OpenLog}) for additional output. For debug output, close and relaunch Codebreu from the command line with `codebreu` (on Windows, add `--foreground` to attach the console).
 
 If you already have the published version of the extension installed, the published version will be uninstalled prior to the installation of the dev extension. After successful installation, the `Extensions` page will indicate that the upstream extension is "Overridden by dev extension".
 
-## Directory Structure of a V-Agent Extension
+## Directory Structure of a Codebreu Extension
 
-A V-Agent extension is a Git repository that contains an `extension.toml`. This file must contain some
+A Codebreu extension is a Git repository that contains an `extension.toml`. This file must contain some
 basic information about the extension:
 
 ```toml
@@ -53,7 +53,7 @@ description = "Example extension"
 repository = "https://github.com/your-name/my-zed-extension"
 ```
 
-In addition to this, there are several other optional files and directories that can be used to add functionality to a V-Agent extension. An example directory structure of an extension that provides all capabilities is as follows:
+In addition to this, there are several other optional files and directories that can be used to add functionality to a Codebreu extension. An example directory structure of an extension that provides all capabilities is as follows:
 
 ```
 my-extension/
@@ -91,7 +91,7 @@ crate-type = ["cdylib"]
 zed_extension_api = "0.1.0"
 ```
 
-Use the latest version of the [`zed_extension_api`](https://crates.io/crates/zed_extension_api) available on crates.io. Make sure it's still [compatible with V-Agent versions](https://github.com/zed-industries/zed/blob/main/crates/extension_api#compatible-zed-versions) you want to support.
+Use the latest version of the [`zed_extension_api`](https://crates.io/crates/zed_extension_api) available on crates.io. Make sure it's still [compatible with Codebreu versions](https://github.com/zed-industries/zed/blob/main/crates/extension_api#compatible-zed-versions) you want to support.
 
 In the `src/lib.rs` file in your Rust crate you will need to define a struct for your extension and implement the `Extension` trait, as well as use the `register_extension!` macro to register your extension:
 
@@ -113,4 +113,4 @@ zed::register_extension!(MyExtension);
 
 ### Debugging your Rust extension
 
-`stdout`/`stderr` is forwarded directly to the V-Agent process. In order to see `println!`/`dbg!` output from your extension, you can start V-Agent in your terminal with a `--foreground` flag.
+`stdout`/`stderr` is forwarded directly to the Codebreu process. In order to see `println!`/`dbg!` output from your extension, you can start Codebreu in your terminal with a `--foreground` flag.

@@ -14,20 +14,20 @@
 
 ---
 
-title: Configuring V-Agent - Settings and Preferences
-description: Configure V-Agent with the Settings Editor, JSON files, and project-specific overrides. Covers all settings options.
+title: Configuring Codebreu - Settings and Preferences
+description: Configure Codebreu with the Settings Editor, JSON files, and project-specific overrides. Covers all settings options.
 
 ---
 
-# Configuring V-Agent
+# Configuring Codebreu
 
-This guide explains how V-Agent's settings system works, including the Settings Editor, JSON configuration files, and project-specific settings.
+This guide explains how Codebreu's settings system works, including the Settings Editor, JSON configuration files, and project-specific settings.
 
 For visual customization (themes, fonts, icons), see [Appearance](./appearance.md).
 
 ## Settings Editor {#settings-editor}
 
-The **Settings Editor** ({#kb zed::OpenSettings}) is the primary way to configure V-Agent. It provides a searchable interface where you can browse available settings, see their current values, and make changes.
+The **Settings Editor** ({#kb zed::OpenSettings}) is the primary way to configure Codebreu. It provides a searchable interface where you can browse available settings, see their current values, and make changes.
 
 To open it:
 
@@ -46,9 +46,9 @@ Your user settings apply globally across all projects. Open the file with {#kb z
 
 The file is located at:
 
-- macOS: `~/.config/v-agent/settings.json`
-- Linux: `~/.config/v-agent/settings.json` (or `$XDG_CONFIG_HOME/v-agent/settings.json`)
-- Windows: `%APPDATA%\V-Agent\settings.json`
+- macOS: `~/.config/codebreu/settings.json`
+- Linux: `~/.config/codebreu/settings.json` (or `$XDG_CONFIG_HOME/codebreu/settings.json`)
+- Windows: `%APPDATA%\Codebreu\settings.json`
 
 The syntax is JSON with support for `//` comments.
 
@@ -79,7 +79,7 @@ You can also add settings files in subdirectories for more granular control.
 
 Settings are applied in layers:
 
-1. **Default settings** — V-Agent's built-in defaults
+1. **Default settings** — Codebreu's built-in defaults
 2. **User settings** — Your global preferences
 3. **Project settings** — Project-specific overrides
 
@@ -113,7 +113,7 @@ Changes made in the Settings Editor apply across all channels.
 
 ## Settings Deep Links {#deep-links}
 
-V-Agent supports deep links that open specific settings directly:
+Codebreu supports deep links that open specific settings directly:
 
 ```
 zed://settings/theme

@@ -13,9 +13,8 @@ use settings::{
 use theme::{Appearance, SystemAppearance, ThemeRegistry};
 use theme_settings::{ThemeAppearanceMode, ThemeName, ThemeSelection, ThemeSettings};
 use ui::{
-    AgentSetupButton, StatefulInteractiveElement, SwitchField, TintColor,
-    ToggleButtonGroup, ToggleButtonGroupSize, ToggleButtonSimple, ToggleButtonWithIcon, Tooltip,
-    prelude::*,
+    AgentSetupButton, StatefulInteractiveElement, SwitchField, TintColor, ToggleButtonGroup,
+    ToggleButtonGroupSize, ToggleButtonSimple, ToggleButtonWithIcon, Tooltip, prelude::*,
 };
 use vim_mode_setting::VimModeSetting;
 
@@ -349,12 +348,15 @@ fn render_worktree_auto_trust_switch(tab_index: &mut isize, cx: &mut App) -> imp
         ui::ToggleState::Unselected
     };
 
-    let tooltip_description = "V-Agent can only allow services like language servers, project settings, and MCP servers to run after you mark a new project as trusted.";
+    let tooltip_description = "Codebreu can only allow services like language servers, project settings, and MCP servers to run after you mark a new project as trusted.";
 
     SwitchField::new(
         "onboarding-auto-trust-worktrees",
         Some("Trust All Projects By Default"),
-        Some("Automatically mark all new projects as trusted to unlock all V-Agent's features".into()),
+        Some(
+            "Automatically mark all new projects as trusted to unlock all Codebreu's features"
+                .into(),
+        ),
         toggle_state,
         {
             let fs = <dyn Fs>::global(cx);
@@ -510,8 +512,8 @@ fn render_registry_agent_button(
 
 /// Local-first AI entry point.
 ///
-/// Upstream shows a sign-in / "Start Free Trial" button for V-Agent's hosted
-/// agent. V-Agent does not operate that service and has no accounts, so
+/// Upstream shows a sign-in / "Start Free Trial" button for Codebreu's hosted
+/// agent. Codebreu does not operate that service and has no accounts, so
 /// offering it here would advertise something that does not exist. Local
 /// models need no key and are auto-detected once Ollama is running, so the
 /// only thing a new user actually needs is Ollama itself.
@@ -534,7 +536,7 @@ fn render_local_ai_button(_cx: &mut App) -> impl IntoElement {
         })
 }
 
-/// VOIDSEED — V-Agent's own model, in development. Shown disabled with a
+/// VOIDSEED — Codebreu's own model, in development. Shown disabled with a
 /// "Coming Soon" state; when released this becomes a download entry.
 fn render_voidseed_button(_cx: &mut App) -> impl IntoElement {
     AgentSetupButton::new("voidseed-onboarding")
@@ -592,7 +594,7 @@ fn render_ai_section(_user_store: &Entity<UserStore>, cx: &mut App) -> impl Into
         .child(Label::new("Agent Setup"))
         .child(
             Label::new(
-                "V-Agent is local-first. Install Ollama and models are detected \
+                "Codebreu is local-first. Install Ollama and models are detected \
                  automatically — no account, no API key, nothing leaves your machine. \
                  Bring your own key or an external agent instead if you prefer.",
             )

@@ -1,21 +1,21 @@
 # Maintainer: otzpt <mrjs10375@gmail.com>
 #
-# From-source Arch package. Builds V-Agent with cargo; expect a long build
+# From-source Arch package. Builds Codebreu with cargo; expect a long build
 # (Zed-scale workspace, ~30+ min on a modern desktop) and several GB in
-# $srcdir. Most users want v-agent-bin (PKGBUILD-bin) instead.
+# $srcdir. Most users want codebreu-bin (PKGBUILD-bin) instead.
 #
 # Local test build:
 #   cd packaging/arch && makepkg -si
 
-pkgname=v-agent
+pkgname=codebreu
 pkgver=1.2.2
 pkgrel=1
 pkgdesc="Native, GPU-accelerated code editor with local-first AI"
 arch=('x86_64')
-url="https://github.com/otzpt/V-Agent"
+url="https://github.com/otzpt/Codebreu"
 license=('GPL-3.0-or-later')
 
-# Runtime set mirrors the official Arch `zed` package -- V-Agent is a Zed fork
+# Runtime set mirrors the official Arch `zed` package -- Codebreu is a Zed fork
 # and links the same GPUI/Wayland/Vulkan stack.
 depends=(
   'alsa-lib'
@@ -53,13 +53,14 @@ optdepends=(
 )
 
 provides=("$pkgname=$pkgver")
-conflicts=("$pkgname-bin")
+conflicts=("$pkgname-bin" 'v-agent' 'v-agent-bin')
+replaces=('v-agent')
 options=('!lto')
 
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
-_srcdir="V-Agent-$pkgver"
+_srcdir="Codebreu-$pkgver"
 
 prepare() {
   cd "$_srcdir"
@@ -77,30 +78,30 @@ build() {
   # RELEASE_VERSION is compiled into GPUI so the About dialog is correct.
   export ZED_BUNDLE=true
   export RELEASE_VERSION="$pkgver"
-  cargo build --release --frozen --package zed --bin v-agent
+  cargo build --release --frozen --package zed --bin codebreu
 }
 
 package() {
   cd "$_srcdir"
 
-  install -Dm755 "target/release/v-agent" "$pkgdir/usr/bin/v-agent"
+  install -Dm755 "target/release/codebreu" "$pkgdir/usr/bin/codebreu"
 
   install -Dm644 "crates/zed/resources/app-icon.png" \
-    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.otzpt.VAgent.png"
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/io.github.otzpt.Codebreu.png"
 
   install -Dm644 /dev/stdin \
-    "$pkgdir/usr/share/applications/io.github.otzpt.VAgent.desktop" <<'DESKTOP'
+    "$pkgdir/usr/share/applications/io.github.otzpt.Codebreu.desktop" <<'DESKTOP'
 [Desktop Entry]
-Name=V-Agent
+Name=Codebreu
 GenericName=Code Editor
 Comment=Native, GPU-accelerated code editor with local-first AI
-Exec=/usr/bin/v-agent %U
-Icon=io.github.otzpt.VAgent
+Exec=/usr/bin/codebreu %U
+Icon=io.github.otzpt.Codebreu
 Type=Application
 Categories=Development;IDE;TextEditor;
 MimeType=text/plain;inode/directory;
 StartupNotify=true
-StartupWMClass=io.github.otzpt.VAgent
+StartupWMClass=io.github.otzpt.Codebreu
 Terminal=false
 DESKTOP
 }

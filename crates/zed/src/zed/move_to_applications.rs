@@ -73,9 +73,9 @@ impl MoveToApplicationsRequest {
         let response = cx
             .prompt(
                 PromptLevel::Info,
-                "Move V-Agent to Applications?",
+                "Move Codebreu to Applications?",
                 Some(
-                    "V-Agent is running from a temporary location. Move it to Applications to finish installing it.",
+                    "Codebreu is running from a temporary location. Move it to Applications to finish installing it.",
                 ),
                 &[
                     PromptButton::ok("Yes"),
@@ -103,7 +103,7 @@ impl MoveToApplicationsRequest {
                         .ok();
                     cx.prompt(
                         PromptLevel::Critical,
-                        "Failed to move V-Agent to Applications",
+                        "Failed to move Codebreu to Applications",
                         Some(&error.to_string()),
                         &["OK"],
                     )
@@ -178,7 +178,7 @@ impl Render for InstallingZedModal {
                     .py_3()
                     .border_b_1()
                     .border_color(theme.colors().border_variant)
-                    .child(Label::new("Installing V-Agent…")),
+                    .child(Label::new("Installing Codebreu…")),
             )
             .child(
                 h_flex()
@@ -196,9 +196,9 @@ impl Render for InstallingZedModal {
                     .child(
                         v_flex()
                             .gap_1()
-                            .child(Label::new("Moving V-Agent to Applications"))
+                            .child(Label::new("Moving Codebreu to Applications"))
                             .child(
-                                Label::new("V-Agent will reopen when installation is complete.")
+                                Label::new("Codebreu will reopen when installation is complete.")
                                     .size(LabelSize::Small)
                                     .color(Color::Muted),
                             ),

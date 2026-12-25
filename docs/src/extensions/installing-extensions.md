@@ -1,19 +1,19 @@
 ---
 title: Installing Extensions
-description: "Browse, install, and manage extensions from the V-Agent Extension Gallery."
+description: "Browse, install, and manage extensions from the Codebreu Extension Gallery."
 ---
 
 # Installing Extensions {#installing-extensions}
 
-Extensions add functionality to V-Agent, including languages, themes, and AI tools. Browse and install them from the Extension Gallery.
+Extensions add functionality to Codebreu, including languages, themes, and AI tools. Browse and install them from the Extension Gallery.
 
-Open the Extension Gallery with {#kb zed::Extensions}, or select "V-Agent > Extensions" from the menu bar.
+Open the Extension Gallery with {#kb zed::Extensions}, or select "Codebreu > Extensions" from the menu bar.
 
 ## Installation Location
 
-- On macOS, extensions are installed in `~/Library/Application Support/V-Agent/extensions`.
-- On Linux, they are installed in either `$XDG_DATA_HOME/v-agent/extensions` or `~/.local/share/v-agent/extensions`.
-- On Windows, the directory is `%LOCALAPPDATA%\V-Agent\extensions`.
+- On macOS, extensions are installed in `~/Library/Application Support/Codebreu/extensions`.
+- On Linux, they are installed in either `$XDG_DATA_HOME/codebreu/extensions` or `~/.local/share/codebreu/extensions`.
+- On Windows, the directory is `%LOCALAPPDATA%\Codebreu\extensions`.
 
 This directory contains two subdirectories:
 

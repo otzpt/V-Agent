@@ -1210,7 +1210,7 @@ impl ConfigurationView {
                     )
                     .child(
                         ListBulletItem::new(
-                            "Click 'Connect' below to start using llama.cpp in V-Agent",
+                            "Click 'Connect' below to start using llama.cpp in Codebreu",
                         )
                         .label_color(Color::Muted),
                     ),
@@ -1254,7 +1254,7 @@ impl ConfigurationView {
             .mb_2()
             .child(
                 Label::new(format!(
-                    "You can also set the {API_KEY_ENV_VAR_NAME} environment variable and restart V-Agent."
+                    "You can also set the {API_KEY_ENV_VAR_NAME} environment variable and restart Codebreu."
                 ))
                 .size(LabelSize::Small)
                 .color(Color::Muted),

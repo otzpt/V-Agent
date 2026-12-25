@@ -2,7 +2,7 @@
 
 //! # Theme
 //!
-//! This crate provides the theme system for V-Agent.
+//! This crate provides the theme system for Codebreu.
 //!
 //! ## Overview
 //!

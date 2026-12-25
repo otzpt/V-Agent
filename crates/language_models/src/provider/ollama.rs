@@ -81,7 +81,7 @@ pub struct State {
     fetched_models: Vec<ollama::Model>,
     fetch_model_task: Option<Task<()>>,
     last_fetch_models_error: Option<String>,
-    /// Models V-Agent has sent requests to and is responsible for unloading.
+    /// Models Codebreu has sent requests to and is responsible for unloading.
     /// Those with a `keep_alive` in the settings are left to Ollama.
     loaded_models: HashSet<String>,
     /// Lowered context sizes by model name. Shared with request futures, which
@@ -1102,7 +1102,7 @@ impl ConfigurationView {
                     )
                     .child(
                         ListBulletItem::new(
-                            "Click 'Connect' below to start using Ollama in V-Agent",
+                            "Click 'Connect' below to start using Ollama in Codebreu",
                         )
                         .label_color(Color::Muted),
                     ),
@@ -1144,7 +1144,7 @@ impl ConfigurationView {
           .mb_2()
           .child(
               Label::new(
-                  format!("You can also set the {API_KEY_ENV_VAR_NAME} environment variable and restart V-Agent.")
+                  format!("You can also set the {API_KEY_ENV_VAR_NAME} environment variable and restart Codebreu.")
               )
               .size(LabelSize::Small)
               .color(Color::Muted),

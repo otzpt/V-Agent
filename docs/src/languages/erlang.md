@@ -1,6 +1,6 @@
 ---
 title: Erlang
-description: "Configure Erlang language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Erlang language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Erlang

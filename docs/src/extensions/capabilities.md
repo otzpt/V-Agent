@@ -1,11 +1,11 @@
 ---
 title: Extension Capabilities
-description: "Extension Capabilities for V-Agent extensions."
+description: "Extension Capabilities for Codebreu extensions."
 ---
 
 # Extension Capabilities
 
-The operations that V-Agent extensions are able to perform are governed by a capability system.
+The operations that Codebreu extensions are able to perform are governed by a capability system.
 
 ## Restricting capabilities
 

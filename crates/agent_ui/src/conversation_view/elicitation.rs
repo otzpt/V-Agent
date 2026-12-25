@@ -855,7 +855,7 @@ mod tests {
                     acp::ElicitationId::new("accepted-url"),
                     "https://auth.example.com/device",
                 ),
-                "Authorize V-Agent in your browser.",
+                "Authorize Codebreu in your browser.",
             ),
             status: ElicitationStatus::Accepted,
         };
@@ -1416,7 +1416,7 @@ fn render_form_preview(
 ) -> AnyElement {
     let request = acp::CreateElicitationRequest::new(
         acp::ElicitationFormMode::new(preview_request_scope(entry_ix), preview_form_schema()),
-        "Choose how V-Agent should connect to this account.",
+        "Choose how Codebreu should connect to this account.",
     );
     let mut form_state = matches!(status, ElicitationStatus::Pending { .. }).then(|| {
         let acp::ElicitationMode::Form(mode) = &request.mode else {
@@ -1449,7 +1449,7 @@ fn render_url_preview(
             acp::ElicitationId::new(format!("preview-url-{entry_ix}")),
             preview_url(),
         ),
-        "Authorize V-Agent in your browser to finish signing in.",
+        "Authorize Codebreu in your browser to finish signing in.",
     );
 
     render_preview_card(entry_ix, request, status, None, cx)

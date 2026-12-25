@@ -42,7 +42,7 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
         MenuItem::action("Project Panel", project_panel::ToggleFocus),
         MenuItem::action("Outline Panel", outline_panel::ToggleFocus),
         // No "Collab Panel" entry: collaboration needs Zed's servers and a
-        // Zed account, so the panel is not loaded in V-Agent.
+        // Zed account, so the panel is not loaded in Codebreu.
         MenuItem::action("Terminal Panel", terminal_panel::Toggle),
         MenuItem::action("Debugger Panel", debug_panel::ToggleFocus),
     ];
@@ -68,10 +68,10 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
 
     vec![
         Menu {
-            name: "V-Agent".into(),
+            name: "Codebreu".into(),
             disabled: false,
             items: vec![
-                MenuItem::action("About V-Agent", zed_actions::About),
+                MenuItem::action("About Codebreu", zed_actions::About),
                 MenuItem::action("Check for Updates", auto_update::Check),
                 MenuItem::separator(),
                 MenuItem::submenu(Menu::new("Settings").items([
@@ -103,13 +103,13 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::action("Install CLI", install_cli::InstallCliBinary),
                 MenuItem::separator(),
                 #[cfg(target_os = "macos")]
-                MenuItem::action("Hide V-Agent", super::Hide),
+                MenuItem::action("Hide Codebreu", super::Hide),
                 #[cfg(target_os = "macos")]
                 MenuItem::action("Hide Others", super::HideOthers),
                 #[cfg(target_os = "macos")]
                 MenuItem::action("Show All", super::ShowAll),
                 MenuItem::separator(),
-                MenuItem::action("Quit V-Agent", Quit),
+                MenuItem::action("Quit Codebreu", Quit),
             ],
         },
         Menu {
@@ -270,9 +270,9 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
             name: "Run".into(),
             disabled: false,
             items: vec![
-                // V-Agent one-click Build & Run of the active file. On an Arduino
+                // Codebreu one-click Build & Run of the active file. On an Arduino
                 // sketch it uploads instead.
-                MenuItem::action("▶ Build & Run", crate::vagent_run::BuildAndRun),
+                MenuItem::action("▶ Build & Run", crate::codebreu_run::BuildAndRun),
                 MenuItem::separator(),
                 MenuItem::action(
                     "Spawn Task",
@@ -295,25 +295,25 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::action("Clear All Breakpoints", debugger_ui::ClearAllBreakpoints),
             ],
         },
-        // V-Agent: Arduino IDE-style tools for sketches.
+        // Codebreu: Arduino IDE-style tools for sketches.
         Menu {
             name: "Tools".into(),
             disabled: false,
             items: vec![
-                MenuItem::action("Verify", crate::vagent_arduino::ArduinoVerify),
-                MenuItem::action("Upload", crate::vagent_arduino::ArduinoUpload),
+                MenuItem::action("Verify", crate::codebreu_arduino::ArduinoVerify),
+                MenuItem::action("Upload", crate::codebreu_arduino::ArduinoUpload),
                 MenuItem::action(
                     "Serial Monitor",
-                    crate::vagent_arduino::ArduinoSerialMonitor,
+                    crate::codebreu_arduino::ArduinoSerialMonitor,
                 ),
                 MenuItem::separator(),
-                MenuItem::action("Board…", crate::vagent_arduino::ArduinoSelectBoard),
+                MenuItem::action("Board…", crate::codebreu_arduino::ArduinoSelectBoard),
                 MenuItem::separator(),
                 MenuItem::action(
                     "Arduino Upload for C/C++ Files",
-                    crate::vagent_arduino::ToggleArduinoForCFiles,
+                    crate::codebreu_arduino::ToggleArduinoForCFiles,
                 )
-                .checked(crate::vagent_arduino::c_files_enabled(cx)),
+                .checked(crate::codebreu_arduino::c_files_enabled(cx)),
             ],
         },
         Menu {
@@ -347,13 +347,13 @@ pub fn app_menus(cx: &mut App) -> Vec<Menu> {
                 MenuItem::action(
                     "Documentation",
                     super::OpenBrowser {
-                        url: "https://github.com/otzpt/V-Agent#readme".into(),
+                        url: "https://github.com/otzpt/Codebreu#readme".into(),
                     },
                 ),
-                MenuItem::action("V-Agent Repository", feedback::OpenZedRepo),
+                MenuItem::action("Codebreu Repository", feedback::OpenZedRepo),
                 MenuItem::separator(),
                 MenuItem::action(
-                    "Upstream Project (V-Agent)",
+                    "Upstream Project (Codebreu)",
                     super::OpenBrowser {
                         url: "https://github.com/zed-industries/zed".into(),
                     },

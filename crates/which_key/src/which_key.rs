@@ -1,4 +1,4 @@
-//! Which-key support for V-Agent.
+//! Which-key support for Codebreu.
 
 mod pending_bindings;
 mod pending_keystrokes_indicator;

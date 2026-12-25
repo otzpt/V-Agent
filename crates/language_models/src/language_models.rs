@@ -233,8 +233,8 @@ fn register_language_model_providers(
     credentials_provider: Arc<dyn CredentialsProvider>,
     cx: &mut Context<LanguageModelRegistry>,
 ) {
-    // V-Agent: Zed's hosted "Zed AI" cloud provider is intentionally not
-    // registered; V-Agent has no account with it. Models come from the user's
+    // Codebreu: Zed's hosted "Zed AI" cloud provider is intentionally not
+    // registered; Codebreu has no account with it. Models come from the user's
     // own keys, local servers (Ollama, LM Studio, llama.cpp), and any
     // OpenAI-compatible endpoint configured under `openai_compatible`, which
     // is how NVIDIA is used. MCP / context servers are unaffected.

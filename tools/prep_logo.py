@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Make the outer background of the V-Agent logo transparent, keeping the
+"""Make the outer background of the Codebreu logo transparent, keeping the
 rounded-square icon (and its white letters) intact.
 
-The trick: the white "V" and "V-Agent" text are as bright as the background,
+The trick: the white "V" and "Codebreu" text are as bright as the background,
 so we do NOT key out white globally. Instead we flood-fill transparency inward
 from the image borders through light pixels only. That removes the outer
 background + baked checkerboard + soft shadow, but stops at the dark-purple
@@ -11,8 +11,8 @@ square, so anything enclosed by it (the letters) is preserved.
 Usage:
     python tools/prep_logo.py <source.png> [out.png]
 
-Default out: tools/vagent-logo.png (a tight-cropped, transparent master).
-Then run:  python tools/make_icon.py tools/vagent-logo.png
+Default out: tools/codebreu-logo.png (a tight-cropped, transparent master).
+Then run:  python tools/make_icon.py tools/codebreu-logo.png
 """
 import sys
 from collections import deque
@@ -30,7 +30,7 @@ def main() -> None:
     src = Path(sys.argv[1])
     if not src.is_file():
         sys.exit(f"not found: {src}")
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent / "vagent-logo.png"
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parent / "codebreu-logo.png"
 
     img = Image.open(src).convert("RGBA")
     arr = np.asarray(img).astype(np.int16)

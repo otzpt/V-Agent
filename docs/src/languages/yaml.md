@@ -1,20 +1,20 @@
 ---
 title: YAML
-description: "Configure YAML language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure YAML language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # YAML
 
-YAML support is available natively in V-Agent.
+YAML support is available natively in Codebreu.
 
 - Tree-sitter: [zed-industries/tree-sitter-yaml](https://github.com/zed-industries/tree-sitter-yaml)
 - Language Server: [redhat-developer/yaml-language-server](https://github.com/redhat-developer/yaml-language-server)
 
 ## Configuration
 
-You can configure various [yaml-language-server settings](https://github.com/redhat-developer/yaml-language-server?tab=readme-ov-file#language-server-settings) by adding them to your V-Agent settings.json in a `yaml-language-server` block under the `lsp` key.
+You can configure various [yaml-language-server settings](https://github.com/redhat-developer/yaml-language-server?tab=readme-ov-file#language-server-settings) by adding them to your Codebreu settings.json in a `yaml-language-server` block under the `lsp` key.
 
-You can configure custom YAML schemas using relative paths. V-Agent resolves paths relative to your project root:
+You can configure custom YAML schemas using relative paths. Codebreu resolves paths relative to your project root:
 
 ```json [settings]
   "lsp": {
@@ -42,7 +42,7 @@ Note, settings keys must be nested, so `yaml.keyOrdering` becomes `{"yaml": { "k
 
 ## Formatting
 
-By default, V-Agent uses Prettier for formatting YAML files.
+By default, Codebreu uses Prettier for formatting YAML files.
 
 ### Prettier Formatting
 

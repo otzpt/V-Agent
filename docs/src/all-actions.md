@@ -1,6 +1,6 @@
 ---
 title: All Actions
-description: "Complete reference of all available actions and commands in V-Agent."
+description: "Complete reference of all available actions and commands in Codebreu."
 ---
 
 # All Actions

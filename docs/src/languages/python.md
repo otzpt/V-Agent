@@ -1,11 +1,11 @@
 ---
 title: Python
-description: "Configure Python language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Python language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
-# How to Set Up Python in V-Agent
+# How to Set Up Python in Codebreu
 
-Python support is available natively in V-Agent.
+Python support is available natively in Codebreu.
 
 - Tree-sitter: [tree-sitter-python](https://github.com/zed-industries/tree-sitter-python)
 - Language Servers:
@@ -19,11 +19,11 @@ Python support is available natively in V-Agent.
 
 ## Install Python
 
-You'll need both V-Agent and Python installed before you can begin.
+You'll need both Codebreu and Python installed before you can begin.
 
 ### Step 1: Install Python
 
-V-Agent does not bundle a Python runtime, so you’ll need to install one yourself.
+Codebreu does not bundle a Python runtime, so you’ll need to install one yourself.
 Choose one of the following options:
 
 - uv (recommended)
@@ -52,28 +52,28 @@ python3 --version
 
 You should see an output like `Python 3.x.x`.
 
-## Open Your First Python Project in V-Agent
+## Open Your First Python Project in Codebreu
 
-Once V-Agent and Python are installed, open a folder containing Python code to start working.
+Once Codebreu and Python are installed, open a folder containing Python code to start working.
 
-### Step 1: Launch V-Agent with a Python Project
+### Step 1: Launch Codebreu with a Python Project
 
-Open V-Agent.
+Open Codebreu.
 From the menu bar, choose File > Open Folder, or launch from the terminal:
 
 ```bash
 zed path/to/your/project
 ```
 
-V-Agent will recognize `.py` files automatically using its native tree-sitter-python parser, with no plugins or manual setup required.
+Codebreu will recognize `.py` files automatically using its native tree-sitter-python parser, with no plugins or manual setup required.
 
 ### Step 2: Use the Integrated Terminal (Optional)
 
-V-Agent includes an integrated terminal, accessible from the bottom panel. If V-Agent detects that your project is using a [virtual environment](#virtual-environments), it will be activated automatically in newly-created terminals. You can configure this behavior with the [`detect_venv`](../reference/all-settings.md#terminal-detect_venv) setting.
+Codebreu includes an integrated terminal, accessible from the bottom panel. If Codebreu detects that your project is using a [virtual environment](#virtual-environments), it will be activated automatically in newly-created terminals. You can configure this behavior with the [`detect_venv`](../reference/all-settings.md#terminal-detect_venv) setting.
 
-## Configure Python Language Servers in V-Agent
+## Configure Python Language Servers in Codebreu
 
-V-Agent provides several Python language servers out of the box. By default, [Pyright](https://github.com/microsoft/pyright) is the primary language server, and [Ruff](https://github.com/astral-sh/ruff) is used for formatting and linting.
+Codebreu provides several Python language servers out of the box. By default, [Pyright](https://github.com/microsoft/pyright) is the primary language server, and [Ruff](https://github.com/astral-sh/ruff) is used for formatting and linting.
 
 Other built-in language servers are:
 
@@ -106,15 +106,15 @@ See: [Working with Language Servers](../configuring-languages.md#working-with-la
 
 ### Basedpyright
 
-[basedpyright](https://docs.basedpyright.com/latest/) is a fork of Pyright that adds extra language server features (like inlay hints) and checking rules. Upstream Zed makes it the primary Python language server; V-Agent uses plain Pyright instead and ships basedpyright disabled. Enable it with `"basedpyright"` (and `"!pyright"`) in your `language_servers` list.
+[basedpyright](https://docs.basedpyright.com/latest/) is a fork of Pyright that adds extra language server features (like inlay hints) and checking rules. Upstream Zed makes it the primary Python language server; Codebreu uses plain Pyright instead and ships basedpyright disabled. Enable it with `"basedpyright"` (and `"!pyright"`) in your `language_servers` list.
 
-Note that while basedpyright in isolation defaults to the `recommended` [type-checking mode](https://docs.basedpyright.com/latest/benefits-over-pyright/better-defaults/#typecheckingmode), V-Agent configures it to use the less-strict `standard` mode, which matches the behavior of Pyright. You can set the type-checking mode for your project using the `typeCheckingMode` setting in `pyrightconfig.json` or `pyproject.toml`, which will override V-Agent's default. Read on for more details about how to configure basedpyright.
+Note that while basedpyright in isolation defaults to the `recommended` [type-checking mode](https://docs.basedpyright.com/latest/benefits-over-pyright/better-defaults/#typecheckingmode), Codebreu configures it to use the less-strict `standard` mode, which matches the behavior of Pyright. You can set the type-checking mode for your project using the `typeCheckingMode` setting in `pyrightconfig.json` or `pyproject.toml`, which will override Codebreu's default. Read on for more details about how to configure basedpyright.
 
 #### Basedpyright Configuration
 
 basedpyright reads configuration options from two different kinds of sources:
 
-- Language server settings ("workspace configuration"), which must be configured per-editor (using `settings.json` in V-Agent's case) but apply to all projects opened in that editor
+- Language server settings ("workspace configuration"), which must be configured per-editor (using `settings.json` in Codebreu's case) but apply to all projects opened in that editor
 - Configuration files (`pyrightconfig.json`, `pyproject.toml`), which are editor-independent but specific to the project where they are placed
 
 As a rule of thumb, options that are only relevant when using basedpyright from an editor must be set in language server settings, and options that are relevant even if you're running it [as a command-line tool](https://docs.basedpyright.com/latest/configuration/command-line/) must be set in configuration files. Settings related to inlay hints are examples of the first category, and the [diagnostic category](https://docs.basedpyright.com/latest/configuration/config-files/#diagnostic-categories) settings are examples of the second category.
@@ -123,7 +123,7 @@ Examples of both kinds of configuration are provided below. Refer to the basedpy
 
 ##### Language server settings
 
-Language server settings for basedpyright in V-Agent can be set in the `lsp` section of your `settings.json`.
+Language server settings for basedpyright in Codebreu can be set in the `lsp` section of your `settings.json`.
 
 For example, to:
 
@@ -151,7 +151,7 @@ You can use the following configuration:
 }
 ```
 
-For compatibility with older configurations, V-Agent also accepts `basedpyright.analysis` as a top-level key within `settings`.
+For compatibility with older configurations, Codebreu also accepts `basedpyright.analysis` as a top-level key within `settings`.
 
 ##### Configuration files
 
@@ -178,7 +178,7 @@ See [Python Language Server Configuration](https://github.com/python-lsp/python-
 
 #### Showing Type Errors
 
-By default, Pyrefly only displays type errors when a configuration file is present in your project. To see type errors in V-Agent:
+By default, Pyrefly only displays type errors when a configuration file is present in your project. To see type errors in Codebreu:
 
 **Create a configuration file** (recommended): Add a `pyrefly.toml` or configure `[tool.pyrefly]` in your `pyproject.toml` at the root of your project. This is the standard way to use Pyrefly and allows you to customize its behavior.
 
@@ -209,9 +209,9 @@ Alternatively, add to the `lsp` section of your zed config file to tell Pyrefly 
 
 ## Virtual Environments
 
-[Virtual environments](https://docs.python.org/3/library/venv.html) are a useful tool for fixing a Python version and set of dependencies for a specific project, in a way that's isolated from other projects on the same machine. V-Agent has built-in support for discovering, configuring, and activating virtual environments, based on the language-agnostic concept of a [toolchain](../toolchains.md).
+[Virtual environments](https://docs.python.org/3/library/venv.html) are a useful tool for fixing a Python version and set of dependencies for a specific project, in a way that's isolated from other projects on the same machine. Codebreu has built-in support for discovering, configuring, and activating virtual environments, based on the language-agnostic concept of a [toolchain](../toolchains.md).
 
-Note that if you have a global Python installation, it is also counted as a toolchain for V-Agent's purposes.
+Note that if you have a global Python installation, it is also counted as a toolchain for Codebreu's purposes.
 
 ### Create a Virtual Environment
 
@@ -223,26 +223,26 @@ python3 -m venv .venv
 
 Alternatively, if you're using `uv`, running `uv sync` will create a virtual environment the first time you run it.
 
-### How V-Agent Uses Python Toolchains
+### How Codebreu Uses Python Toolchains
 
-V-Agent uses the selected Python toolchain for your project in the following ways:
+Codebreu uses the selected Python toolchain for your project in the following ways:
 
 - Built-in language servers will be automatically configured with the path to the toolchain's Python interpreter and, if applicable, virtual environment. This is important so that they can resolve dependencies. (Note that language servers provided by extensions can't be automatically configured like this currently.)
 - Python tasks (such as pytest tests) will be run using the toolchain's Python interpreter.
-- If the toolchain is a virtual environment, the environment's activation script will be run automatically when you launch a new shell in V-Agent's integrated terminal, giving you convenient access to the selected Python interpreter and dependency set.
-- If a built-in language server is installed in the active virtual environment, that binary will be used instead of V-Agent's private automatically-installed binary. This also applies to debugpy.
+- If the toolchain is a virtual environment, the environment's activation script will be run automatically when you launch a new shell in Codebreu's integrated terminal, giving you convenient access to the selected Python interpreter and dependency set.
+- If a built-in language server is installed in the active virtual environment, that binary will be used instead of Codebreu's private automatically-installed binary. This also applies to debugpy.
 
 ### Selecting a Toolchain
 
-For most projects, V-Agent will automatically select the right Python toolchain. In complex projects with multiple virtual environments, it might be necessary to override this selection. You can use the [toolchain selector](../toolchains.md#selecting-toolchains) to pick a toolchain from the list discovered by V-Agent, or [specify the path to a toolchain manually](../toolchains.md#adding-toolchains-manually) if it's not on the list.
+For most projects, Codebreu will automatically select the right Python toolchain. In complex projects with multiple virtual environments, it might be necessary to override this selection. You can use the [toolchain selector](../toolchains.md#selecting-toolchains) to pick a toolchain from the list discovered by Codebreu, or [specify the path to a toolchain manually](../toolchains.md#adding-toolchains-manually) if it's not on the list.
 
 ## Code Formatting & Linting
 
-V-Agent uses [Ruff](https://github.com/astral-sh/ruff) for formatting and linting Python code. Specifically, it runs Ruff as an LSP server using the `ruff server` subcommand.
+Codebreu uses [Ruff](https://github.com/astral-sh/ruff) for formatting and linting Python code. Specifically, it runs Ruff as an LSP server using the `ruff server` subcommand.
 
 ### Configuring Formatting
 
-Formatting in V-Agent follows a two-phase pipeline: first, code actions on format (`code_actions_on_format`) are executed, followed by the configured formatter.
+Formatting in Codebreu follows a two-phase pipeline: first, code actions on format (`code_actions_on_format`) are executed, followed by the configured formatter.
 
 Configure formatting in Settings ({#kb zed::OpenSettings}) under Languages > Python, or add to your settings file:
 
@@ -305,9 +305,9 @@ Configure in Settings ({#kb zed::OpenSettings}) under Languages > Python, or add
 
 ### Configuring Ruff
 
-Like basedpyright, Ruff reads options from both V-Agent's language server settings and configuration files (`ruff.toml`) when used in V-Agent. Unlike basedpyright, _all_ options can be configured in either of these locations, so the choice of where to put your Ruff configuration comes down to whether you want it to be shared between projects but specific to V-Agent (in which case you should use language server settings), or specific to one project but common to all Ruff invocations (in which case you should use `ruff.toml`).
+Like basedpyright, Ruff reads options from both Codebreu's language server settings and configuration files (`ruff.toml`) when used in Codebreu. Unlike basedpyright, _all_ options can be configured in either of these locations, so the choice of where to put your Ruff configuration comes down to whether you want it to be shared between projects but specific to Codebreu (in which case you should use language server settings), or specific to one project but common to all Ruff invocations (in which case you should use `ruff.toml`).
 
-Here's an example of using language server settings in V-Agent's `settings.json` to disable all Ruff lints in V-Agent (while still using Ruff as a formatter):
+Here's an example of using language server settings in Codebreu's `settings.json` to disable all Ruff lints in Codebreu (while still using Ruff as a formatter):
 
 ```json [settings]
 {
@@ -339,7 +339,7 @@ For more details, refer to the Ruff documentation about [configuration files](ht
 
 ### Embedded Language Highlighting
 
-V-Agent supports syntax highlighting for code embedded in Python strings by adding a comment with the language name.
+Codebreu supports syntax highlighting for code embedded in Python strings by adding a comment with the language name.
 
 ```python
 # sql
@@ -358,22 +358,22 @@ result = func( #sql
 
 ## Debugging
 
-V-Agent supports Python debugging through the `debugpy` adapter. You can start with no configuration or define custom launch profiles in `.zed/debug.json`.
+Codebreu supports Python debugging through the `debugpy` adapter. You can start with no configuration or define custom launch profiles in `.zed/debug.json`.
 
 ### Start Debugging with No Setup
 
-V-Agent can automatically detect debuggable Python entry points. Press F4 (or run debugger: start from the Command Palette) to see available options for your current project.
+Codebreu can automatically detect debuggable Python entry points. Press F4 (or run debugger: start from the Command Palette) to see available options for your current project.
 This works for:
 
 - Python scripts
 - Modules
 - pytest tests
 
-V-Agent uses `debugpy` under the hood, but no manual adapter configuration is required.
+Codebreu uses `debugpy` under the hood, but no manual adapter configuration is required.
 
 ### Define Custom Debug Configurations
 
-For reusable setups, create a `.zed/debug.json` file in your project root. This gives you more control over how V-Agent runs and debugs your code.
+For reusable setups, create a `.zed/debug.json` file in your project root. This gives you more control over how Codebreu runs and debugs your code.
 
 - [debugpy configuration documentation](https://github.com/microsoft/debugpy/wiki/Debug-configuration-settings#launchattach-settings)
 
@@ -472,17 +472,17 @@ my_django_project/
 
 ## Troubleshooting
 
-Issues with Python in V-Agent typically involve virtual environments, language servers, or tooling configuration.
+Issues with Python in Codebreu typically involve virtual environments, language servers, or tooling configuration.
 
 ### Resolve Language Server Startup Issues
 
 If a language server isn't responding or features like diagnostics or autocomplete aren't available:
 
-- Check your V-Agent log (using the {#action zed::OpenLog} action) for errors related to the language server you're trying to use. This is where you're likely to find useful information if the language server failed to start up at all.
+- Check your Codebreu log (using the {#action zed::OpenLog} action) for errors related to the language server you're trying to use. This is where you're likely to find useful information if the language server failed to start up at all.
 - Use the language server logs view to understand the lifecycle of the affected language server. You can access this view using the {#action dev::OpenLanguageServerLogs} action, or by clicking the lightning bolt icon in the status bar and selecting your language server. The most useful pieces of data in this view are:
   - "Server Logs", which shows any errors printed by the language server
   - "Server Info", which shows details about how the language server was started
 - Verify your `settings.json` or `pyrightconfig.json` is syntactically correct.
-- Restart V-Agent to reinitialize language server connections, or try restarting the language server using the {#action editor::RestartLanguageServer}
+- Restart Codebreu to reinitialize language server connections, or try restarting the language server using the {#action editor::RestartLanguageServer}
 
-If the language server is failing to resolve imports, and you're using a virtual environment, make sure that the right environment is chosen in the selector. You can use the "Server Info" view to confirm which virtual environment V-Agent is sending to the language server&mdash;look for the `* Configuration` section at the end.
+If the language server is failing to resolve imports, and you're using a virtual environment, make sure that the right environment is chosen in the selector. You can use the "Server Info" view to confirm which virtual environment Codebreu is sending to the language server&mdash;look for the `* Configuration` section at the end.

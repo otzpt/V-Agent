@@ -1,4 +1,4 @@
-//! V-Agent: when you open a file whose compiler/runtime isn't installed, show a
+//! Codebreu: when you open a file whose compiler/runtime isn't installed, show a
 //! toast offering to install it. Companion to the Run button, this catches the
 //! missing toolchain the moment the file opens, not just at run.
 
@@ -212,22 +212,22 @@ fn launch_install(
     #[cfg(windows)]
     {
         let mut path = std::env::temp_dir();
-        path.push("vagent_install.bat");
+        path.push("codebreu_install.bat");
         let body = format!(
-            "@echo off\r\necho Installing via V-Agent...\r\n{script}\r\necho.\r\npause\r\n"
+            "@echo off\r\necho Installing via Codebreu...\r\n{script}\r\necho.\r\npause\r\n"
         );
         if std::fs::write(&path, body).is_ok()
             && let Some(p) = path.to_str()
         {
             smol::process::Command::new("cmd")
-                .args(["/c", "start", "V-Agent Install", "cmd", "/k", p])
+                .args(["/c", "start", "Codebreu Install", "cmd", "/k", p])
                 .spawn()
                 .log_err();
         }
     }
     #[cfg(not(windows))]
     {
-        // V-Agent's own terminal is always there and is a real terminal, so
+        // Codebreu's own terminal is always there and is a real terminal, so
         // sudo can ask for a password. External terminal emulators differ in
         // name and flags between desktops.
         //
@@ -352,7 +352,7 @@ mod tests {
     fn test_unix_install_uses_the_package_manager_present() {
         // Stubs that print what they were asked to run, on a PATH holding
         // nothing else, so the command picks apt and goes through sudo.
-        let bin = std::env::temp_dir().join(format!("vagent-toolchain-{}", std::process::id()));
+        let bin = std::env::temp_dir().join(format!("codebreu-toolchain-{}", std::process::id()));
         std::fs::create_dir_all(&bin).unwrap();
         for (name, body) in [
             ("sudo", "echo sudo; exec \"$@\""),

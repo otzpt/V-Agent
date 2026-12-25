@@ -1,11 +1,11 @@
 ---
-title: Built-in Terminal - V-Agent
-description: V-Agent's integrated terminal with multiple instances, custom shells, and deep editor integration.
+title: Built-in Terminal - Codebreu
+description: Codebreu's integrated terminal with multiple instances, custom shells, and deep editor integration.
 ---
 
 # Terminal
 
-V-Agent includes a built-in terminal emulator that supports multiple terminal instances, custom shells, and deep integration with the editor.
+Codebreu includes a built-in terminal emulator that supports multiple terminal instances, custom shells, and deep integration with the editor.
 
 ## Opening Terminals
 
@@ -32,7 +32,7 @@ Split terminals horizontally with `Cmd+D` (macOS) or `Ctrl+Shift+5` (Linux/Windo
 
 ## Configuring the Shell
 
-By default, V-Agent uses your system's default shell (from `/etc/passwd` on Unix systems). To use a different shell:
+By default, Codebreu uses your system's default shell (from `/etc/passwd` on Unix systems). To use a different shell:
 
 ```json [settings]
 {
@@ -97,7 +97,7 @@ Add environment variables to all terminal sessions:
 
 ### Python Virtual Environment Detection
 
-V-Agent can automatically activate Python virtual environments when opening a terminal. By default, it searches for `.env`, `env`, `.venv`, and `venv` directories:
+Codebreu can automatically activate Python virtual environments when opening a terminal. By default, it searches for `.env`, `env`, `.venv`, and `venv` directories:
 
 ```json [settings]
 {
@@ -166,7 +166,7 @@ Blinking options: `"off"`, `"terminal_controlled"` (default), `"on"`
 
 ### Minimum Contrast
 
-V-Agent adjusts terminal colors to maintain readability. The default value of `45` ensures text remains visible. Set to `0` to disable contrast adjustment and use exact theme colors:
+Codebreu adjusts terminal colors to maintain readability. The default value of `45` ensures text remains visible. Set to `0` to disable contrast adjustment and use exact theme colors:
 
 ```json [settings]
 {
@@ -273,7 +273,7 @@ When enabled, mouse scroll events are converted to arrow key presses in applicat
 
 ## Path Hyperlinks
 
-V-Agent detects file paths in terminal output and makes them clickable. `Cmd+Click` (macOS) or `Ctrl+Click` (Linux/Windows) opens the file in V-Agent, jumping to the line number if one is detected.
+Codebreu detects file paths in terminal output and makes them clickable. `Cmd+Click` (macOS) or `Ctrl+Click` (Linux/Windows) opens the file in Codebreu, jumping to the line number if one is detected.
 
 Common formats recognized:
 
@@ -346,7 +346,7 @@ The title can be set by your shell using the escape sequence `\e]2;Title\007`.
 
 ## Integration with Tasks
 
-The terminal integrates with V-Agent's [task system](./tasks.md). When you run a task, it executes in the terminal. Rerun the last task from a terminal with:
+The terminal integrates with Codebreu's [task system](./tasks.md). When you run a task, it executes in the terminal. Rerun the last task from a terminal with:
 
 - macOS: `Cmd+Alt+R`
 - Linux/Windows: `Ctrl+Shift+R` or `Alt+T`
@@ -380,6 +380,6 @@ For the complete list of terminal settings, see the [Terminal section in All Set
 
 ## What's Next
 
-- [Tasks](./tasks.md) — Run commands and scripts from V-Agent
+- [Tasks](./tasks.md) — Run commands and scripts from Codebreu
 - [REPL](./repl.md) — Interactive code execution
-- [CLI Reference](./reference/cli.md) — Command-line interface for opening files in V-Agent
+- [CLI Reference](./reference/cli.md) — Command-line interface for opening files in Codebreu

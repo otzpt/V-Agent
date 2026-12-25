@@ -162,7 +162,7 @@ impl NodeRuntime {
                 Ok(instance) => {
                     log::log!(
                         log_level,
-                        "using V-Agent managed Node.js at {} since {}",
+                        "using Codebreu managed Node.js at {} since {}",
                         instance.installation_path.display(),
                         why_using_managed
                     );
@@ -658,7 +658,7 @@ impl ManagedNodeRuntime {
                         true
                     } else {
                         log::warn!(
-                            "V-Agent managed Node.js binary at {} failed check with output: {:?}",
+                            "Codebreu managed Node.js binary at {} failed check with output: {:?}",
                             node_binary.display(),
                             output
                         );

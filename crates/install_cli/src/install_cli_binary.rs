@@ -12,7 +12,7 @@ use workspace::{Toast, Workspace};
 actions!(
     cli,
     [
-        /// Installs the V-Agent CLI tool to the system PATH.
+        /// Installs the Codebreu CLI tool to the system PATH.
         InstallCliBinary,
     ]
 );
@@ -111,7 +111,7 @@ pub fn install_cli_binary(window: &mut Window, cx: &mut Context<Workspace>) {
                                     "You can add `zed` to your PATH manually.",
                                     cx,
                                 )
-                                .with_title("Couldn't install the V-Agent CLI")
+                                .with_title("Couldn't install the Codebreu CLI")
                                 .more_info_message("Show me how")
                                 .more_info_url(CANT_INSTALL_DOCS_URL)
                             })
@@ -140,5 +140,7 @@ pub fn install_cli_binary(window: &mut Window, cx: &mut Context<Workspace>) {
         register_zed_scheme(cx).await.log_err();
         Ok(())
     })
-    .detach_and_prompt_err("Cannot install the V-Agent CLI", window, cx, |_, _, _| None);
+    .detach_and_prompt_err("Cannot install the Codebreu CLI", window, cx, |_, _, _| {
+        None
+    });
 }

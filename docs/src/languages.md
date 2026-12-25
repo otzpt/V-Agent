@@ -1,14 +1,14 @@
 ---
 title: Language Support
-description: "Overview of programming language support in V-Agent, including built-in and extension-based languages."
+description: "Overview of programming language support in Codebreu, including built-in and extension-based languages."
 ---
 
-# Language Support in V-Agent
+# Language Support in Codebreu
 
-V-Agent supports hundreds of programming languages and text formats.
+Codebreu supports hundreds of programming languages and text formats.
 Some work out-of-the-box and others rely on [3rd party extensions](./extensions/installing-extensions.md).
 
-> The ones included out-of-the-box, natively built into V-Agent, are marked with \*.
+> The ones included out-of-the-box, natively built into Codebreu, are marked with \*.
 
 ## Languages with Documentation
 
@@ -63,7 +63,7 @@ Some work out-of-the-box and others rely on [3rd party extensions](./extensions/
 - [Racket](./languages/racket.md)
 - [Roc](./languages/roc.md)
 - [Ruby](./languages/ruby.md)
-- [Rust](./languages/rust.md) \* (V-Agent's written in Rust)
+- [Rust](./languages/rust.md) \* (Codebreu's written in Rust)
 - [Scala](./languages/scala.md)
 - [Scheme](./languages/scheme.md)
 - [Shell Script](./languages/sh.md)

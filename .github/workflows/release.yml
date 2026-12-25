@@ -1,6 +1,6 @@
 name: Release
 
-# Builds V-Agent for Windows and Linux on GitHub runners and attaches the
+# Builds Codebreu for Windows and Linux on GitHub runners and attaches the
 # archives to a GitHub Release. Triggered by a version tag (v1.0.0) or manually.
 #
 # macOS is intentionally out of scope for now. Windows and Linux cover the
@@ -113,7 +113,7 @@ jobs:
           if [ "$RUNNER_OS" = "Linux" ]; then
             export CXXFLAGS="${CXXFLAGS:-} -fpermissive"
           fi
-          if ! cargo build --release --target ${{ matrix.target }} --bin v-agent 2>&1 | tee build.log; then
+          if ! cargo build --release --target ${{ matrix.target }} --bin codebreu 2>&1 | tee build.log; then
             echo "----- error lines -----"
             grep -iE "error(\[|:|s)|cannot find|failed to|undefined|not found|fatal|panicked|no space" build.log | tail -20 || tail -20 build.log
             grep -iE "error(\[|:|s)|cannot find|failed to|undefined|not found|fatal|panicked|no space" build.log | tail -20 | sed 's/^/::error::/'
@@ -126,9 +126,9 @@ jobs:
         shell: pwsh
         run: |
           $rel = "target/${{ matrix.target }}/release"
-          $out = "V-Agent-windows-x86_64"
+          $out = "Codebreu-windows-x86_64"
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item "$rel/v-agent.exe" $out
+          Copy-Item "$rel/codebreu.exe" $out
           foreach ($f in @("conpty.dll","OpenConsole.exe")) {
             if (Test-Path "$rel/$f") { Copy-Item "$rel/$f" $out }
           }
@@ -143,23 +143,23 @@ jobs:
           $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
           pwsh packaging/windows/build-msi.ps1 `
             -TargetDir (Resolve-Path "target/${{ matrix.target }}").Path `
-            -OutFile "$PWD/V-Agent-x64.msi"
+            -OutFile "$PWD/Codebreu-x64.msi"
 
       - name: Package Linux (tar.gz)
         if: runner.os == 'Linux'
         run: |
           rel="target/${{ matrix.target }}/release"
-          out="V-Agent-linux-x86_64"
+          out="Codebreu-linux-x86_64"
           mkdir -p "$out"
-          cp "$rel/v-agent" "$out/"
+          cp "$rel/codebreu" "$out/"
           # install.sh's tarball install writes a desktop entry that names an
           # icon, so the icon travels with the binary.
           cp crates/zed/resources/app-icon.png "$out/"
           tar -czf "$out.tar.gz" "$out"
           tar -tzf "$out.tar.gz" | grep -qx "$out/app-icon.png" || { echo "::error::the tarball has no app-icon.png"; exit 1; }
 
-      # Icon + .desktop use the app id (io.github.otzpt.VAgent), which is also
-      # the window WM_CLASS. That is what makes the desktop show V-Agent's icon
+      # Icon + .desktop use the app id (io.github.otzpt.Codebreu), which is also
+      # the window WM_CLASS. That is what makes the desktop show Codebreu's icon
       # instead of Zed's (the previous "dev.zed.Zed" id matched an installed
       # Zed's icon). StartupWMClass ties the running window to this entry.
       - name: Package Linux (.deb)
@@ -167,33 +167,35 @@ jobs:
         continue-on-error: true
         run: |
           rel="target/${{ matrix.target }}/release"
-          appid=io.github.otzpt.VAgent
-          pkg=deb/v-agent
+          appid=io.github.otzpt.Codebreu
+          pkg=deb/codebreu
           # Track the crate version rather than a literal, for the same reason
           # the Arch package below does: a hardcoded version silently drifts
           # from the binary it ships (this said 1.0.0 through the 1.0.1 release).
           pkgver="$(script/get-crate-version zed)"
           mkdir -p "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/share/applications" "$pkg/usr/share/icons/hicolor/512x512/apps"
-          cp "$rel/v-agent" "$pkg/usr/bin/v-agent"
+          cp "$rel/codebreu" "$pkg/usr/bin/codebreu"
           cp crates/zed/resources/app-icon.png "$pkg/usr/share/icons/hicolor/512x512/apps/$appid.png"
           cat > "$pkg/DEBIAN/control" <<EOF
-          Package: v-agent
+          Package: codebreu
           Version: $pkgver
           Architecture: amd64
-          Maintainer: V-Agent <v-agent@noreply.invalid>
+          Conflicts: v-agent
+          Replaces: v-agent
+          Maintainer: Codebreu <codebreu@noreply.invalid>
           Description: A native, GPU-accelerated code editor with local-first AI.
           EOF
           cat > "$pkg/usr/share/applications/$appid.desktop" <<EOF
           [Desktop Entry]
-          Name=V-Agent
-          Exec=/usr/bin/v-agent %U
+          Name=Codebreu
+          Exec=/usr/bin/codebreu %U
           Icon=$appid
           Type=Application
           Categories=Development;TextEditor;
           StartupWMClass=$appid
           Terminal=false
           EOF
-          dpkg-deb --build --root-owner-group "$pkg" "V-Agent-amd64.deb"
+          dpkg-deb --build --root-owner-group "$pkg" "Codebreu-amd64.deb"
 
       # Fedora/RHEL package, built in a Fedora container for the same reason the
       # Arch package below uses one: the runner is Ubuntu and has no rpmbuild.
@@ -206,17 +208,17 @@ jobs:
         run: |
           set -euo pipefail
           rel="$(pwd)/target/${{ matrix.target }}/release"
-          appid=io.github.otzpt.VAgent
+          appid=io.github.otzpt.Codebreu
           pkgver="$(script/get-crate-version zed)"
           mkdir -p rpmpkg && cd rpmpkg
-          cp "$rel/v-agent" v-agent
+          cp "$rel/codebreu" codebreu
           cp "$GITHUB_WORKSPACE/crates/zed/resources/app-icon.png" icon.png
-          cat > v-agent.desktop <<EOF
+          cat > codebreu.desktop <<EOF
           [Desktop Entry]
-          Name=V-Agent
+          Name=Codebreu
           GenericName=Code Editor
           Comment=Native, GPU-accelerated code editor with local-first AI
-          Exec=/usr/bin/v-agent %U
+          Exec=/usr/bin/codebreu %U
           Icon=$appid
           Type=Application
           Categories=Development;IDE;TextEditor;
@@ -225,14 +227,15 @@ jobs:
           StartupWMClass=$appid
           Terminal=false
           EOF
-          cat > v-agent.spec <<EOF
-          Name:           v-agent
+          cat > codebreu.spec <<EOF
+          Name:           codebreu
           Version:        $pkgver
           Release:        1%{?dist}
           Summary:        Native, GPU-accelerated code editor with local-first AI
           License:        GPL-3.0-or-later
-          URL:            https://github.com/otzpt/V-Agent
+          URL:            https://github.com/otzpt/Codebreu
           ExclusiveArch:  x86_64
+          Obsoletes:      v-agent <= 1.2.2
 
           # This packages an already-built binary, so there is nothing to
           # compile and no separate debuginfo to split out. Same reasoning as
@@ -241,16 +244,16 @@ jobs:
           %global __os_install_post %{nil}
 
           %description
-          V-Agent is a native, GPU-accelerated code editor with local-first AI,
+          Codebreu is a native, GPU-accelerated code editor with local-first AI,
           derived from Zed.
 
           %install
-          install -Dm755 %{_sourcedir}/v-agent %{buildroot}%{_bindir}/v-agent
-          install -Dm644 %{_sourcedir}/v-agent.desktop %{buildroot}%{_datadir}/applications/$appid.desktop
+          install -Dm755 %{_sourcedir}/codebreu %{buildroot}%{_bindir}/codebreu
+          install -Dm644 %{_sourcedir}/codebreu.desktop %{buildroot}%{_datadir}/applications/$appid.desktop
           install -Dm644 %{_sourcedir}/icon.png %{buildroot}%{_datadir}/icons/hicolor/512x512/apps/$appid.png
 
           %files
-          %{_bindir}/v-agent
+          %{_bindir}/codebreu
           %{_datadir}/applications/$appid.desktop
           %{_datadir}/icons/hicolor/512x512/apps/$appid.png
           EOF
@@ -260,24 +263,24 @@ jobs:
           docker run --rm -v "$(pwd)":/pkg -w /pkg fedora:latest bash -c '
             dnf install -y rpm-build >/dev/null &&
             rpmbuild -bb --define "_sourcedir /pkg" --define "_rpmdir /pkg/out" \
-                         --define "dist %{nil}" v-agent.spec'
-          cp out/x86_64/v-agent-*.x86_64.rpm "$GITHUB_WORKSPACE/V-Agent-x86_64.rpm"
+                         --define "dist %{nil}" codebreu.spec'
+          cp out/x86_64/codebreu-*.x86_64.rpm "$GITHUB_WORKSPACE/Codebreu-x86_64.rpm"
 
       - name: Package Linux (AppImage)
         if: runner.os == 'Linux'
         continue-on-error: true
         run: |
           rel="target/${{ matrix.target }}/release"
-          appid=io.github.otzpt.VAgent
-          APPDIR=V-Agent.AppDir
+          appid=io.github.otzpt.Codebreu
+          APPDIR=Codebreu.AppDir
           mkdir -p "$APPDIR/usr/bin" "$APPDIR/usr/share/icons/hicolor/512x512/apps"
-          cp "$rel/v-agent" "$APPDIR/usr/bin/v-agent"
+          cp "$rel/codebreu" "$APPDIR/usr/bin/codebreu"
           cp crates/zed/resources/app-icon.png "$APPDIR/$appid.png"
           cp crates/zed/resources/app-icon.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/$appid.png"
           cat > "$APPDIR/$appid.desktop" <<EOF
           [Desktop Entry]
-          Name=V-Agent
-          Exec=v-agent
+          Name=Codebreu
+          Exec=codebreu
           Icon=$appid
           Type=Application
           Categories=Development;
@@ -286,12 +289,12 @@ jobs:
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
-          exec "$HERE/usr/bin/v-agent" "$@"
+          exec "$HERE/usr/bin/codebreu" "$@"
           EOF
           chmod +x "$APPDIR/AppRun"
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
           chmod +x /tmp/appimagetool
-          ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run "$APPDIR" "V-Agent-x86_64.AppImage"
+          ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run "$APPDIR" "Codebreu-x86_64.AppImage"
 
       # Native Arch package (.pkg.tar.zst) — install with `pacman -U`. Built in
       # an Arch container running makepkg. No AUR involved; the package is
@@ -301,19 +304,19 @@ jobs:
         run: |
           set -euo pipefail
           rel="$(pwd)/target/${{ matrix.target }}/release"
-          appid=io.github.otzpt.VAgent
+          appid=io.github.otzpt.Codebreu
           # Track the crate version rather than a literal, so the package
           # version cannot silently drift from the binary it contains.
           pkgver="$(script/get-crate-version zed)"
           mkdir -p archpkg && cd archpkg
-          cp "$rel/v-agent" v-agent
+          cp "$rel/codebreu" codebreu
           cp "$GITHUB_WORKSPACE/crates/zed/resources/app-icon.png" icon.png
-          cat > v-agent.desktop <<EOF
+          cat > codebreu.desktop <<EOF
           [Desktop Entry]
-          Name=V-Agent
+          Name=Codebreu
           GenericName=Code Editor
           Comment=Native, GPU-accelerated code editor with local-first AI
-          Exec=/usr/bin/v-agent %U
+          Exec=/usr/bin/codebreu %U
           Icon=$appid
           Type=Application
           Categories=Development;IDE;TextEditor;
@@ -326,12 +329,12 @@ jobs:
           # package installs but the binary fails to start on a clean system,
           # because nothing pulls in the Wayland/Vulkan/fontconfig stack.
           cat > PKGBUILD <<EOF
-          pkgname=v-agent
+          pkgname=codebreu
           pkgver=$pkgver
           pkgrel=1
           pkgdesc="Native, GPU-accelerated code editor with local-first AI"
           arch=('x86_64')
-          url="https://github.com/otzpt/V-Agent"
+          url="https://github.com/otzpt/Codebreu"
           license=('GPL-3.0-or-later')
           depends=('alsa-lib' 'curl' 'fontconfig' 'gcc-libs' 'git' 'glib2'
                    'glibc' 'libxcb' 'libx11' 'libxkbcommon' 'libxkbcommon-x11'
@@ -339,10 +342,12 @@ jobs:
           optdepends=('nodejs: language servers that ship as npm packages'
                       'npm: installing language servers at runtime'
                       'vulkan-driver: GPU acceleration')
+          conflicts=('v-agent')
+          replaces=('v-agent')
           options=('!strip' '!debug')
           package() {
-            install -Dm755 "\$startdir/v-agent" "\$pkgdir/usr/bin/v-agent"
-            install -Dm644 "\$startdir/v-agent.desktop" "\$pkgdir/usr/share/applications/$appid.desktop"
+            install -Dm755 "\$startdir/codebreu" "\$pkgdir/usr/bin/codebreu"
+            install -Dm644 "\$startdir/codebreu.desktop" "\$pkgdir/usr/share/applications/$appid.desktop"
             install -Dm644 "\$startdir/icon.png" "\$pkgdir/usr/share/icons/hicolor/512x512/apps/$appid.png"
           }
           EOF
@@ -352,9 +357,9 @@ jobs:
           docker run --rm -v "$(pwd)":/pkg -w /pkg archlinux:base-devel bash -c '
             useradd -m builder && chown -R builder /pkg &&
             sudo -u builder makepkg -f --noconfirm --nodeps'
-          cp v-agent-*.pkg.tar.zst "$GITHUB_WORKSPACE/V-Agent-x86_64.pkg.tar.zst"
+          cp codebreu-*.pkg.tar.zst "$GITHUB_WORKSPACE/Codebreu-x86_64.pkg.tar.zst"
 
-      # Native Void package (.xbps), installed with `xbps-install -R <dir> v-agent`
+      # Native Void package (.xbps), installed with `xbps-install -R <dir> codebreu`
       # Built in an official Void container because the runner is Ubuntu and has
       # no xbps. This uses xbps-create directly rather than xbps-src: xbps-src
       # would need a void-packages checkout and a chroot bootstrap just to
@@ -374,20 +379,21 @@ jobs:
         run: |
           set -euo pipefail
           rel="$(pwd)/target/${{ matrix.target }}/release"
-          appid=io.github.otzpt.VAgent
+          appid=io.github.otzpt.Codebreu
           pkgver="$(script/get-crate-version zed)"
           dest="$(pwd)/voidpkg/destdir"
-          install -Dm755 "$rel/v-agent" "$dest/usr/bin/v-agent"
+          install -Dm755 "$rel/codebreu" "$dest/usr/bin/codebreu"
           install -Dm644 crates/zed/resources/app-icon.png \
             "$dest/usr/share/icons/hicolor/512x512/apps/$appid.png"
           install -Dm644 packaging/void/files/$appid.desktop \
             "$dest/usr/share/applications/$appid.desktop"
           docker run --rm -v "$(pwd)/voidpkg":/pkg -w /pkg \
             ghcr.io/void-linux/void-glibc-full:latest \
-            xbps-create -A x86_64 -n "v-agent-${pkgver}_1" \
+            xbps-create -A x86_64 -n "codebreu-${pkgver}_1" \
               -s "Native, GPU-accelerated code editor with local-first AI" \
-              -H "https://github.com/otzpt/V-Agent" \
+              -H "https://github.com/otzpt/Codebreu" \
               -l "GPL-3.0-or-later" \
+              --replaces "v-agent>=0" \
               -m "otzpt <mrjs10375@gmail.com>" \
               -D "alsa-lib>=0 fontconfig>=0 git>=0 glib>=0 glibc>=2.35_1 libX11>=0 libgcc>=0 libglvnd>=0 libstdc++>=0 libxcb>=0 libxkbcommon>=0 libxkbcommon-x11>=0 vulkan-loader>=0 wayland>=0" \
               destdir
@@ -395,21 +401,21 @@ jobs:
           # <pkgver>.<arch>.xbps from the repository index, so renaming it to
           # match the other assets makes `xbps-install` fail with
           # "failed to checksum: No such file or directory" (verified locally).
-          cp voidpkg/v-agent-*.x86_64.xbps "$GITHUB_WORKSPACE/"
+          cp voidpkg/codebreu-*.x86_64.xbps "$GITHUB_WORKSPACE/"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: V-Agent-${{ matrix.name }}
+          name: Codebreu-${{ matrix.name }}
           path: |
-            V-Agent-windows-x86_64.zip
-            V-Agent-x64.msi
-            V-Agent-linux-x86_64.tar.gz
-            V-Agent-amd64.deb
-            V-Agent-x86_64.rpm
-            V-Agent-x86_64.AppImage
-            V-Agent-x86_64.pkg.tar.zst
-            v-agent-*.x86_64.xbps
+            Codebreu-windows-x86_64.zip
+            Codebreu-x64.msi
+            Codebreu-linux-x86_64.tar.gz
+            Codebreu-amd64.deb
+            Codebreu-x86_64.rpm
+            Codebreu-x86_64.AppImage
+            Codebreu-x86_64.pkg.tar.zst
+            codebreu-*.x86_64.xbps
           if-no-files-found: warn
 
   # GitHub has no native FreeBSD runner, so the build runs inside a FreeBSD VM
@@ -481,18 +487,18 @@ jobs:
             # -j 2: see the mem note above. Trading build time for not being
             # OOM-killed, which is the right way round for a job that is
             # already slow and non-blocking.
-            cargo build --release --package zed --bin v-agent -j 2
-            out="V-Agent-freebsd-x86_64"
+            cargo build --release --package zed --bin codebreu -j 2
+            out="Codebreu-freebsd-x86_64"
             mkdir -p "$out"
-            cp target/release/v-agent "$out/"
+            cp target/release/codebreu "$out/"
             cp crates/zed/resources/app-icon.png "$out/"
             tar -czf "$out.tar.gz" "$out"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: V-Agent-freebsd-x86_64
-          path: V-Agent-freebsd-x86_64.tar.gz
+          name: Codebreu-freebsd-x86_64
+          path: Codebreu-freebsd-x86_64.tar.gz
           if-no-files-found: warn
 
   release:
@@ -519,12 +525,12 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: false
           body: |
-            V-Agent release — Windows, Linux, and FreeBSD builds.
+            Codebreu release — Windows, Linux, and FreeBSD builds.
 
             **Linux, one command:**
 
             ```
-            curl -fsSL https://raw.githubusercontent.com/otzpt/V-Agent/main/install.sh | sh
+            curl -fsSL https://raw.githubusercontent.com/otzpt/Codebreu/main/install.sh | sh
             ```
 
             Detects your package manager and installs the right asset below.
@@ -534,16 +540,16 @@ jobs:
             **Fedora / RHEL:** `.rpm`
             **Arch:** `.pkg.tar.zst` (`pacman -U`)
             **Void (glibc):** easiest is the one-command installer above.
-            A native `v-agent-*.x86_64.xbps` is also attached: xbps installs
+            A native `codebreu-*.x86_64.xbps` is also attached: xbps installs
             from repositories only, so index the directory first with
-            `xbps-rindex -a v-agent-*.xbps`, then
-            `xbps-install -R <dir> v-agent`. Do not rename the file.
+            `xbps-rindex -a codebreu-*.xbps`, then
+            `xbps-install -R <dir> codebreu`. Do not rename the file.
             Either way, install a Vulkan driver too, which the package cannot
             depend on: `mesa-vulkan-radeon` / `mesa-vulkan-intel` /
             `mesa-vulkan-nouveau`, or `nvidia`. Void's musl variant is not
             supported.
             **Any Linux:** `.AppImage`, or the portable `.tar.gz`.
-            **FreeBSD:** `V-Agent-freebsd-x86_64.tar.gz`
+            **FreeBSD:** `Codebreu-freebsd-x86_64.tar.gz`
 
             FreeBSD is built in a VM rather than on a native runner and is
             non-blocking, so it may be absent from a given release.

@@ -84,7 +84,7 @@ fn wasm_bytes(cx: &TestAppContext, manifest: &mut ExtensionManifest, fs: Arc<dyn
 
 fn extension_builder() -> ExtensionBuilder {
     let user_agent = format!(
-        "V-Agent Extension CLI/{} ({}; {})",
+        "Codebreu Extension CLI/{} ({}; {})",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH

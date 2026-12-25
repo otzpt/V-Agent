@@ -1,23 +1,23 @@
 ---
-title: V-Agent Agent
-description: Use V-Agent's native AI agent with V-Agent-configured models, tools, profiles, skills, instructions, and MCP servers.
+title: Codebreu Agent
+description: Use Codebreu's native AI agent with Codebreu-configured models, tools, profiles, skills, instructions, and MCP servers.
 ---
 
-# V-Agent Agent
+# Codebreu Agent
 
-V-Agent Agent is V-Agent's native agent path. It runs in the [Agent Panel](./agent-panel.md) and [Threads Sidebar](./parallel-agents.md#threads-sidebar), uses models configured through [LLM Providers](./llm-providers.md), and integrates with V-Agent's project, editor, terminal, and review surfaces.
+Codebreu Agent is Codebreu's native agent path. It runs in the [Agent Panel](./agent-panel.md) and [Threads Sidebar](./parallel-agents.md#threads-sidebar), uses models configured through [LLM Providers](./llm-providers.md), and integrates with Codebreu's project, editor, terminal, and review surfaces.
 
-Use V-Agent Agent when you want the agent to:
+Use Codebreu Agent when you want the agent to:
 
 - read and search your project
 - edit files
 - run terminal commands
-- use V-Agent-managed MCP tools
+- use Codebreu-managed MCP tools
 - follow [Agent Profiles](./agent-profiles.md)
-- use V-Agent [Skills](./skills.md) and [Instructions](./instructions.md)
-- show changes in V-Agent's review UI
+- use Codebreu [Skills](./skills.md) and [Instructions](./instructions.md)
+- show changes in Codebreu's review UI
 
-## What V-Agent Agent Uses {#what-zed-agent-uses}
+## What Codebreu Agent Uses {#what-zed-agent-uses}
 
 | Capability                 | Source of truth                           |
 | -------------------------- | ----------------------------------------- |
@@ -34,7 +34,7 @@ Use V-Agent Agent when you want the agent to:
 
 | Agent path                                | Main difference                                                                              |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
-| [V-Agent Agent](./zed-agent.md)           | Uses V-Agent's model, tool, profile, skill, instruction, and MCP configuration               |
+| [Codebreu Agent](./zed-agent.md)           | Uses Codebreu's model, tool, profile, skill, instruction, and MCP configuration               |
 | [External Agents](./external-agents.md)   | Use an ACP integration and often own auth, model, tool, and native instruction configuration |
 | [Terminal Threads](./terminal-threads.md) | Run a CLI/TUI in a terminal-backed thread; the CLI owns auth and configuration               |
 

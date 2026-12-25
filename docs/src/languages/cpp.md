@@ -1,22 +1,22 @@
 ---
 title: C++
-description: "Configure C++ language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure C++ language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # C++
 
-C++ support is available natively in V-Agent.
+C++ support is available natively in Codebreu.
 
 - Tree-sitter: [tree-sitter/tree-sitter-cpp](https://github.com/tree-sitter/tree-sitter-cpp)
 - Language Server: [clangd/clangd](https://github.com/clangd/clangd)
 
 ## Binary
 
-You can configure which `clangd` binary V-Agent should use.
+You can configure which `clangd` binary Codebreu should use.
 
-By default, V-Agent will try to find a `clangd` in your `$PATH` and try to use that. If that binary successfully executes, it's used. Otherwise, V-Agent will fall back to installing its own `clangd` version and use that.
+By default, Codebreu will try to find a `clangd` in your `$PATH` and try to use that. If that binary successfully executes, it's used. Otherwise, Codebreu will fall back to installing its own `clangd` version and use that.
 
-If you want to install a pre-release `clangd` version instead you can instruct V-Agent to do so by setting `pre_release` to `true` in your `settings.json`:
+If you want to install a pre-release `clangd` version instead you can instruct Codebreu to do so by setting `pre_release` to `true` in your `settings.json`:
 
 ```json [settings]
 {
@@ -30,7 +30,7 @@ If you want to install a pre-release `clangd` version instead you can instruct V
 }
 ```
 
-If you want to disable V-Agent looking for a `clangd` binary, you can set `ignore_system_version` to `true` in your `settings.json`:
+If you want to disable Codebreu looking for a `clangd` binary, you can set `ignore_system_version` to `true` in your `settings.json`:
 
 ```json [settings]
 {
@@ -80,7 +80,7 @@ You can pass any number of arguments to clangd. To see a full set of available o
 
 ## Formatting
 
-By default V-Agent will use the `clangd` language server for formatting C++ code. Its formatter is the same as the `clang-format` CLI tool. To configure this you can add a `.clang-format` file. For example:
+By default Codebreu will use the `clangd` language server for formatting C++ code. Its formatter is the same as the `clang-format` CLI tool. To configure this you can add a `.clang-format` file. For example:
 
 ```yaml
 # yaml-language-server: $schema=https://json.schemastore.org/clang-format-21.x.json
@@ -168,7 +168,7 @@ You can use CodeLLDB or GDB to [debug](../debugger.md) native binaries. (Make su
 
 ## Protocol Extensions
 
-V-Agent currently implements the following `clangd` [extensions](https://clangd.llvm.org/extensions):
+Codebreu currently implements the following `clangd` [extensions](https://clangd.llvm.org/extensions):
 
 ### Inactive Regions
 

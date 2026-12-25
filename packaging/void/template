@@ -1,4 +1,4 @@
-# Template file for 'v-agent-bin'
+# Template file for 'codebreu-bin'
 #
 # Void Linux package installing the prebuilt x86_64 binary from the GitHub
 # release, so users do not need a multi-hour Rust build. This mirrors
@@ -7,20 +7,20 @@
 # To build it:
 #   git clone --depth 1 https://github.com/void-linux/void-packages
 #   cd void-packages && ./xbps-src binary-bootstrap
-#   cp -r /path/to/V-Agent/packaging/void srcpkgs/v-agent-bin
-#   ./xbps-src pkg v-agent-bin
-#   sudo xbps-install --repository hostdir/binpkgs v-agent-bin
+#   cp -r /path/to/Codebreu/packaging/void srcpkgs/codebreu-bin
+#   ./xbps-src pkg codebreu-bin
+#   sudo xbps-install --repository hostdir/binpkgs codebreu-bin
 #
 # When bumping version, refresh both checksums:
-#   ./xbps-src update-check v-agent-bin   # upstream version
-#   xgensum -i srcpkgs/v-agent-bin/template
+#   ./xbps-src update-check codebreu-bin   # upstream version
+#   xgensum -i srcpkgs/codebreu-bin/template
 #
 # glibc only. Void also ships a musl variant, where a glibc-linked binary
 # cannot run at all; that would need a from-source musl build of the whole
 # GUI, which has never been attempted (only remote_server builds for musl
 # today). Hence archs is x86_64 and xbps-src will refuse the musl masterdir.
 
-pkgname=v-agent-bin
+pkgname=codebreu-bin
 version=1.2.2
 revision=1
 archs="x86_64"
@@ -33,18 +33,19 @@ archs="x86_64"
 #   fontconfig     libfontconfig.so.1, font discovery
 #   git            spawned as a process for version control
 depends="fontconfig git libglvnd vulkan-loader wayland"
+replaces="v-agent-bin>=0"
 short_desc="GPU-accelerated code editor with local-first AI (prebuilt binary)"
 maintainer="otzpt <mrjs10375@gmail.com>"
 license="GPL-3.0-or-later"
-homepage="https://github.com/otzpt/V-Agent"
+homepage="https://github.com/otzpt/Codebreu"
 # The release tarball ships the bare binary only, so the icon comes from the
 # tagged tree. It is not an archive, so it must be excluded from extraction:
 # vsrcextract aborts with "unknown distfile suffix" on a .png.
-distfiles="${homepage}/releases/download/v${version}/V-Agent-linux-x86_64.tar.gz
- ${homepage}/raw/v${version}/crates/zed/resources/app-icon.png>v-agent.png"
+distfiles="${homepage}/releases/download/v${version}/Codebreu-linux-x86_64.tar.gz
+ ${homepage}/raw/v${version}/crates/zed/resources/app-icon.png>codebreu.png"
 checksum="046716e3d846cde8849efc5334dcf6b91b6945369990d0c8013c0130ed68c3ff
  7440d457850047c98a85a691073ccdfb04cf3186d6eccc3f32baaa1111c878bd"
-skip_extraction="v-agent.png"
+skip_extraction="codebreu.png"
 # Upstream ships the binary unstripped so its own hang detector can symbolize
 # backtraces. Matches options=('!strip') in the Arch PKGBUILD.
 nostrip=yes
@@ -58,11 +59,11 @@ nostrip=yes
 # Optional: nodejs, for language servers distributed as npm packages.
 
 do_install() {
-	vbin v-agent
+	vbin codebreu
 
-	vinstall "${XBPS_SRCDISTDIR}/${pkgname}-${version}/v-agent.png" 644 \
-		usr/share/icons/hicolor/512x512/apps io.github.otzpt.VAgent.png
+	vinstall "${XBPS_SRCDISTDIR}/${pkgname}-${version}/codebreu.png" 644 \
+		usr/share/icons/hicolor/512x512/apps io.github.otzpt.Codebreu.png
 
-	vinstall "${FILESDIR}/io.github.otzpt.VAgent.desktop" 644 \
+	vinstall "${FILESDIR}/io.github.otzpt.Codebreu.desktop" 644 \
 		usr/share/applications
 }

@@ -322,7 +322,7 @@ impl TerminalInlineAssistant {
                     )
                 };
 
-                // Fire V-Agent telemetry
+                // Fire Codebreu telemetry
                 telemetry::event!(
                     event_type,
                     kind = "inline_terminal",

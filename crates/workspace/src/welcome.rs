@@ -32,7 +32,7 @@ pub struct OpenRecentProject {
 actions!(
     zed,
     [
-        /// Show the V-Agent welcome screen
+        /// Show the Codebreu welcome screen
         ShowWelcome
     ]
 );
@@ -451,9 +451,9 @@ impl Render for WelcomePage {
         };
 
         let welcome_label = if self.fallback_to_recent_projects {
-            "Welcome back to V-Agent"
+            "Welcome back to Codebreu"
         } else {
-            "Welcome to V-Agent"
+            "Welcome to Codebreu"
         };
 
         h_flex()

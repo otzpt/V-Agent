@@ -1,11 +1,11 @@
 ---
 title: Visual Customization
-description: "Various aspects of V-Agent's visual layout can be configured in the Settings Editor or settings file."
+description: "Various aspects of Codebreu's visual layout can be configured in the Settings Editor or settings file."
 ---
 
 # Visual Customization
 
-Various aspects of V-Agent's visual layout can be configured in the Settings Editor ({#kb zed::OpenSettings}) or in your settings file ({#kb zed::OpenSettingsFile}).
+Various aspects of Codebreu's visual layout can be configured in the Settings Editor ({#kb zed::OpenSettings}) or in your settings file ({#kb zed::OpenSettingsFile}).
 
 See [All Settings](./reference/all-settings.md) for additional information and other non-visual settings.
 
@@ -18,7 +18,7 @@ You can preview/choose amongst your installed themes and icon themes with {#acti
 ```json [settings]
 {
   "theme": "One Dark",
-  "icon_theme": "V-Agent (Default)"
+  "icon_theme": "Codebreu (Default)"
 }
 ```
 
@@ -33,8 +33,8 @@ If you would like to use distinct themes for light mode/dark mode that can be se
     "mode": "system"
   },
   "icon_theme": {
-    "dark": "V-Agent (Default)",
-    "light": "V-Agent (Default)",
+    "dark": "Codebreu (Default)",
+    "light": "Codebreu (Default)",
     // Mode to use (dark, light) or "system" to follow the OS's light/dark mode (default)
     "mode": "system"
   }
@@ -100,7 +100,7 @@ If you would like to use distinct themes for light mode/dark mode that can be se
 
 ### Font ligatures
 
-By default V-Agent enables font ligatures which will visually combine certain adjacent characters.
+By default Codebreu enables font ligatures which will visually combine certain adjacent characters.
 
 For example `=>` will be displayed as `→` and `!=` will be `≠`.
 This is purely cosmetic and the individual characters remain unchanged.
@@ -157,10 +157,10 @@ To disable this behavior use:
 
 ```json [settings]
 {
-  // Force usage of V-Agent build in path prompts (file and directory pickers)
+  // Force usage of Codebreu build in path prompts (file and directory pickers)
   // instead of OS native pickers (false).
   "use_system_path_prompts": true,
-  // Force usage of V-Agent built in confirmation prompts ("Do you want to save?")
+  // Force usage of Codebreu built in confirmation prompts ("Do you want to save?")
   // instead of OS native prompts (false). On linux this is ignored (always false).
   "use_system_prompts": true,
 
@@ -549,7 +549,7 @@ TBD: Centered layout related settings
 
 When `agent.flexible` is enabled, `agent.default_width` does not control the panel width. Double-clicking the panel’s outer resize handle restores the default proportion. Set `agent.flexible` to `false` to use `agent.default_width` as the reset width.
 
-See [V-Agent AI Documentation](./ai/overview.md) for additional non-visual AI settings.
+See [Codebreu AI Documentation](./ai/overview.md) for additional non-visual AI settings.
 
 ## Terminal Panel
 

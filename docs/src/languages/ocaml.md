@@ -1,6 +1,6 @@
 ---
 title: OCaml
-description: "Configure OCaml language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure OCaml language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # OCaml
@@ -12,7 +12,7 @@ OCaml support is available through the [OCaml extension](https://github.com/zed-
 
 ## Setup Instructions
 
-If you have the development environment already set up, you can skip to [Launching V-Agent](#launching-zed)
+If you have the development environment already set up, you can skip to [Launching Codebreu](#launching-zed)
 
 ### Using Opam
 
@@ -20,7 +20,7 @@ Opam is the official package manager for OCaml and is highly recommended for get
 
 Once you install opam and set up a switch with your development environment as per the instructions, you can proceed.
 
-### Launching V-Agent
+### Launching Codebreu
 
 By now you should have `ocamllsp` installed, you can verify so by running
 
@@ -30,12 +30,12 @@ ocamllsp --help
 
 in your terminal. If you get a help message, you're good to go. If not, please revisit the installation instructions for `ocamllsp` and ensure it's properly installed.
 
-With that aside, we can now launch V-Agent. Given how the OCaml package manager works, we require you to run V-Agent from the terminal so it inherits your opam switch's environment.
+With that aside, we can now launch Codebreu. Given how the OCaml package manager works, we require you to run Codebreu from the terminal so it inherits your opam switch's environment.
 
 From a terminal, navigate to your project and run
 
 ```sh
-v-agent .
+codebreu .
 ```
 
-You should now have V-Agent running with OCaml support, with no additional setup required.
+You should now have Codebreu running with OCaml support, with no additional setup required.

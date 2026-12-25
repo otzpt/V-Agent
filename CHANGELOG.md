@@ -1,7 +1,7 @@
 # Changelog
 
-Notable changes to V-Agent. Releases before 1.0.1 are described on the
-[GitHub releases page](https://github.com/otzpt/V-Agent/releases). Work that is
+Notable changes to Codebreu, called V-Agent up to 1.2.2. Releases before 1.0.1 are described on the
+[GitHub releases page](https://github.com/otzpt/Codebreu/releases). Work that is
 planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
 ## Unreleased
@@ -29,7 +29,7 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   **Arduino Upload for C/C++ Files** toggle (remembered between sessions).
   With it on, `.c` and `.cpp` files get the Arduino controls. arduino-cli only
   builds a folder holding an `.ino` named after it, so the file's folder is
-  copied into a generated sketch in V-Agent's data folder; the user's folder is
+  copied into a generated sketch in Codebreu's data folder; the user's folder is
   not changed.
 - **arduino-language-server** for `.ino` completions and diagnostics, the
   server Arduino IDE 2 uses. Downloaded on first use, together with clangd if
@@ -54,20 +54,25 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
 ### Changed
 
-- **Ollama models are unloaded when you are done with them.** V-Agent asked
+- **V-Agent is now called Codebreu**: *code* + *breu*, Portuguese for pitch
+  black. Other projects are also called V-Agent, and one of them installs to the
+  same folder on Windows. The program is now `codebreu`. On first start it takes
+  over V-Agent's settings, threads and extensions, so close V-Agent first.
+  Keymaps that use the old `vagent::` action names keep working.
+- **Ollama models are unloaded when you are done with them.** Codebreu asked
   Ollama to keep every model loaded with no time limit, so a model stayed in
   VRAM after the app was closed. It is now unloaded when you close the app, and
   30 seconds after you close the agent panel or the last thread using it. A
-  running answer finishes first. If V-Agent crashes, Ollama's own time limit
+  running answer finishes first. If Codebreu crashes, Ollama's own time limit
   applies (5 minutes by default). Models with a `keep_alive` in
   `available_models` are left to Ollama.
 
 ### Fixed
 
 - **Ollama models without a context length in their Modelfile could not
-  load.** V-Agent asked for the full length the model was trained for, 1,048,576
+  load.** Codebreu asked for the full length the model was trained for, 1,048,576
   tokens for Qwen4, which does not fit on most GPUs: the first message waited
-  minutes and then failed with no explanation. V-Agent now asks for at most
+  minutes and then failed with no explanation. Codebreu now asks for at most
   131,072 tokens. If the model still runs out of memory, it halves that, down to
   32,768, and remembers the length that loaded until the model is pulled again.
   If nothing fits, the thread shows Ollama's error and does not retry. Lengths
@@ -89,7 +94,7 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   `install.sh` supports), with package names checked against Debian 13,
   Ubuntu 24.04, Fedora 44, Arch and Void, and rustup for Rust. The package
   manager lists what it will install and asks before installing. The install
-  runs in V-Agent's terminal, where sudo can ask for a password, instead of
+  runs in Codebreu's terminal, where sudo can ask for a password, instead of
   trying three terminal emulators and, failing those, running with no window.
   Windows is unchanged.
 - The missing-arduino-cli prompt on Linux tried to run `winget`. It now runs
@@ -101,7 +106,7 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   for a port.
 - **Install wakatime-cli** on Linux opens the releases page with the system's
   URL handler instead of running `xdg-open` through `sh`.
-- Hackatime heartbeats reported the editor as `V-Agent/1.0.0` in every
+- Hackatime heartbeats reported the editor as `Codebreu/1.0.0` in every
   release. They now report the version that is running.
 - `cargo clippy -p zed` failed on Linux: `vagent_hackatime.rs` and
   `vagent_toolchain.rs` called `std::process::Command`, which `clippy.toml`
@@ -118,7 +123,7 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   Task terminals get the project's environment and activate a detected Python
   venv first, so a repository shipping `.venv/bin/sudo` could have captured
   the password typed into the install prompt.
-- Build & Run compiles into V-Agent's per-user cache folder
+- Build & Run compiles into Codebreu's per-user cache folder
   (`~/.cache/v-agent/run` on Linux) instead of the shared `/tmp/vagent-run`.
   On a machine with other users, one of them could create `/tmp/vagent-run`
   first and replace the program between compiling and running it.

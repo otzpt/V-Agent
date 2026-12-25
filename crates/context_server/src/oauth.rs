@@ -34,7 +34,7 @@ use std::time::{Duration, SystemTime};
 use url::Url;
 
 /// The CIMD URL where upstream Zed's OAuth client metadata document is hosted.
-/// V-Agent never offers it: see `determine_registration_strategy`.
+/// Codebreu never offers it: see `determine_registration_strategy`.
 pub const CIMD_URL: &str = "https://zed.dev/oauth/client-metadata.json";
 
 /// Validate that a URL is safe to use as an OAuth endpoint.
@@ -67,7 +67,7 @@ fn require_https_or_loopback(url: &Url) -> Result<()> {
 /// protections against private/reserved IP ranges.
 ///
 /// This wraps [`require_https_or_loopback`] and adds IP-range checks to prevent
-/// an attacker-controlled MCP server from directing V-Agent to fetch internal
+/// an attacker-controlled MCP server from directing Codebreu to fetch internal
 /// network resources via metadata URLs.
 ///
 /// **Known limitation:** Domain-name URLs that resolve to private IPs are *not*
@@ -512,11 +512,11 @@ pub enum ClientRegistrationStrategy {
 ///
 /// Upstream prefers CIMD, handing the server `https://zed.dev/oauth/...` as
 /// the client_id. That document describes Zed's OAuth client — Zed's name and
-/// redirect URIs — which do not match what V-Agent sends, so CIMD logins fail;
+/// redirect URIs — which do not match what Codebreu sends, so CIMD logins fail;
 /// it also depends on Zed's server and impersonates their client identity.
-/// V-Agent has no hosted metadata document, so it skips CIMD and uses Dynamic
+/// Codebreu has no hosted metadata document, so it skips CIMD and uses Dynamic
 /// Client Registration, which registers with each server on the fly (as
-/// `client_name: "V-Agent"`) and needs nothing hosted.
+/// `client_name: "Codebreu"`) and needs nothing hosted.
 pub fn determine_registration_strategy(
     auth_server_metadata: &AuthServerMetadata,
 ) -> ClientRegistrationStrategy {
@@ -707,7 +707,7 @@ pub fn token_refresh_params(
 /// port (e.g. `http://127.0.0.1:12345/callback`). Some auth servers do strict
 /// redirect URI matching even for loopback addresses, so we register the
 /// exact URI we intend to use.
-/// The grant types V-Agent can use. Intersected with the server's
+/// The grant types Codebreu can use. Intersected with the server's
 /// `grant_types_supported` to build the DCR request.
 const SUPPORTED_GRANT_TYPES: &[&str] = &["authorization_code", "refresh_token"];
 
@@ -729,7 +729,7 @@ pub fn dcr_registration_body(
     };
 
     let mut body = serde_json::json!({
-        "client_name": "V-Agent",
+        "client_name": "Codebreu",
         "redirect_uris": [redirect_uri],
         "grant_types": grant_types,
         "response_types": ["code"],
@@ -929,12 +929,12 @@ pub async fn resolve_client_registration(
             .await
         }
         ClientRegistrationStrategy::Unavailable => {
-            // V-Agent registers via DCR only (it has no hosted client-metadata
+            // Codebreu registers via DCR only (it has no hosted client-metadata
             // document to offer for CIMD), so a server exposing neither a
             // registration endpoint cannot be connected to.
             bail!(
                 "this MCP server's authorization server has no dynamic client \
-                 registration endpoint, which V-Agent requires to connect"
+                 registration endpoint, which Codebreu requires to connect"
             )
         }
     }
@@ -1678,10 +1678,10 @@ mod tests {
 
     #[test]
     fn test_registration_strategy_uses_dcr_even_when_cimd_offered() {
-        // V-Agent does not use CIMD: upstream handed servers Zed's hosted
+        // Codebreu does not use CIMD: upstream handed servers Zed's hosted
         // client-metadata URL as the client_id, whose name and redirect URIs
-        // do not match V-Agent, so those logins failed. Even when the server
-        // advertises CIMD support, V-Agent registers dynamically instead.
+        // do not match Codebreu, so those logins failed. Even when the server
+        // advertises CIMD support, Codebreu registers dynamically instead.
         let reg_endpoint = Url::parse("https://auth.example.com/register").unwrap();
         let metadata = AuthServerMetadata {
             issuer: Url::parse("https://auth.example.com").unwrap(),
@@ -1924,7 +1924,7 @@ mod tests {
     fn test_dcr_registration_body_without_server_metadata() {
         // When server metadata is unavailable, include all supported grant types.
         let body = dcr_registration_body("http://127.0.0.1:12345/callback", None, &[]);
-        assert_eq!(body["client_name"], "V-Agent");
+        assert_eq!(body["client_name"], "Codebreu");
         assert_eq!(body["redirect_uris"][0], "http://127.0.0.1:12345/callback");
         assert_eq!(body["grant_types"][0], "authorization_code");
         assert_eq!(body["grant_types"][1], "refresh_token");
@@ -2294,7 +2294,7 @@ mod tests {
     // -- Full discover integration tests -------------------------------------
 
     /// A server advertising CIMD support but no DCR registration endpoint can
-    /// no longer be registered with: V-Agent uses DCR only (it has no hosted
+    /// no longer be registered with: Codebreu uses DCR only (it has no hosted
     /// client-metadata document), so this must surface a clear error rather
     /// than silently handing the server Zed's CIMD identity.
     #[test]
@@ -2342,7 +2342,7 @@ mod tests {
             assert_eq!(discovery.scopes, vec!["mcp:read"]);
 
             // ...but registration must fail: the server offers only CIMD, which
-            // V-Agent does not use, and no DCR endpoint.
+            // Codebreu does not use, and no DCR endpoint.
             let result =
                 resolve_client_registration(&client, &discovery, "http://127.0.0.1:12345/callback")
                     .await;

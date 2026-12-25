@@ -1,42 +1,42 @@
 ---
-title: How to Migrate from RustRover to V-Agent
-description: "Guide for migrating from RustRover to V-Agent, including settings and keybindings."
+title: How to Migrate from RustRover to Codebreu
+description: "Guide for migrating from RustRover to Codebreu, including settings and keybindings."
 ---
 
-# How to Migrate from RustRover to V-Agent
+# How to Migrate from RustRover to Codebreu
 
 This guide covers keybindings, settings, and the differences you'll encounter as a Rust developer switching from RustRover.
 
-## Install V-Agent
+## Install Codebreu
 
-V-Agent is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
+Codebreu is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
 
 For Arch-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.pkg.tar.zst
-sudo pacman -U V-Agent-x86_64.pkg.tar.zst
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.pkg.tar.zst
+sudo pacman -U Codebreu-x86_64.pkg.tar.zst
 ```
 
 For Debian-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-amd64.deb
-sudo apt install ./V-Agent-amd64.deb
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install ./Codebreu-amd64.deb
 ```
 
 For Windows, download the `.msi` installer:
 
 ```powershell
-irm https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x64.msi -OutFile V-Agent.msi
-msiexec /i V-Agent.msi
+irm https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x64.msi -OutFile Codebreu.msi
+msiexec /i Codebreu.msi
 ```
 
 See [Installation](../installation.md) for the AppImage and portable tarball/`.zip` options too.
 
-After installation, you can launch V-Agent from your Start menu (Windows) or directly from the terminal using:
-`v-agent .`
-This opens the current directory in V-Agent.
+After installation, you can launch Codebreu from your Start menu (Windows) or directly from the terminal using:
+`codebreu .`
+This opens the current directory in Codebreu.
 
 ## Set Up the JetBrains Keymap
 
@@ -56,7 +56,7 @@ You can configure most settings in the Settings Editor ({#kb zed::OpenSettings})
 
 Settings RustRover users typically configure first:
 
-| V-Agent Setting         | What it does                                                                    |
+| Codebreu Setting         | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | `format_on_save`        | Auto-format when saving. Set to `"on"` to enable (uses rustfmt by default).     |
 | `soft_wrap`             | Wrap long lines. Options: `"none"`, `"editor_width"`, `"preferred_line_length"` |
@@ -64,13 +64,13 @@ Settings RustRover users typically configure first:
 | `inlay_hints`           | Show type hints, parameter names, and chaining hints inline.                    |
 | `relative_line_numbers` | Useful if you're coming from IdeaVim.                                           |
 
-V-Agent also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project.
+Codebreu also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project.
 
 > **Tip:** If you're joining an existing project, check `format_on_save` before making your first commit. Otherwise you might accidentally reformat an entire file when you only meant to change one line.
 
 ## Open or Create a Project
 
-After setup, press `Cmd+Shift+O` (with JetBrains keymap) to open a folder. This becomes your workspace in V-Agent.
+After setup, press `Cmd+Shift+O` (with JetBrains keymap) to open a folder. This becomes your workspace in Codebreu.
 
 To start a new project, use Cargo from the terminal:
 
@@ -86,8 +86,8 @@ Or for a library:
 cargo new --lib my_library
 ```
 
-You can also launch V-Agent from the terminal inside any existing Cargo project with:
-`v-agent .`
+You can also launch Codebreu from the terminal inside any existing Cargo project with:
+`codebreu .`
 
 Once inside a project:
 
@@ -99,7 +99,7 @@ Open buffers appear as tabs across the top. The Project Panel shows your file tr
 
 ## Differences in Keybindings
 
-If you chose the JetBrains keymap during onboarding, most of your shortcuts should already feel familiar. Here's a quick reference for how V-Agent compares to RustRover.
+If you chose the JetBrains keymap during onboarding, most of your shortcuts should already feel familiar. Here's a quick reference for how Codebreu compares to RustRover.
 
 ### Common Shared Keybindings
 
@@ -126,9 +126,9 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Go Back / Forward             | `Cmd + [` / `Cmd + ]`      |
 | Toggle Breakpoint             | `Ctrl + F8`                |
 
-### Different Keybindings (RustRover → V-Agent)
+### Different Keybindings (RustRover → Codebreu)
 
-| Action                 | RustRover   | V-Agent (JetBrains keymap) |
+| Action                 | RustRover   | Codebreu (JetBrains keymap) |
 | ---------------------- | ----------- | -------------------------- |
 | File Structure         | `Cmd + F12` | `Cmd + F12` (outline)      |
 | Navigate to Next Error | `F2`        | `F2`                       |
@@ -137,7 +137,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Stop                   | `Cmd + F2`  | `Ctrl + F2`                |
 | Expand Macro           | `Alt+Enter` | `Cmd + Shift + M`          |
 
-### Unique to V-Agent
+### Unique to Codebreu
 
 | Action            | Shortcut                   | Notes                          |
 | ----------------- | -------------------------- | ------------------------------ |
@@ -151,25 +151,25 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 
 This opens a list of all available bindings. You can override individual shortcuts or remove conflicts.
 
-V-Agent also supports key sequences (multi-key shortcuts).
+Codebreu also supports key sequences (multi-key shortcuts).
 
 ## Differences in User Interfaces
 
 ### Different Analysis Engines
 
-RustRover uses its own proprietary code analysis engine for Rust intelligence. V-Agent uses rust-analyzer via the Language Server Protocol (LSP).
+RustRover uses its own proprietary code analysis engine for Rust intelligence. Codebreu uses rust-analyzer via the Language Server Protocol (LSP).
 
 What this means for you:
 
-- **Completions, go-to-definition, find usages, type inference** — All available in V-Agent via rust-analyzer
-- **Macro expansion** — Available in both (use `Cmd+Shift+M` in V-Agent)
+- **Completions, go-to-definition, find usages, type inference** — All available in Codebreu via rust-analyzer
+- **Macro expansion** — Available in both (use `Cmd+Shift+M` in Codebreu)
 - **Inlay hints** — Both support type hints, parameter hints, and chaining hints
 
 Where you might notice differences:
 
 - Some refactorings available in RustRover may not have rust-analyzer equivalents
-- RustRover-specific inspections (beyond Clippy) won't exist in V-Agent
-- rust-analyzer is configured via JSON in V-Agent, not through a GUI
+- RustRover-specific inspections (beyond Clippy) won't exist in Codebreu
+- rust-analyzer is configured via JSON in Codebreu, not through a GUI
 
 **How to adapt:**
 
@@ -179,15 +179,15 @@ Where you might notice differences:
 
 ### Project Configuration
 
-Both editors store per-project configuration in a hidden folder. RustRover uses `.idea` (with XML files), V-Agent uses `.zed` (with JSON files).
+Both editors store per-project configuration in a hidden folder. RustRover uses `.idea` (with XML files), Codebreu uses `.zed` (with JSON files).
 
-**Run configurations don't transfer.** RustRover stores run/debug configurations in `.idea`. These have no automatic migration path. You'll recreate them as V-Agent [tasks](../tasks.md) in `.zed/tasks.json` and debug configurations in `.zed/debug.json`.
+**Run configurations don't transfer.** RustRover stores run/debug configurations in `.idea`. These have no automatic migration path. You'll recreate them as Codebreu [tasks](../tasks.md) in `.zed/tasks.json` and debug configurations in `.zed/debug.json`.
 
-**No Cargo tool window.** RustRover provides a visual tree of your workspace members, targets, features, and dependencies. V-Agent doesn't have this. You work with `Cargo.toml` and the Cargo CLI directly.
+**No Cargo tool window.** RustRover provides a visual tree of your workspace members, targets, features, and dependencies. Codebreu doesn't have this. You work with `Cargo.toml` and the Cargo CLI directly.
 
-**Toolchain management is external.** RustRover lets you select and switch toolchains in its settings UI. In V-Agent, you manage toolchains through `rustup`.
+**Toolchain management is external.** RustRover lets you select and switch toolchains in its settings UI. In Codebreu, you manage toolchains through `rustup`.
 
-**Configuration is opt-in.** RustRover auto-generates `.idea` when you open a project. V-Agent doesn't generate anything. You create `.zed/settings.json`, `tasks.json`, and `debug.json` as needed.
+**Configuration is opt-in.** RustRover auto-generates `.idea` when you open a project. Codebreu doesn't generate anything. You create `.zed/settings.json`, `tasks.json`, and `debug.json` as needed.
 
 **How to adapt:**
 
@@ -226,7 +226,7 @@ Both editors store per-project configuration in a hidden folder. RustRover uses 
 
 RustRover's Cargo tool window provides visual access to your project's targets, dependencies, and common Cargo commands. You can run builds, tests, and benchmarks with a click.
 
-V-Agent doesn't have a Cargo GUI. You work with Cargo through:
+Codebreu doesn't have a Cargo GUI. You work with Cargo through:
 
 - **Terminal** — Run any Cargo command directly
 - **Tasks** — Define shortcuts for common commands
@@ -240,9 +240,9 @@ V-Agent doesn't have a Cargo GUI. You work with Cargo through:
 
 ### Tool Windows vs. Docks
 
-RustRover organizes auxiliary views into numbered tool windows (Project = 1, Cargo = Alt+1, Terminal = Alt+F12, etc.). V-Agent uses a similar concept called "docks":
+RustRover organizes auxiliary views into numbered tool windows (Project = 1, Cargo = Alt+1, Terminal = Alt+F12, etc.). Codebreu uses a similar concept called "docks":
 
-| RustRover Tool Window | V-Agent Equivalent | Shortcut (JetBrains keymap) |
+| RustRover Tool Window | Codebreu Equivalent | Shortcut (JetBrains keymap) |
 | --------------------- | ------------------ | --------------------------- |
 | Project (1)           | Project Panel      | `Cmd + 1`                   |
 | Git (9 or Cmd+0)      | Git Panel          | `Cmd + 0`                   |
@@ -251,25 +251,25 @@ RustRover organizes auxiliary views into numbered tool windows (Project = 1, Car
 | Problems (6)          | Diagnostics        | `Cmd + 6`                   |
 | Debug (5)             | Debug Panel        | `Cmd + 5`                   |
 
-V-Agent has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
+Codebreu has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
 
-Note that there's no dedicated Cargo tool window in V-Agent. Use the terminal or define tasks for your common Cargo commands.
+Note that there's no dedicated Cargo tool window in Codebreu. Use the terminal or define tasks for your common Cargo commands.
 
 ### Debugging
 
-Both RustRover and V-Agent offer integrated debugging for Rust, but using different backends:
+Both RustRover and Codebreu offer integrated debugging for Rust, but using different backends:
 
 - RustRover uses its own debugger integration
-- V-Agent uses **CodeLLDB** (the same debug adapter popular in VS Code)
+- Codebreu uses **CodeLLDB** (the same debug adapter popular in VS Code)
 
-To debug Rust code in V-Agent:
+To debug Rust code in Codebreu:
 
 - Set breakpoints with `Ctrl+F8`
 - Start debugging with `Alt+Shift+F9` or press `F4` and select a debug target
 - Step through code with `F7` (step into), `F8` (step over), `Shift+F8` (step out)
 - Continue execution with `F9`
 
-V-Agent can automatically detect debuggable targets in your Cargo project. Press `F4` to see available options.
+Codebreu can automatically detect debuggable targets in your Cargo project. Press `F4` to see available options.
 
 For more control, create a `.zed/debug.json` file:
 
@@ -304,7 +304,7 @@ For more control, create a `.zed/debug.json` file:
 
 ### Running Tests
 
-RustRover has a dedicated test runner with a visual interface showing pass/fail status for each test. V-Agent provides test running through:
+RustRover has a dedicated test runner with a visual interface showing pass/fail status for each test. Codebreu provides test running through:
 
 - **Gutter icons** — Click the play button next to `#[test]` functions or test modules
 - **Tasks** — Define `cargo test` commands in `tasks.json`
@@ -320,13 +320,13 @@ The test output appears in the terminal panel. For more detailed output, use:
 
 RustRover has a full JetBrains plugin catalog.
 
-V-Agent's extension catalog is smaller and more focused:
+Codebreu's extension catalog is smaller and more focused:
 
 - Language support and syntax highlighting
 - Themes
 - Context servers
 
-Several features that might require plugins in other editors are built into V-Agent:
+Several features that might require plugins in other editors are built into Codebreu:
 
 - Real-time collaboration with voice chat
 - AI coding assistance
@@ -335,9 +335,9 @@ Several features that might require plugins in other editors are built into V-Ag
 - rust-analyzer integration
 - rustfmt formatting
 
-### What's Not in V-Agent
+### What's Not in Codebreu
 
-Here's what RustRover offers that V-Agent doesn't have:
+Here's what RustRover offers that Codebreu doesn't have:
 
 - **Profiler integration** — Use `cargo flamegraph`, `perf`, or external profiling tools
 - **Database tools** — Use DataGrip, DBeaver, or TablePlus
@@ -348,24 +348,24 @@ Here's what RustRover offers that V-Agent doesn't have:
 
 On licensing and telemetry:
 
-- **V-Agent is open source** (primarily GPL-licensed, with Apache-licensed components)
+- **Codebreu is open source** (primarily GPL-licensed, with Apache-licensed components)
 - **Telemetry is optional** and can be disabled during onboarding or in settings
 
-## Collaboration in V-Agent vs. RustRover
+## Collaboration in Codebreu vs. RustRover
 
-RustRover offers Code With Me as a separate feature for collaboration. V-Agent has collaboration built into the core experience.
+RustRover offers Code With Me as a separate feature for collaboration. Codebreu has collaboration built into the core experience.
 
 - Open the Collab Panel in the left dock
 - Create a channel and invite your collaborators to join
 - Share your screen or your codebase directly
 
-This connects through Zed Industries' collaboration servers (the same account system as [V-Agent-hosted models](../ai/privacy-and-security.md)) — V-Agent doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
+This connects through Zed Industries' collaboration servers (the same account system as [Codebreu-hosted models](../ai/privacy-and-security.md)) — Codebreu doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
 
 Once connected, you'll see each other's cursors, selections, and edits in real time. Voice chat is included. There's no need for separate tools or third-party logins.
 
-## Using AI in V-Agent
+## Using AI in Codebreu
 
-V-Agent has built-in AI features. If you've used JetBrains AI Assistant, here's how to get set up.
+Codebreu has built-in AI features. If you've used JetBrains AI Assistant, here's how to get set up.
 
 ### Configuring GitHub Copilot
 
@@ -374,19 +374,19 @@ V-Agent has built-in AI features. If you've used JetBrains AI Assistant, here's 
 3. Click **Configure** next to "Configure Providers"
 4. Under **GitHub Copilot**, click **Sign in to GitHub**
 
-Once signed in, just start typing. V-Agent will offer suggestions inline for you to accept.
+Once signed in, just start typing. Codebreu will offer suggestions inline for you to accept.
 
 ### Additional AI Options
 
-To use other AI models in V-Agent, you have several options:
+To use other AI models in Codebreu, you have several options:
 
-- Use [Zed Pro](https://zed.dev/pricing)'s [V-Agent-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something V-Agent sells
+- Use [Zed Pro](https://zed.dev/pricing)'s [Codebreu-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something Codebreu sells
 - Bring your own [API keys](../ai/use-api-access.md), no authentication needed
 - Use [External Agents like Claude Agent](../ai/external-agents.md)
 
 ## Advanced Config and Productivity Tweaks
 
-V-Agent exposes advanced settings for power users who want to fine-tune their environment.
+Codebreu exposes advanced settings for power users who want to fine-tune their environment.
 
 Here are a few useful tweaks for Rust developers:
 
@@ -471,11 +471,11 @@ If you work with multiple Cargo projects that aren't in a workspace, you can tel
 
 ## Next Steps
 
-Now that you're set up, here are some resources to help you get the most out of V-Agent:
+Now that you're set up, here are some resources to help you get the most out of Codebreu:
 
 - [All Settings](../reference/all-settings.md) — Customize settings, themes, and editor behavior
 - [Key Bindings](../key-bindings.md) — Learn how to customize and extend your keymap
 - [Tasks](../tasks.md) — Set up build and run commands for your projects
-- [AI Features](../ai/overview.md) — Explore V-Agent's AI capabilities beyond code completion
+- [AI Features](../ai/overview.md) — Explore Codebreu's AI capabilities beyond code completion
 - Collaboration — Share your projects and code together in real time
-- [Rust in V-Agent](../languages/rust.md) — Rust-specific setup and configuration
+- [Rust in Codebreu](../languages/rust.md) — Rust-specific setup and configuration

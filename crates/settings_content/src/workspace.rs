@@ -49,7 +49,7 @@ pub struct WorkspaceSettingsContent {
     ///
     /// Default: off
     pub autosave: Option<AutosaveSetting>,
-    /// Controls previous session restoration in freshly launched V-Agent instance.
+    /// Controls previous session restoration in freshly launched Codebreu instance.
     /// Values: empty_tab, last_workspace, last_session, launchpad
     /// Default: last_session
     pub restore_on_startup: Option<RestoreOnStartupBehavior>,
@@ -85,19 +85,19 @@ pub struct WorkspaceSettingsContent {
     ///
     /// Default: auto ("on" on macOS, "off" otherwise)
     pub when_closing_with_no_tabs: Option<CloseWindowWhenNoItems>,
-    /// Whether to optimize V-Agent's interface for assistive technology such as
+    /// Whether to optimize Codebreu's interface for assistive technology such as
     /// screen readers.
     ///
     /// Default: false
     pub accessible_mode: Option<bool>,
     /// Whether to use the system provided dialogs for Open and Save As.
-    /// When set to false, V-Agent will use the built-in keyboard-first pickers.
+    /// When set to false, Codebreu will use the built-in keyboard-first pickers.
     ///
     /// Default: true
     pub use_system_path_prompts: Option<bool>,
     /// Whether to use the system provided prompts.
-    /// When set to false, V-Agent will use the built-in prompts.
-    /// Note that this setting has no effect on Linux, where V-Agent will always
+    /// When set to false, Codebreu will use the built-in prompts.
+    /// Note that this setting has no effect on Linux, where Codebreu will always
     /// use the built-in prompts.
     ///
     /// Default: true
@@ -169,7 +169,7 @@ pub struct WorkspaceSettingsContent {
     ///
     /// Default: ` — `
     pub window_title_separator: Option<String>,
-    /// Controls whether V-Agent or the window manager or compositor draws window decorations on Linux.
+    /// Controls whether Codebreu or the window manager or compositor draws window decorations on Linux.
     ///
     /// Default: client
     pub window_decorations: Option<WindowDecorations>,
@@ -415,7 +415,7 @@ pub enum FullscreenMode {
 )]
 #[serde(rename_all = "snake_case")]
 pub enum WindowDecorations {
-    /// V-Agent draws its own window decorations/titlebar (client-side decoration).
+    /// Codebreu draws its own window decorations/titlebar (client-side decoration).
     #[default]
     Client,
     /// The window manager or compositor draws the server-side window
@@ -473,7 +473,7 @@ impl CloseWindowWhenNoItems {
 )]
 #[serde(rename_all = "snake_case")]
 pub enum CliDefaultOpenBehavior {
-    /// Open directories as a new workspace in the current V-Agent window's sidebar.
+    /// Open directories as a new workspace in the current Codebreu window's sidebar.
     #[default]
     #[strum(serialize = "Add to Existing Window")]
     ExistingWindow,
@@ -498,7 +498,7 @@ pub enum CliDefaultOpenBehavior {
 )]
 #[serde(rename_all = "snake_case")]
 pub enum DefaultOpenBehavior {
-    /// Open projects in the current V-Agent window.
+    /// Open projects in the current Codebreu window.
     #[default]
     #[strum(serialize = "Add to Existing Window")]
     ExistingWindow,
@@ -528,7 +528,7 @@ pub enum RestoreOnStartupBehavior {
     EmptyTab,
     /// Restore the workspace that was closed last.
     LastWorkspace,
-    /// Restore all workspaces that were open when quitting V-Agent.
+    /// Restore all workspaces that were open when quitting Codebreu.
     #[default]
     LastSession,
     /// Show the launchpad with recent projects (no tabs).

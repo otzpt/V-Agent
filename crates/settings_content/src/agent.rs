@@ -361,7 +361,7 @@ pub struct AgentSettingsContent {
     ///
     /// Default: true
     pub expand_terminal_card: Option<bool>,
-    /// Command to automatically run when V-Agent creates a Terminal Thread shell in the agent panel.
+    /// Command to automatically run when Codebreu creates a Terminal Thread shell in the agent panel.
     /// The command is sent to the shell as if typed, so it is interpreted by your
     /// configured shell (including on Windows and remote/WSL projects).
     /// An empty string disables this behavior.
@@ -400,7 +400,7 @@ pub struct AgentSettingsContent {
     /// The global `default` applies when no tool-specific rules match.
     /// For external agent servers (e.g. Claude Agent) that define their own
     /// permission modes, "deny" and "confirm" still take precedence — the
-    /// external agent's permission system is only used when V-Agent would allow
+    /// external agent's permission system is only used when Codebreu would allow
     /// the action. Per-tool regex patterns (`always_allow`, `always_deny`,
     /// `always_confirm`) match against the tool's text input (command, path,
     /// URL, etc.).
@@ -1040,10 +1040,10 @@ pub struct SandboxPermissionsContent {
 
     /// Directory subtrees that sandboxed terminal commands may always write
     /// to without prompting. Each entry is either a bare path string or an
-    /// object `{requested, resolved}`; V-Agent writes objects (the canonical,
+    /// object `{requested, resolved}`; Codebreu writes objects (the canonical,
     /// symlink-resolved target established at approval time), while
     /// hand-authored entries may be bare path strings. Paths written by
-    /// V-Agent are absolute.
+    /// Codebreu are absolute.
     /// Default: []
     pub write_paths: Option<ExtendingVec<GrantedWritePathContent>>,
 

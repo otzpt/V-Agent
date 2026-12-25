@@ -1,6 +1,6 @@
-//! V-Agent: one-click Build & Run for the active file, and the editor toolbar
+//! Codebreu: one-click Build & Run for the active file, and the editor toolbar
 //! item that holds its Run button. For Arduino files the same toolbar item
-//! shows the board selector, Verify and Upload instead (see `vagent_arduino`).
+//! shows the board selector, Verify and Upload instead (see `codebreu_arduino`).
 
 use std::{
     borrow::Cow,
@@ -18,13 +18,14 @@ use workspace::{
     notifications::NotificationId,
 };
 
-use crate::{vagent_arduino, vagent_toolchain};
+use crate::{codebreu_arduino, codebreu_toolchain};
 
 actions!(
-    vagent,
+    codebreu,
     [
         /// Builds and runs the active file in a terminal, choosing the compiler
         /// or interpreter from the file's extension.
+        #[action(deprecated_aliases = ["vagent::BuildAndRun"])]
         BuildAndRun,
     ]
 );
@@ -36,7 +37,7 @@ pub fn init(cx: &mut App) {
         });
     })
     .detach();
-    vagent_arduino::init(cx);
+    codebreu_arduino::init(cx);
 }
 
 pub(crate) fn file_of_editor(editor: &Entity<Editor>, cx: &App) -> Option<PathBuf> {
@@ -103,14 +104,14 @@ fn run_plan(file: &Path) -> Option<RunPlan> {
         candidates
             .iter()
             .copied()
-            .find(|binary| vagent_toolchain::any_on_path(&[binary]))
+            .find(|binary| codebreu_toolchain::any_on_path(&[binary]))
     };
     let interpret = |candidates: &[&'static str]| match first_on_path(candidates) {
         Some(interpreter) => RunPlan::Command(format!("{interpreter} {source}")),
         None => RunPlan::MissingToolchain,
     };
     // Compiled programs go outside the project so its folder stays clean, and
-    // into V-Agent's per-user cache rather than the shared /tmp, where another
+    // into Codebreu's per-user cache rather than the shared /tmp, where another
     // user could create the folder first and swap the binary before it runs.
     let binary = run_dir().join(format!(
         "{}{}",
@@ -177,8 +178,8 @@ fn build_and_run(workspace: &mut Workspace, window: &mut Window, cx: &mut Contex
         );
         return;
     };
-    if vagent_arduino::sketch_for(&file, cx).is_some() {
-        vagent_arduino::upload(workspace, window, cx);
+    if codebreu_arduino::sketch_for(&file, cx).is_some() {
+        codebreu_arduino::upload(workspace, window, cx);
         return;
     }
     let Some(plan) = run_plan(&file) else {
@@ -197,7 +198,7 @@ fn build_and_run(workspace: &mut Workspace, window: &mut Window, cx: &mut Contex
         RunPlan::Command(command) => command,
         RunPlan::MissingToolchain => {
             if let Some(extension) = extension(&file) {
-                vagent_toolchain::offer_install(workspace, &extension, cx);
+                codebreu_toolchain::offer_install(workspace, &extension, cx);
             }
             return;
         }
@@ -247,7 +248,7 @@ pub struct RunBar {
 impl RunBar {
     pub fn new(cx: &mut Context<Self>) -> Self {
         // The Tools menu toggle and board detection change what is shown.
-        let arduino_subscription = vagent_arduino::observe(cx, |this, cx| {
+        let arduino_subscription = codebreu_arduino::observe(cx, |this, cx| {
             cx.emit(ToolbarItemEvent::ChangeLocation(this.location(cx)));
             cx.notify();
         });
@@ -260,7 +261,7 @@ impl RunBar {
 
     fn location(&self, cx: &App) -> ToolbarItemLocation {
         match &self.file {
-            Some(file) if is_runnable(file) || vagent_arduino::sketch_for(file, cx).is_some() => {
+            Some(file) if is_runnable(file) || codebreu_arduino::sketch_for(file, cx).is_some() => {
                 ToolbarItemLocation::PrimaryRight
             }
             _ => ToolbarItemLocation::Hidden,
@@ -273,9 +274,9 @@ impl RunBar {
         }
         if let Some(sketch) = file
             .as_deref()
-            .and_then(|file| vagent_arduino::sketch_for(file, cx))
+            .and_then(|file| codebreu_arduino::sketch_for(file, cx))
         {
-            vagent_arduino::refresh(&sketch, cx);
+            codebreu_arduino::refresh(&sketch, cx);
         }
         self.file = file;
         cx.emit(ToolbarItemEvent::ChangeLocation(self.location(cx)));
@@ -314,13 +315,13 @@ impl Render for RunBar {
         let Some(file) = self.file.clone() else {
             return div().into_any_element();
         };
-        if let Some(sketch) = vagent_arduino::sketch_for(&file, cx) {
-            return vagent_arduino::render_controls(&sketch, window, cx).into_any_element();
+        if let Some(sketch) = codebreu_arduino::sketch_for(&file, cx) {
+            return codebreu_arduino::render_controls(&sketch, window, cx).into_any_element();
         }
         if !is_runnable(&file) {
             return div().into_any_element();
         }
-        IconButton::new("vagent-build-and-run", IconName::PlayFilled)
+        IconButton::new("codebreu-build-and-run", IconName::PlayFilled)
             .icon_size(IconSize::Small)
             .icon_color(Color::Success)
             .tooltip(Tooltip::for_action_title("Build & Run", &BuildAndRun))

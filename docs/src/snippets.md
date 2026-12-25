@@ -1,13 +1,13 @@
 ---
-title: Snippets - V-Agent
-description: Create and use code snippets in V-Agent with tab stops, placeholders, variables, and language-scoped triggers.
+title: Snippets - Codebreu
+description: Create and use code snippets in Codebreu with tab stops, placeholders, variables, and language-scoped triggers.
 ---
 
 # Snippets
 
 Use the {#action snippets::ConfigureSnippets} action to create a new snippets file or edit an existing snippets file for a specified [scope](#scopes).
 
-The snippets are located in `~/.config/v-agent/snippets` directory to which you can navigate with the {#action snippets::OpenFolder} action.
+The snippets are located in `~/.config/codebreu/snippets` directory to which you can navigate with the {#action snippets::OpenFolder} action.
 
 ## Example configuration
 

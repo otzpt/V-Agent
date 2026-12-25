@@ -1,6 +1,6 @@
-# V-Agent Documentation Conventions
+# Codebreu Documentation Conventions
 
-This document covers structural conventions for V-Agent documentation: what to document, how to organize it, and when to create new pages.
+This document covers structural conventions for Codebreu documentation: what to document, how to organize it, and when to create new pages.
 
 For voice, tone, and writing style, see the [brand-writer/](./brand-writer/) directory, which contains:
 
@@ -25,7 +25,7 @@ For voice, tone, and writing style, see the [brand-writer/](./brand-writer/) dir
 - **New UI panels or views** — Any new panel, sidebar, or view users interact with
 - **Public extension APIs** — For extension developers
 - **Breaking changes** — Even if the fix is simple, document what changed
-- **Version-specific behavior changes** — Include version callouts (e.g., "In V-Agent v0.224.0 and above...")
+- **Version-specific behavior changes** — Include version callouts (e.g., "In Codebreu v0.224.0 and above...")
 
 ### Skip
 
@@ -43,7 +43,7 @@ For voice, tone, and writing style, see the [brand-writer/](./brand-writer/) dir
 
 - Introducing a **major feature** with multiple sub-features (e.g., Git integration, Vim mode)
 - The topic requires **extensive configuration examples**
-- Users would search for it **by name** (e.g., "V-Agent terminal", "V-Agent snippets")
+- Users would search for it **by name** (e.g., "Codebreu terminal", "Codebreu snippets")
 - It's a **new category** (e.g., a new AI provider type)
 
 ### Add to an existing page when:
@@ -73,12 +73,12 @@ Every doc page needs YAML frontmatter:
 
 ```yaml
 ---
-title: Feature Name - V-Agent
+title: Feature Name - Codebreu
 description: One sentence describing what this page covers. Used in search results.
 ---
 ```
 
-- `title`: Feature name, optionally with "- V-Agent" suffix for SEO
+- `title`: Feature name, optionally with "- Codebreu" suffix for SEO
 - `description`: Concise summary for search engines and link previews
 - Keep frontmatter values as simple single-line `key: value` entries (no
   multiline values, no quotes) for compatibility with the docs postprocessor
@@ -136,13 +136,13 @@ Use inline `code` for:
 - Setting names: `vim_mode`, `buffer_font_size`
 - Keybindings: `cmd-shift-p`, `ctrl-w h`
 - Commands: `:w`, `:q`
-- File paths: `~/.config/v-agent/settings.json`
+- File paths: `~/.config/codebreu/settings.json`
 - Action names: `git::Commit`
 - Values: `true`, `false`, `"eager"`
 
 ### Action and Keybinding References
 
-Use V-Agent's special syntax for dynamic rendering:
+Use Codebreu's special syntax for dynamic rendering:
 
 - {#action git::Commit} — Renders the action name
 - {#kb git::Commit} — Renders the keybinding for that action
@@ -215,7 +215,7 @@ Use blockquote callouts for tips, notes, and warnings:
 When behavior differs by version, be explicit:
 
 ```markdown
-> **Note:** In V-Agent v0.224.0 and above, tool approval is controlled by `agent.tool_permissions.default`.
+> **Note:** In Codebreu v0.224.0 and above, tool approval is controlled by `agent.tool_permissions.default`.
 ```
 
 Include the version number and what changed. This helps users on older versions understand why their behavior differs.
@@ -233,7 +233,7 @@ Link to other docs using relative paths:
 
 ### External Links
 
-- V-Agent has no marketing site of its own; do not add `zed.dev` marketing links
+- Codebreu has no marketing site of its own; do not add `zed.dev` marketing links
 - Link to upstream documentation (e.g., Tree-sitter, language servers) when explaining integrations
 
 ### "See Also" Sections
@@ -272,7 +272,7 @@ Language docs in `src/languages/` follow a consistent structure:
 5. Language-specific settings
 6. Known limitations (if any)
 
-Keep language docs focused on V-Agent-specific configuration, not general language tutorials.
+Keep language docs focused on Codebreu-specific configuration, not general language tutorials.
 
 ---
 
@@ -307,13 +307,13 @@ For JSON-only settings (complex types without UI support), note this and link to
 
 ### Settings File Locations
 
-- **macOS/Linux:** `~/.config/v-agent/settings.json`
-- **Windows:** `%AppData%\V-Agent\settings.json`
+- **macOS/Linux:** `~/.config/codebreu/settings.json`
+- **Windows:** `%AppData%\Codebreu\settings.json`
 
 ### Keymap File Locations
 
-- **macOS/Linux:** `~/.config/v-agent/keymap.json`
-- **Windows:** `%AppData%\V-Agent\keymap.json`
+- **macOS/Linux:** `~/.config/codebreu/keymap.json`
+- **Windows:** `%AppData%\Codebreu\keymap.json`
 
 ---
 

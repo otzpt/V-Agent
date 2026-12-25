@@ -1,4 +1,4 @@
-//! Provides constructs for the V-Agent app version and release channel.
+//! Provides constructs for the Codebreu app version and release channel.
 
 #![deny(missing_docs)]
 
@@ -44,14 +44,14 @@ pub static RELEASE_CHANNEL: LazyLock<ReleaseChannel> =
 #[cfg(target_os = "windows")]
 pub fn app_identifier() -> &'static str {
     match *RELEASE_CHANNEL {
-        ReleaseChannel::Dev => "V-Agent-Editor-Dev",
-        ReleaseChannel::Nightly => "V-Agent-Editor-Nightly",
-        ReleaseChannel::Preview => "V-Agent-Editor-Preview",
-        ReleaseChannel::Stable => "V-Agent-Editor-Stable",
+        ReleaseChannel::Dev => "Codebreu-Editor-Dev",
+        ReleaseChannel::Nightly => "Codebreu-Editor-Nightly",
+        ReleaseChannel::Preview => "Codebreu-Editor-Preview",
+        ReleaseChannel::Stable => "Codebreu-Editor-Stable",
     }
 }
 
-/// The Git commit SHA that V-Agent was built at.
+/// The Git commit SHA that Codebreu was built at.
 #[derive(Clone, Eq, Debug, PartialEq)]
 pub struct AppCommitSha(String);
 
@@ -91,7 +91,7 @@ struct GlobalAppVersion(Version);
 
 impl Global for GlobalAppVersion {}
 
-/// The version of V-Agent.
+/// The version of Codebreu.
 pub struct AppVersion;
 
 impl AppVersion {
@@ -134,12 +134,12 @@ impl AppVersion {
     }
 }
 
-/// A V-Agent release channel.
+/// A Codebreu release channel.
 #[derive(Debug, Copy, Clone, PartialEq, Eq, Default)]
 pub enum ReleaseChannel {
     /// The development release channel.
     ///
-    /// Used for local debug builds of V-Agent.
+    /// Used for local debug builds of Codebreu.
     #[default]
     Dev,
 
@@ -169,7 +169,7 @@ pub fn init_test(app_version: Version, release_channel: ReleaseChannel, cx: &mut
     cx.set_global(GlobalReleaseChannel(release_channel))
 }
 
-/// Returns the V-Agent docs URL for the current release channel for the given
+/// Returns the Codebreu docs URL for the current release channel for the given
 /// `slug`.
 pub fn docs_url(slug: &str, cx: &App) -> String {
     ReleaseChannel::try_global(cx)
@@ -205,10 +205,10 @@ impl ReleaseChannel {
     /// Returns the display name for this [`ReleaseChannel`].
     pub fn display_name(&self) -> &'static str {
         match self {
-            ReleaseChannel::Dev => "V-Agent Dev",
-            ReleaseChannel::Nightly => "V-Agent Nightly",
-            ReleaseChannel::Preview => "V-Agent Preview",
-            ReleaseChannel::Stable => "V-Agent",
+            ReleaseChannel::Dev => "Codebreu Dev",
+            ReleaseChannel::Nightly => "Codebreu Nightly",
+            ReleaseChannel::Preview => "Codebreu Preview",
+            ReleaseChannel::Stable => "Codebreu",
         }
     }
 
@@ -227,13 +227,13 @@ impl ReleaseChannel {
     /// Must match the bundle identifier (Cargo.toml) and the Linux .desktop /
     /// icon name. Upstream returned "dev.zed.Zed"; on Linux that is the window
     /// app-id / WM_CLASS, so a machine with the real Zed installed showed Zed's
-    /// dock icon for V-Agent. Using V-Agent's own id fixes that.
+    /// dock icon for Codebreu. Using Codebreu's own id fixes that.
     pub fn app_id(&self) -> &'static str {
         match self {
-            ReleaseChannel::Dev => "io.github.otzpt.VAgent-Dev",
-            ReleaseChannel::Nightly => "io.github.otzpt.VAgent-Nightly",
-            ReleaseChannel::Preview => "io.github.otzpt.VAgent-Preview",
-            ReleaseChannel::Stable => "io.github.otzpt.VAgent",
+            ReleaseChannel::Dev => "io.github.otzpt.Codebreu-Dev",
+            ReleaseChannel::Nightly => "io.github.otzpt.Codebreu-Nightly",
+            ReleaseChannel::Preview => "io.github.otzpt.Codebreu-Preview",
+            ReleaseChannel::Stable => "io.github.otzpt.Codebreu",
         }
     }
 
@@ -247,7 +247,7 @@ impl ReleaseChannel {
         }
     }
 
-    /// Returns the V-Agent docs URL for this [`ReleaseChannel`] for the given
+    /// Returns the Codebreu docs URL for this [`ReleaseChannel`] for the given
     /// `slug`.
     pub fn docs_url(&self, slug: &str) -> String {
         let channel_path_segment = match self {

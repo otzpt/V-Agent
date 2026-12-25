@@ -180,7 +180,7 @@ impl RenderOnce for Tab {
                     .children(self.children)
                     .child(end_slot),
             )
-            // V-Agent: violet accent bar across the top of the active tab.
+            // Codebreu: violet accent bar across the top of the active tab.
             .when(self.selected, |this| {
                 this.child(
                     div()

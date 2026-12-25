@@ -1,18 +1,18 @@
 ---
 title: Markdown
-description: "Configure Markdown language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Markdown language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Markdown
 
-Markdown support is available natively in V-Agent.
+Markdown support is available natively in Codebreu.
 
 - Tree-sitter: [tree-sitter-markdown](https://github.com/tree-sitter-grammars/tree-sitter-markdown)
 - Language Server: N/A
 
 ## Syntax Highlighting Code Blocks
 
-V-Agent supports language-specific syntax highlighting of markdown code blocks by leveraging [tree-sitter language grammars](../extensions/languages.md#grammar). All [V-Agent supported languages](../languages.md), including those provided by official or community extensions, are available for use in markdown code blocks. All you need to do is provide a language name after the opening <kbd>```</kbd> code fence like so:
+Codebreu supports language-specific syntax highlighting of markdown code blocks by leveraging [tree-sitter language grammars](../extensions/languages.md#grammar). All [Codebreu supported languages](../languages.md), including those provided by official or community extensions, are available for use in markdown code blocks. All you need to do is provide a language name after the opening <kbd>```</kbd> code fence like so:
 
 ````python
 ```python
@@ -28,7 +28,7 @@ def fib(n):
 
 ### Format
 
-V-Agent supports using Prettier to automatically re-format Markdown documents. You can trigger this manually via the {#action editor::Format} action or via the {#kb editor::Format} keyboard shortcut. Alternately, you can enable format on save.
+Codebreu supports using Prettier to automatically re-format Markdown documents. You can trigger this manually via the {#action editor::Format} action or via the {#kb editor::Format} keyboard shortcut. Alternately, you can enable format on save.
 
 Configure formatting in Settings ({#kb zed::OpenSettings}) under Languages > Markdown, or add to your settings file:
 
@@ -42,7 +42,7 @@ Configure formatting in Settings ({#kb zed::OpenSettings}) under Languages > Mar
 
 ### List Continuation
 
-V-Agent automatically continues lists when you press Enter at the end of a list item. Supported list types:
+Codebreu automatically continues lists when you press Enter at the end of a list item. Supported list types:
 
 - Unordered lists (`-`, `*`, or `+` markers)
 - Ordered lists (numbers are auto-incremented)
@@ -62,7 +62,7 @@ To disable this behavior, configure in Settings ({#kb zed::OpenSettings}) under 
 
 ### List Indentation
 
-V-Agent indents list items when you press Tab while the cursor is on a line containing only a list marker. This allows you to quickly create nested lists.
+Codebreu indents list items when you press Tab while the cursor is on a line containing only a list marker. This allows you to quickly create nested lists.
 
 To disable this behavior, configure in Settings ({#kb zed::OpenSettings}) under Languages > Markdown, or add to your settings file:
 
@@ -76,7 +76,7 @@ To disable this behavior, configure in Settings ({#kb zed::OpenSettings}) under 
 
 ### Trailing Whitespace
 
-By default V-Agent will remove trailing whitespace on save. If you rely on invisible trailing whitespace being converted to `<br />` in Markdown files you can disable this behavior.
+By default Codebreu will remove trailing whitespace on save. If you rely on invisible trailing whitespace being converted to `<br />` in Markdown files you can disable this behavior.
 
 Configure in Settings ({#kb zed::OpenSettings}) under Languages > Markdown, or add to your settings file:
 

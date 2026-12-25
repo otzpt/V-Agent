@@ -1,4 +1,4 @@
-//! Benchmark targets for V-Agent crates.
+//! Benchmark targets for Codebreu crates.
 //!
 //! Benchmarks live in their own crate so benchmark-only dependencies
 //! (Criterion, `gpui_platform`, GPUI's `bench-support` feature, ...) don't

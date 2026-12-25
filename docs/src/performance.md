@@ -1,9 +1,9 @@
 ---
 title: Rough quick CPU profiling (Flamechart)
-description: "Performance profiling and optimization for V-Agent development."
+description: "Performance profiling and optimization for Codebreu development."
 ---
 
-How to use our internal tools to profile and keep V-Agent fast.
+How to use our internal tools to profile and keep Codebreu fast.
 
 # Rough quick CPU profiling (Flamechart)
 
@@ -33,7 +33,7 @@ fn should_appear_in_profile(kitty: Cat) {
 }
 ```
 
-Then either compile V-Agent with `ZTRACING=1 cargo r --features tracy --release`. The release build is optional but highly recommended as like every program V-Agent's performance characteristics change dramatically with optimizations. You do not want to chase slowdowns that do not exist in release.
+Then either compile Codebreu with `ZTRACING=1 cargo r --features tracy --release`. The release build is optional but highly recommended as like every program Codebreu's performance characteristics change dramatically with optimizations. You do not want to chase slowdowns that do not exist in release.
 
 ## One time Setup/Building the profiler:
 

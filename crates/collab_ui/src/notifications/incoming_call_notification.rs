@@ -126,7 +126,7 @@ impl Render for IncomingCallNotification {
                 }),
             )
             .child(Label::new(format!(
-                "{} is sharing a project in V-Agent",
+                "{} is sharing a project in Codebreu",
                 self.state.call.calling_user.username
             ))),
         )

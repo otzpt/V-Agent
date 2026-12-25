@@ -93,11 +93,11 @@ pub const ROOT_PATH_CHECK_INTERVAL: Duration = Duration::from_secs(5);
 /// Responsible for tracking related FS (for local)/collab (for remote) events and corresponding updates.
 /// Stores git repositories data and the diagnostics for the file(s).
 ///
-/// Has an absolute path, and may be set to be visible in V-Agent UI or not.
+/// Has an absolute path, and may be set to be visible in Codebreu UI or not.
 /// May correspond to a directory or a single file.
 /// Possible examples:
 /// * a drag and dropped file — may be added as an invisible, "ephemeral" entry to the current worktree
-/// * a directory opened in V-Agent — may be added as a visible entry to the current worktree
+/// * a directory opened in Codebreu — may be added as a visible entry to the current worktree
 ///
 /// Uses [`Entry`] to track the state of each file/directory, can look up absolute paths for entries.
 pub enum Worktree {
@@ -208,7 +208,7 @@ pub struct Snapshot {
 }
 
 /// This path corresponds to the 'content path' of a repository in relation
-/// to V-Agent's project root.
+/// to Codebreu's project root.
 /// In the majority of the cases, this is the folder that contains the .git folder.
 /// But if a sub-folder of a git repository is opened, this corresponds to the
 /// project root and the .git folder is located in a parent directory.
@@ -4879,8 +4879,8 @@ impl BackgroundScanner {
 
         // Check for events inside .git directories, so that we know which repositories need their git state reloaded.
         //
-        // Certain directories may have FS changes, but do not lead to git data changes that V-Agent cares about.
-        // Ignore these, to avoid V-Agent unnecessarily rescanning git metadata.
+        // Certain directories may have FS changes, but do not lead to git data changes that Codebreu cares about.
+        // Ignore these, to avoid Codebreu unnecessarily rescanning git metadata.
         let skipped_file_names_in_dot_git =
             [COMMIT_MESSAGE, FETCH_HEAD, ORIG_HEAD, BISECT_LOG, GC_PID];
         let skipped_dirs_in_dot_git = [

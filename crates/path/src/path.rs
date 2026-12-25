@@ -4,7 +4,7 @@
 //! relative, normalized, and valid unicode. Internally stored in POSIX (`/`-delimited)
 //! format regardless of host platform.
 //!
-//! Adapted from V-Agent's `util::rel_path` module.
+//! Adapted from Codebreu's `util::rel_path` module.
 
 #[cfg(windows)]
 use anyhow::Context;

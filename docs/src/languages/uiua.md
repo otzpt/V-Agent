@@ -1,6 +1,6 @@
 ---
 title: Uiua
-description: "Configure Uiua language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Uiua language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Uiua

@@ -1,13 +1,13 @@
 # Credits & Third-Party Attribution
 
-V-Agent is built on open source. This file records what we use and under which
+Codebreu is built on open source. This file records what we use and under which
 terms. Nothing here is our original work unless stated otherwise.
 
 ---
 
-## Zed — the editor V-Agent is built on
+## Zed — the editor Codebreu is built on
 
-**V-Agent is a fork of [Zed](https://github.com/zed-industries/zed)**, the
+**Codebreu is a fork of [Zed](https://github.com/zed-industries/zed)**, the
 high-performance editor by Zed Industries, Inc.
 
 - Upstream: https://github.com/zed-industries/zed
@@ -16,7 +16,7 @@ high-performance editor by Zed Industries, Inc.
   other libraries are Apache-2.0 (see `LICENSE-APACHE`)
 - **Currently synced to upstream `v1.28.1` (commit `e8bc16acee5a`).**
 
-V-Agent's history starts from a squashed snapshot rather than a git fork, so
+Codebreu's history starts from a squashed snapshot rather than a git fork, so
 nothing in the commit graph records which upstream commit it corresponds to.
 The line above is that record, and it is what makes the next sync cheap: add
 `https://github.com/zed-industries/zed` as a remote, fetch it, and diff or
@@ -25,16 +25,16 @@ re-derived by scanning upstream history for the tree that differs least,
 which is how this one was found. Update the line whenever the fork is
 synced.
 
-Because V-Agent is a derivative work of GPL-3.0 software, **V-Agent is also
+Because Codebreu is a derivative work of GPL-3.0 software, **Codebreu is also
 released under GPL-3.0-or-later**, and its complete corresponding source code is
 published alongside any binaries we distribute.
 
-**V-Agent is not affiliated with, endorsed by, or sponsored by Zed Industries,
+**Codebreu is not affiliated with, endorsed by, or sponsored by Zed Industries,
 Inc.** "Zed" is a trademark of Zed Industries, Inc.; it is used here only to
-factually identify the upstream project V-Agent derives from. The V-Agent name,
+factually identify the upstream project Codebreu derives from. The Codebreu name,
 logo, and branding are separate and are not Zed's.
 
-### Summary of changes made in V-Agent
+### Summary of changes made in Codebreu
 
 - Rebranded the application (name, menus, window/app icon, product metadata)
 - Added a VS Code-style **activity bar** (left icon rail) to the workspace
@@ -56,7 +56,7 @@ logo, and branding are separate and are not Zed's.
 
 ### One Dark / One Light
 Used as the base for Zed's bundled themes and as the starting point for the
-derived "V-Agent Dark" theme.
+derived "Codebreu Dark" theme.
 
 - Copyright © 2014 GitHub Inc.
 - License: MIT (see `assets/themes/one/LICENSE`)
@@ -87,7 +87,7 @@ the Material Icon Theme.
 ## Arduino
 
 ### arduino-cli
-The Arduino toolbar, Tools menu and tasks (`crates/zed/src/vagent_arduino.rs`,
+The Arduino toolbar, Tools menu and tasks (`crates/zed/src/codebreu_arduino.rs`,
 `crates/languages/src/arduino.rs`) run arduino-cli as an external program for
 board detection, the board list, `board attach`, compiling, uploading, the
 serial monitor and core installs.
@@ -95,7 +95,7 @@ serial monitor and core installs.
 - Upstream: https://github.com/arduino/arduino-cli
 - Copyright © Arduino SA
 - License: GPL-3.0
-- What V-Agent takes from it: the JSON layout of `board list --format json`
+- What Codebreu takes from it: the JSON layout of `board list --format json`
   and `board search --format json`, the `sketch.yaml` keys written by
   `board attach` (`default_port`, `default_fqbn`), the FQBN format
   (`vendor:architecture:board[:options]`), the sketch rule that a folder needs
@@ -111,10 +111,10 @@ serial monitor and core installs.
 - Upstream: https://github.com/arduino/arduino-language-server
 - Copyright © Arduino SA
 - License: AGPL-3.0
-- It runs as a separate program. V-Agent downloads the official release from
+- It runs as a separate program. Codebreu downloads the official release from
   GitHub into its own data folder on first use and starts it with the
   `-clangd`, `-cli`, `-cli-config` and `-fqbn` flags its README documents. It
-  is not linked into V-Agent and no source code is copied.
+  is not linked into Codebreu and no source code is copied.
 
 ### Arduino IDE 2
 The toolbar layout (Verify, Upload, board selector, Serial Monitor) and the
@@ -124,7 +124,7 @@ Installing a missing core when its board is chosen follows IDE 2's
 (`arduino-ide-extension/src/browser/boards/boards-auto-installer.ts`).
 Starting arduino-language-server for the selected board follows
 `arduino-ide-extension/src/browser/contributions/ino-language.ts`. Reading
-the monitor's baud rate from `Serial.begin(...)` is V-Agent's own; Arduino
+the monitor's baud rate from `Serial.begin(...)` is Codebreu's own; Arduino
 IDE 2 has the user pick it.
 
 - Upstream: https://github.com/arduino/arduino-ide

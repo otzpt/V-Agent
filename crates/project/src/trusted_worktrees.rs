@@ -1,4 +1,4 @@
-//! A module, responsible for managing the trust logic in V-Agent.
+//! A module, responsible for managing the trust logic in Codebreu.
 //!
 //! It deals with multiple hosts, distinguished by [`RemoteHostLocation`].
 //! Each [`crate::Project`] and `HeadlessProject` should call [`init_global`], if wants to establish the trust mechanism.
@@ -11,32 +11,32 @@
 //! Unless `trust_all_worktrees` auto trust is enabled, does not trust anything that was not persisted before.
 //! When dealing with "restricted" and other related concepts in the API, it means all explicitly restricted, after any of the [`TrustedWorktreesStore::can_trust`] and [`TrustedWorktreesStore::can_trust_global`] calls.
 //!
-//! V-Agent does not consider invisible, `worktree.is_visible() == false` worktrees in V-Agent, as those are programmatically created inside V-Agent for internal needs, e.g. a tmp dir for `keymap_editor.rs` needs.
+//! Codebreu does not consider invisible, `worktree.is_visible() == false` worktrees in Codebreu, as those are programmatically created inside Codebreu for internal needs, e.g. a tmp dir for `keymap_editor.rs` needs.
 //!
 //!
 //! Path rust hierarchy.
 //!
-//! V-Agent has multiple layers of trust, based on the requests and [`PathTrust`] enum variants.
+//! Codebreu has multiple layers of trust, based on the requests and [`PathTrust`] enum variants.
 //! From the least to the most trusted level:
 //!
 //! * "single file worktree"
 //!
-//! After opening an empty V-Agent it's possible to open just a file, same as after opening a directory in V-Agent it's possible to open a file outside of this directory.
-//! Usual scenario for both cases is opening V-Agent's settings.json file via `zed: open settings file` command: that starts a language server for a new file open, which originates from a newly created, single file worktree.
+//! After opening an empty Codebreu it's possible to open just a file, same as after opening a directory in Codebreu it's possible to open a file outside of this directory.
+//! Usual scenario for both cases is opening Codebreu's settings.json file via `zed: open settings file` command: that starts a language server for a new file open, which originates from a newly created, single file worktree.
 //!
-//! Spawning a language server is potentially dangerous, and V-Agent needs to restrict that by default.
+//! Spawning a language server is potentially dangerous, and Codebreu needs to restrict that by default.
 //! Each single file worktree requires a separate trust permission, unless a more global level is trusted.
 //!
 //! * "directory worktree"
 //!
-//! If a directory is open in V-Agent, it's a full worktree which may spawn multiple language servers associated with it.
+//! If a directory is open in Codebreu, it's a full worktree which may spawn multiple language servers associated with it.
 //! Each such worktree requires a separate trust permission, so each separate directory worktree has to be trusted separately, unless a more global level is trusted.
 //!
 //! When a directory worktree is trusted and language servers are allowed to be downloaded and started, hence, "single file worktree" level of trust also.
 //!
 //! * "path override"
 //!
-//! To ease trusting multiple directory worktrees at once, it's possible to trust a parent directory of a certain directory worktree opened in V-Agent.
+//! To ease trusting multiple directory worktrees at once, it's possible to trust a parent directory of a certain directory worktree opened in Codebreu.
 //! Trusting a directory means trusting all its subdirectories as well, including all current and potential directory worktrees.
 
 use client::ProjectId;
@@ -448,7 +448,7 @@ impl TrustedWorktreesStore {
     }
 
     /// Erases all trust information.
-    /// Requires V-Agent's restart to take proper effect.
+    /// Requires Codebreu's restart to take proper effect.
     pub fn clear_trusted_paths(&mut self) {
         self.trusted_paths.clear();
         self.db_trusted_paths.clear();
@@ -474,7 +474,7 @@ impl TrustedWorktreesStore {
         };
         let worktree_path = worktree.read(cx).abs_path();
         let path_style = worktree.read(cx).path_style();
-        // V-Agent opened an "internal" directory: e.g. a tmp dir for `keymap_editor.rs` needs.
+        // Codebreu opened an "internal" directory: e.g. a tmp dir for `keymap_editor.rs` needs.
         if !worktree.read(cx).is_visible() {
             log::debug!("Skipping worktree trust checks for not visible {worktree_path:?}");
             return true;

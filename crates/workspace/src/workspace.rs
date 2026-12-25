@@ -8856,7 +8856,7 @@ impl Workspace {
             )
     }
 
-    /// V-Agent activity bar: a vertical icon rail on the far left that toggles
+    /// Codebreu activity bar: a vertical icon rail on the far left that toggles
     /// the main panels (Explorer, Search, Git, AI, Terminal, Extensions, Settings).
     /// Actions are dispatched by registered name so this stays dependency-free.
     fn render_activity_bar(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -8868,12 +8868,16 @@ impl Workspace {
             (IconName::MagnifyingGlass, "search", "pane::DeploySearch"),
             (IconName::GitBranch, "git", "git_panel::ToggleFocus"),
             (IconName::Sparkle, "ai", "assistant::ToggleFocus"),
-            (IconName::Terminal, "terminal", "terminal_panel::ToggleFocus"),
+            (
+                IconName::Terminal,
+                "terminal",
+                "terminal_panel::ToggleFocus",
+            ),
             (IconName::Blocks, "extensions", "zed::Extensions"),
             (IconName::Settings, "settings", "zed::OpenSettings"),
         ];
         v_flex()
-            .id("vagent-activity-bar")
+            .id("codebreu-activity-bar")
             .h_full()
             .w_12()
             .flex_none()
@@ -10036,10 +10040,10 @@ impl Render for Workspace {
                                     .flex_1()
                                     .size_full()
                                     .overflow_hidden()
-                                    // V-Agent activity bar rail on the far left.
+                                    // Codebreu activity bar rail on the far left.
                                     .child(self.render_activity_bar(cx))
                                     .child(div().flex_1().size_full().overflow_hidden().child({
-                                match bottom_dock_layout {
+                                        match bottom_dock_layout {
                                     BottomDockLayout::Full => div()
                                         .flex()
                                         .flex_col()
@@ -10279,7 +10283,8 @@ impl Render for Workspace {
                                             cx,
                                         )),
                                 }
-                            })))
+                                    })),
+                            )
                             .children(self.zoomed.as_ref().and_then(|view| {
                                 let zoomed_view = view.upgrade()?;
                                 let zoomed_element = match zoomed_paddings {
@@ -10747,9 +10752,9 @@ pub struct OpenChannelNotesById {
 actions!(
     zed,
     [
-        /// Opens the V-Agent log file.
+        /// Opens the Codebreu log file.
         OpenLog,
-        /// Reveals the V-Agent log file in the system file manager.
+        /// Reveals the Codebreu log file in the system file manager.
         RevealLogInFileManager
     ]
 );
@@ -11003,7 +11008,7 @@ pub fn join_channel(
                         let detail: SharedString = match err.error_code() {
                             ErrorCode::SignedOut => "Please sign in to continue.".into(),
                             ErrorCode::UpgradeRequired => concat!(
-                                "Your are running an unsupported version of V-Agent. ",
+                                "Your are running an unsupported version of Codebreu. ",
                                 "Please update to continue."
                             )
                             .into(),
@@ -13344,7 +13349,10 @@ mod tests {
             });
         });
         cx.executor().run_until_parked();
-        assert_eq!(cx.window_title().as_deref(), Some("Zed — root1, root2"));
+        assert_eq!(
+            cx.window_title().as_deref(),
+            Some("Codebreu — root1, root2")
+        );
 
         let item = cx.new(|cx| {
             TestItem::new(cx).with_project_items(&[TestProjectItem::new_in_worktree(
@@ -13361,7 +13369,7 @@ mod tests {
         let expected_file_path = path!("/root1/src/one.txt");
         assert_eq!(
             cx.window_title().as_deref(),
-            Some(format!("Zed — root1, root2 — one — {expected_file_path}").as_str())
+            Some(format!("Codebreu — root1, root2 — one — {expected_file_path}").as_str())
         );
     }
 

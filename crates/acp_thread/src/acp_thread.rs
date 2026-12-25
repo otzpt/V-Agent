@@ -123,11 +123,11 @@ pub fn meta_with_tool_name(tool_name: &str) -> acp_v2::Meta {
 pub const COMMAND_CATEGORY_META_KEY: &str = "command_category";
 
 /// The source category of a slash command, used to group commands in the
-/// completion popup. Only the native V-Agent agent annotates its commands; commands
+/// completion popup. Only the native Codebreu agent annotates its commands; commands
 /// from external ACP agents carry no category and are grouped on their own.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CommandCategory {
-    /// Built-in V-Agent agent commands (e.g. `/compact`).
+    /// Built-in Codebreu agent commands (e.g. `/compact`).
     Native,
     /// Commands sourced from MCP server prompts.
     Mcp,
@@ -15287,7 +15287,7 @@ mod tests {
             .unwrap();
 
         thread
-            .update(cx, |thread, cx| thread.send_raw("Hello from V-Agent!", cx))
+            .update(cx, |thread, cx| thread.send_raw("Hello from Codebreu!", cx))
             .await
             .unwrap();
 
@@ -15297,7 +15297,7 @@ mod tests {
             indoc! {r#"
             ## User
 
-            Hello from Zed!
+            Hello from Codebreu!
 
             ## Assistant
 
@@ -15427,12 +15427,12 @@ mod tests {
             .unwrap();
 
         thread
-            .update(cx, |thread, cx| thread.send_raw("Hello from V-Agent!", cx))
+            .update(cx, |thread, cx| thread.send_raw("Hello from Codebreu!", cx))
             .await
             .unwrap();
 
         let output = thread.read_with(cx, |thread, cx| thread.to_markdown(cx));
-        assert_eq!(output.matches("Hello from V-Agent!").count(), 1);
+        assert_eq!(output.matches("Hello from Codebreu!").count(), 1);
         thread.read_with(cx, |thread, _cx| {
             let Some(AgentThreadEntry::UserMessage(message)) = thread.entries.first() else {
                 panic!("expected optimistic user message");
@@ -22823,7 +22823,7 @@ mod tests {
     /// the outer task observes `rx.await` returning `Err(Cancelled)` and
     /// must still clear `running_turn` so the panel transitions out of
     /// `Generating`. Without this, the agent thread is wedged in the
-    /// loading state until V-Agent restarts.
+    /// loading state until Codebreu restarts.
     #[gpui::test]
     async fn test_running_turn_cleared_when_send_task_dropped(cx: &mut TestAppContext) {
         init_test(cx);

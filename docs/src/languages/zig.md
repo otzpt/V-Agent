@@ -1,6 +1,6 @@
 ---
 title: Zig
-description: "Configure Zig language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Zig language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Zig

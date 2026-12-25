@@ -30,11 +30,7 @@ pub mod scap_screen_capture;
 // which is declared for freebsd too. Omitting it here left the module compiling
 // on FreeBSD against a type that was never defined there (E0425).
 #[cfg(all(
-    any(
-        target_os = "windows",
-        target_os = "linux",
-        target_os = "freebsd"
-    ),
+    any(target_os = "windows", target_os = "linux", target_os = "freebsd"),
     feature = "screen-capture"
 ))]
 pub(crate) type PlatformScreenCaptureFrame = scap::frame::Frame;
@@ -926,7 +922,7 @@ pub struct WindowButtonLayout {
 
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 impl WindowButtonLayout {
-    /// Returns V-Agent's built-in fallback button layout for Linux titlebars.
+    /// Returns Codebreu's built-in fallback button layout for Linux titlebars.
     pub fn linux_default() -> Self {
         Self {
             left: [None; MAX_BUTTONS_PER_SIDE],

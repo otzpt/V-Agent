@@ -92,7 +92,7 @@ pub struct LanguageSettings {
     pub line_ending: LineEndingSetting,
     /// How to perform a buffer format.
     pub formatter: settings::FormatterList,
-    /// V-Agent's Prettier integration settings.
+    /// Codebreu's Prettier integration settings.
     pub prettier: PrettierSettings,
     /// Whether to automatically close JSX tags.
     pub jsx_tag_auto_close: bool,
@@ -258,13 +258,13 @@ pub struct LanguageTaskSettings {
     /// Extra task variables to set for a particular language.
     pub variables: HashMap<String, String>,
     pub enabled: bool,
-    /// Use LSP tasks over V-Agent language extension ones.
+    /// Use LSP tasks over Codebreu language extension ones.
     /// If no LSP tasks are returned due to error/timeout or regular execution,
-    /// V-Agent language extension tasks will be used instead.
+    /// Codebreu language extension tasks will be used instead.
     ///
-    /// Other V-Agent tasks will still be shown:
-    /// * V-Agent task from either of the task config file
-    /// * V-Agent task from history (e.g. one-off task was spawned before)
+    /// Other Codebreu tasks will still be shown:
+    /// * Codebreu task from either of the task config file
+    /// * Codebreu task from history (e.g. one-off task was spawned before)
     pub prefer_lsp: bool,
 }
 
