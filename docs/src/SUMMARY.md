@@ -63,6 +63,11 @@
 - [Edit Prediction](./ai/edit-prediction.md)
 - [AI Privacy](./ai/privacy-and-security.md)
 
+# Codebreu Extras
+
+- [Arduino](./arduino.md)
+- [Coding-Time Tracking](./hackatime.md)
+
 # Privacy & Security
 
 - [Worktree Trust](./worktree-trust.md)

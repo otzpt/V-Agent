@@ -21,6 +21,30 @@ Clone the [Codebreu repository](https://github.com/zed-industries/zed).
 
   If you prefer to install the system libraries manually, you can find the list of required packages in the `script/linux` file.
 
+### System packages
+
+**Arch / Manjaro:**
+
+```sh
+sudo pacman -S --needed base-devel rustup cmake clang lld llvm protobuf \
+  vulkan-icd-loader wayland libxkbcommon libxcb fontconfig freetype2 \
+  alsa-lib libgit2 sqlite zstd pipewire
+rustup default stable
+```
+
+**Debian / Ubuntu:**
+
+```sh
+sudo apt update && sudo apt install -y \
+  build-essential cmake clang lld llvm pkg-config protobuf-compiler \
+  libvulkan1 libwayland-dev libxkbcommon-dev libxkbcommon-x11-dev \
+  libx11-xcb-dev libxcb1-dev libfontconfig-dev libfreetype6-dev \
+  libasound2-dev libgit2-dev libsqlite3-dev libzstd-dev libssl-dev \
+  libglib2.0-dev libva-dev pipewire xdg-desktop-portal
+```
+
+Or run `script/linux`, which detects your distro and installs the set.
+
 ## Building from source
 
 Once the dependencies are installed, you can build Codebreu using [Cargo](https://doc.rust-lang.org/cargo/).

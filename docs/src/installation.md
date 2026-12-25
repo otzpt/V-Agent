@@ -7,9 +7,20 @@ description: Download and install Codebreu on Linux or Windows. Covers native pa
 
 ## Download Codebreu
 
-All commands below pull the **latest release** from [GitHub Releases](https://github.com/otzpt/Codebreu/releases). Codebreu has no auto-update mechanism yet — re-run the install command (or download a new release manually) to update.
+All commands below pull the **latest release** from [GitHub Releases](https://github.com/otzpt/Codebreu/releases). Codebreu does not update itself; see [Update](./update.md).
 
 ### Linux
+
+**Any distro**: the install script detects your package manager and installs
+the matching package, or the portable tarball under `~/.local` (no root needed)
+when there is none:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/otzpt/Codebreu/main/install.sh | sh
+```
+
+You can read [`install.sh`](https://github.com/otzpt/Codebreu/blob/main/install.sh)
+first. The rest of this section does the same by hand.
 
 **Arch, Manjaro, EndeavourOS, CachyOS** — native package:
 
@@ -71,7 +82,21 @@ glibc and cannot run this at all. See
 package yourself from `packaging/void/template`, and
 [the roadmap](https://github.com/otzpt/Codebreu/blob/main/ROADMAP.md) for what is still outstanding.
 
-See [runtime dependencies and uninstall instructions](./linux.md) for the Linux build.
+**Building the Arch package yourself**, from a checkout:
+
+```sh
+git clone https://github.com/otzpt/Codebreu.git
+cd Codebreu/packaging/arch
+makepkg -si                  # from source (long build)
+makepkg -si -p PKGBUILD-bin  # or repackage the released binary (fast)
+```
+
+Codebreu is not in the official repositories of any distro, so `pacman -S codebreu`
+and `apt install codebreu` do not work. The AUR packages are not published yet
+either.
+
+See also [runtime dependencies](./linux.md#runtime-dependencies) and
+[uninstalling](./uninstall.md).
 
 ### Windows
 

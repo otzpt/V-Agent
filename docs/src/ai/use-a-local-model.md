@@ -15,6 +15,41 @@ Use local models when you run the model on your machine or on infrastructure you
 | Local OpenAI-compatible server    | Yes                  | Separate config | Separate config  | Configure base URL, model, and key if needed       |
 | Local/self-hosted edit prediction | Edit Prediction only | No              | No               | Uses [Edit Prediction](./edit-prediction.md) setup |
 
+## Choosing a Model {#choosing-a-model}
+
+The agent panel needs a model that supports **tool calling**, without it the
+model can read your prompt but can't open files, search, or edit anything. Many
+popular "coder" models are completion/fill-in-the-middle models and have no tool
+support at all. Check before you commit to one:
+
+```sh
+ollama show <model>   # look for "tools" under Capabilities
+```
+
+| Model | Tools | Notes |
+|---|---|---|
+| `qwen3:8b` | Yes | Trained for agentic use; thinking mode improves tool *selection*. Good 8 GB VRAM pick |
+| `qwen3-coder:30b` | Yes | Best local agentic coder, but ~18 GB, needs 24 GB VRAM |
+| `devstral:24b` | Yes | Purpose-built for agentic SWE; ~14 GB |
+| `qwen2.5-coder:7b` | Yes | Strong at completion, **weak at deciding to use tools**, often needs prompting |
+| `llama3.1:8b` | Yes | Tool calling fine, code ability weak |
+| `deepseek-coder-v2` | No | **No tool support**, completion/FIM only, cannot drive the agent |
+
+**Sizing:** a Q4 model needs roughly its file size in VRAM. Exceeding your card
+spills to system RAM and gets dramatically slower, Ollama will still run it, so
+slowness is usually the symptom, not an error.
+
+**Context windows are handled for you.** Ollama defaults to a small context
+(2–4k tokens), which silently truncates tool definitions out of the prompt, the
+single most common reason a local model "ignores" its tools. Codebreu reads each
+model's real context length and sends it explicitly, so you don't have to set
+`num_ctx` yourself.
+
+**If local isn't enough:** agentic coding is genuinely hard below ~14B. A
+practical split is a local model for completion and inline edits, with a
+bring-your-own-key provider (Groq's free tier is fast and runs 32B-class models)
+for agent mode. Local-first doesn't have to mean local-only.
+
 ## llama.cpp {#llama-cpp}
 
 Use [llama.cpp](https://llama.app) and its built-in server for local models with Codebreu Agent, Inline Assistant, and similar model-backed Codebreu AI features.

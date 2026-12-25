@@ -24,6 +24,34 @@ You will need to build from source for:
 - Redhat Enterprise Linux 8.x, Rocky Linux 8, AlmaLinux 8, Amazon Linux 2 on all architectures
 - Redhat Enterprise Linux 9.x, Rocky Linux 9.3, AlmaLinux 8, Amazon Linux 2023 on aarch64 (x86_x64 OK)
 
+## Runtime Dependencies {#runtime-dependencies}
+
+The `.pkg.tar.zst` and `.deb` declare their dependencies, so `pacman -U` and
+`apt install` pull them in automatically. The **AppImage and tarball do not**,
+they are a bare binary. If Codebreu exits immediately or complains about a
+missing shared library, install the runtime set by hand:
+
+```bash
+# Arch / Manjaro / EndeavourOS / CachyOS
+sudo pacman -S --needed alsa-lib curl fontconfig gcc-libs git glib2 libxcb \
+  libx11 libxkbcommon libxkbcommon-x11 sqlite vulkan-icd-loader wayland zstd
+```
+
+On **Debian/Ubuntu** the runtime libraries ship with any desktop install, so the
+AppImage normally just works. Rather than hand-install them, package names
+moved in Ubuntu 24.04's `t64` transition, and `libasound2` there is now a
+*different* package, let `apt` resolve the real set from the `.deb`:
+
+```bash
+# Debian / Ubuntu / Mint / Pop!_OS
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install -y ./Codebreu-amd64.deb   # pulls in every runtime dependency
+```
+
+You also need a working Vulkan driver for GPU acceleration, `vulkan-icd-loader`
+plus `mesa` (AMD/Intel) or `nvidia-utils` (NVIDIA) on Arch; `libvulkan1` plus
+`mesa-vulkan-drivers` on Debian/Ubuntu.
+
 ## Other ways to install Codebreu on Linux
 
 Codebreu is open source, and [you can install from source](./development/linux.md).
