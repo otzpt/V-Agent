@@ -13,7 +13,7 @@
   <Package
       Name="Codebreu"
       Manufacturer="Codebreu"
-      Version="1.2.2.0"
+      Version="1.3.0.0"
       UpgradeCode="83E8D434-55B4-4A23-811D-231EE457B302"
       Scope="perUser"
       InstallerVersion="500"

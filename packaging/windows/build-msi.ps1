@@ -18,11 +18,11 @@
   Usage:
     pwsh packaging/windows/build-msi.ps1 `
         -TargetDir C:\codebreu-zed-target `
-        -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.2.2-x64.msi
+        -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.3.0-x64.msi
 #>
 param(
     [string]$TargetDir = "C:\codebreu-zed-target",
-    [string]$OutFile   = "$env:USERPROFILE\Downloads\Codebreu-1.2.2-x64.msi"
+    [string]$OutFile   = "$env:USERPROFILE\Downloads\Codebreu-1.3.0-x64.msi"
 )
 
 $ErrorActionPreference = "Stop"
