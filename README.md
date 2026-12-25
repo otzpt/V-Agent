@@ -1,3 +1,17 @@
+> # ⚠️ Legacy: no longer updated
+>
+> This branch preserves an early version of **V-Agent**, the first one based on
+> Zed. It is kept for reference.
+>
+> **It receives no further updates, features, or fixes.**
+>
+> **V-Agent is now called [Codebreu](https://github.com/otzpt/Codebreu).**
+> Development continues on the
+> [`main`](https://github.com/otzpt/Codebreu/tree/main) branch.
+> Website: https://codebreu.vercel.app
+
+---
+
 # V-Agent
 
 A native, GPU-accelerated code editor with local-first AI.
