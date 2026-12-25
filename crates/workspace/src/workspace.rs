@@ -4798,10 +4798,8 @@ impl Workspace {
         panel.to_any().downcast().ok()
     }
 
-    /// Focus the panel of the given type if it isn't already focused. If it is
-    /// already focused, then transfer focus back to the workspace center.
-    /// When the `close_panel_on_toggle` setting is enabled, also closes the
-    /// panel when transferring focus back to the center.
+    /// Open and focus the panel of the given type, or close it if it is already
+    /// visible, even when it is not focused.
     pub fn toggle_panel_focus<T: Panel>(
         &mut self,
         window: &mut Window,
@@ -15023,7 +15021,7 @@ mod tests {
 
         // Transfer focus from center to panel
         workspace.update_in(cx, |workspace, window, cx| {
-            workspace.toggle_panel_focus::<TestPanel>(window, cx);
+            workspace.focus_panel::<TestPanel>(window, cx);
         });
 
         workspace.update_in(cx, |workspace, window, cx| {
@@ -15032,21 +15030,9 @@ mod tests {
             assert!(panel.read(cx).focus_handle(cx).contains_focused(window, cx));
         });
 
-        // Transfer focus from panel to center
+        // Toggling a visible panel closes its dock and focuses the center
         workspace.update_in(cx, |workspace, window, cx| {
             workspace.toggle_panel_focus::<TestPanel>(window, cx);
-        });
-
-        workspace.update_in(cx, |workspace, window, cx| {
-            assert!(workspace.right_dock().read(cx).is_open());
-            assert!(!panel.is_zoomed(window, cx));
-            assert!(!panel.read(cx).focus_handle(cx).contains_focused(window, cx));
-            assert!(pane.read(cx).focus_handle(cx).contains_focused(window, cx));
-        });
-
-        // Close the dock
-        workspace.update_in(cx, |workspace, window, cx| {
-            workspace.toggle_dock(DockPosition::Right, window, cx);
         });
 
         workspace.update_in(cx, |workspace, window, cx| {
@@ -15211,13 +15197,6 @@ mod tests {
             pane.add_item(Box::new(item), true, true, None, window, cx);
         });
 
-        // Enable close_panel_on_toggle
-        cx.update_global(|store: &mut SettingsStore, cx| {
-            store.update_user_settings(cx, |settings| {
-                settings.workspace.close_panel_on_toggle = Some(true);
-            });
-        });
-
         // Panel starts closed. Toggling should open and focus it.
         workspace.update_in(cx, |workspace, window, cx| {
             assert!(!workspace.right_dock().read(cx).is_open());
@@ -15253,7 +15232,7 @@ mod tests {
         });
 
         // Open the dock and focus something else so the panel is open but not
-        // focused. Toggling should focus the panel (not close it).
+        // focused. Toggling should still close it.
         workspace.update_in(cx, |workspace, window, cx| {
             workspace
                 .right_dock()
@@ -15269,35 +15248,12 @@ mod tests {
 
         workspace.update_in(cx, |workspace, window, cx| {
             assert!(
-                workspace.right_dock().read(cx).is_open(),
-                "Dock should remain open when toggling focuses an open-but-unfocused panel"
+                !workspace.right_dock().read(cx).is_open(),
+                "Dock should be closed after toggling an open-but-unfocused panel"
             );
             assert!(
-                panel.read(cx).focus_handle(cx).contains_focused(window, cx),
-                "Panel should be focused after toggling an open-but-unfocused panel"
-            );
-        });
-
-        // Now disable the setting and verify the original behavior: toggling
-        // from a focused panel moves focus to center but leaves the dock open.
-        cx.update_global(|store: &mut SettingsStore, cx| {
-            store.update_user_settings(cx, |settings| {
-                settings.workspace.close_panel_on_toggle = Some(false);
-            });
-        });
-
-        workspace.update_in(cx, |workspace, window, cx| {
-            workspace.toggle_panel_focus::<TestPanel>(window, cx);
-        });
-
-        workspace.update_in(cx, |workspace, window, cx| {
-            assert!(
-                workspace.right_dock().read(cx).is_open(),
-                "Dock should remain open when setting is disabled"
-            );
-            assert!(
-                !panel.read(cx).focus_handle(cx).contains_focused(window, cx),
-                "Panel should not be focused after toggling with setting disabled"
+                pane.read(cx).focus_handle(cx).contains_focused(window, cx),
+                "Focus should stay in the center"
             );
         });
     }
@@ -15612,7 +15568,7 @@ mod tests {
 
         // Focus the left panel and move it to the next position (bottom dock)
         workspace.update_in(cx, |workspace, window, cx| {
-            workspace.toggle_panel_focus::<TestPanel>(window, cx); // Focus left panel
+            workspace.focus_panel::<TestPanel>(window, cx); // Focus left panel
             assert!(
                 left_panel.read(cx).focus_handle(cx).is_focused(window),
                 "Left panel should be focused"
@@ -18270,7 +18226,7 @@ mod tests {
                 .right_dock()
                 .update(cx, |right_dock, cx| right_dock.set_open(true, window, cx));
 
-            workspace.toggle_panel_focus::<TestPanel>(window, cx);
+            workspace.focus_panel::<TestPanel>(window, cx);
 
             panel
         });
@@ -18305,7 +18261,8 @@ mod tests {
         // focused, the `MoveFocusedPanelToNextPosition` action does not update
         // the panel's position, so the panel is still in the right dock.
         workspace.update_in(cx, |workspace, window, cx| {
-            workspace.toggle_panel_focus::<TestPanel>(window, cx);
+            let pane = workspace.active_pane().clone();
+            window.focus(&pane.read(cx).focus_handle(cx), cx);
         });
 
         cx.dispatch_action(MoveFocusedPanelToNextPosition);
