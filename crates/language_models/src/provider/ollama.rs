@@ -42,7 +42,7 @@ const OLLAMA_DOWNLOAD_URL: &str = "https://ollama.com/download";
 const OLLAMA_LIBRARY_URL: &str = "https://ollama.com/library";
 const OLLAMA_SITE: &str = "https://ollama.com/";
 
-const PROVIDER_ID: LanguageModelProviderId = LanguageModelProviderId::new("ollama");
+pub const PROVIDER_ID: LanguageModelProviderId = LanguageModelProviderId::new("ollama");
 const PROVIDER_NAME: LanguageModelProviderName = LanguageModelProviderName::new("Ollama");
 
 const API_KEY_ENV_VAR_NAME: &str = "OLLAMA_API_KEY";
@@ -295,6 +295,32 @@ impl State {
         });
         self.fetch_model_task.replace(task);
     }
+}
+
+/// The context size set for every Ollama model, or `None` when it is automatic.
+pub fn context_window(cx: &App) -> Option<u64> {
+    OllamaLanguageModelProvider::settings(cx).context_window
+}
+
+/// Saves the context size for every Ollama model. `None` makes it automatic.
+pub fn set_context_window(context_window: Option<u64>, cx: &App) {
+    let fs = <dyn Fs>::global(cx);
+    update_settings_file(fs, cx, move |settings, _| {
+        if context_window.is_some() {
+            settings
+                .language_models
+                .get_or_insert_default()
+                .ollama
+                .get_or_insert_default()
+                .context_window = context_window;
+        } else if let Some(ollama) = settings
+            .language_models
+            .as_mut()
+            .and_then(|models| models.ollama.as_mut())
+        {
+            ollama.context_window = None;
+        }
+    });
 }
 
 impl OllamaLanguageModelProvider {
@@ -758,7 +784,7 @@ fn out_of_memory_error(
         None,
         format!(
             "Ollama ran out of memory loading {model_name} with a context of {num_ctx} tokens. \
-            Set a smaller context window in the Ollama settings, or close what else is using \
+            Set a smaller Max Context in the Ollama settings, or close what else is using \
             the GPU.\n\n{error:#}"
         ),
         None,
@@ -918,7 +944,7 @@ impl ConfigurationView {
         });
 
         let context_window_editor = cx.new(|cx| {
-            let input = InputField::new(window, cx, "8192").label("Context Window");
+            let input = InputField::new(window, cx, "Auto").label("Max Context");
             if let Some(context_window) = OllamaLanguageModelProvider::settings(cx).context_window {
                 input.set_text(&context_window.to_string(), window, cx);
             }
@@ -1032,42 +1058,17 @@ impl ConfigurationView {
 
         if let Ok(context_window) = context_window_str.parse::<u64>() {
             if Some(context_window) != current_context_window {
-                let fs = <dyn Fs>::global(cx);
-                update_settings_file(fs, cx, move |settings, _| {
-                    settings
-                        .language_models
-                        .get_or_insert_default()
-                        .ollama
-                        .get_or_insert_default()
-                        .context_window = Some(context_window);
-                });
+                set_context_window(Some(context_window), cx);
             }
         } else if context_window_str.is_empty() && current_context_window.is_some() {
-            let fs = <dyn Fs>::global(cx);
-            update_settings_file(fs, cx, move |settings, _| {
-                settings
-                    .language_models
-                    .get_or_insert_default()
-                    .ollama
-                    .get_or_insert_default()
-                    .context_window = None;
-            });
+            set_context_window(None, cx);
         }
     }
 
     fn reset_context_window(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.context_window_editor
             .update(cx, |input, cx| input.set_text("", window, cx));
-        let fs = <dyn Fs>::global(cx);
-        update_settings_file(fs, cx, |settings, _cx| {
-            if let Some(settings) = settings
-                .language_models
-                .as_mut()
-                .and_then(|models| models.ollama.as_mut())
-            {
-                settings.context_window = None;
-            }
-        });
+        set_context_window(None, cx);
         cx.notify();
     }
 
@@ -1167,12 +1168,12 @@ impl ConfigurationView {
                         .gap_1()
                         .child(Icon::new(IconName::Check).color(Color::Success))
                         .child(Label::new(format!(
-                            "Context Window: {}",
+                            "Max Context: {} tokens",
                             settings.context_window.unwrap()
                         ))),
                 )
                 .child(
-                    Button::new("reset-context-window", "Reset")
+                    Button::new("reset-context-window", "Use Auto")
                         .style(ButtonStyle::Outlined)
                         .label_size(LabelSize::Small)
                         .start_icon(Icon::new(IconName::Undo).size(IconSize::Small))
@@ -1192,9 +1193,12 @@ impl ConfigurationView {
                 .child(self.context_window_editor.clone())
                 .gap_1p5()
                 .child(
-                    Label::new("Default: Model specific")
-                        .size(LabelSize::Small)
-                        .color(Color::Muted),
+                    Label::new(
+                        "Auto (recommended) uses the Modelfile's num_ctx, or up to 131072 \
+                        tokens, and less if the model runs out of memory.",
+                    )
+                    .size(LabelSize::Small)
+                    .color(Color::Muted),
                 )
         }
     }
@@ -1829,6 +1833,43 @@ mod tests {
                 .is_err()
         );
         assert_eq!(*requested.lock(), [32_768]);
+    }
+
+    #[gpui::test]
+    async fn test_set_context_window_saves_a_number_or_auto(cx: &mut gpui::TestAppContext) {
+        let fs = fs::FakeFs::new(cx.executor());
+        cx.update(|cx| {
+            let store = SettingsStore::test(cx);
+            cx.set_global(store);
+            <dyn Fs>::set_global(fs.clone(), cx);
+        });
+        let settings_path = paths::settings_file();
+        fs.create_dir(settings_path.parent().unwrap())
+            .await
+            .unwrap();
+        let original = r#"{"language_models": {"ollama": {"api_url": "http://host:1"}}}"#;
+        fs.insert_file(settings_path, original.as_bytes().to_vec())
+            .await;
+
+        let saved = async || -> serde_json::Value {
+            let text = fs.load(settings_path).await.unwrap();
+            let settings: serde_json::Value = serde_json::from_str(&text).unwrap();
+            settings["language_models"]["ollama"].clone()
+        };
+
+        cx.update(|cx| set_context_window(Some(32_768), cx));
+        cx.run_until_parked();
+        assert_eq!(
+            saved().await,
+            serde_json::json!({"api_url": "http://host:1", "context_window": 32_768})
+        );
+
+        cx.update(|cx| set_context_window(None, cx));
+        cx.run_until_parked();
+        assert_eq!(
+            saved().await,
+            serde_json::json!({"api_url": "http://host:1"})
+        );
     }
 
     #[test]

@@ -42,6 +42,7 @@ use language_model::{
     FastModeConfirmation, LanguageModel, LanguageModelEffortLevel, LanguageModelId,
     LanguageModelProvider, LanguageModelProviderId, LanguageModelRegistry, Speed,
 };
+use language_models::provider::ollama;
 use notifications::status_toast::StatusToast;
 use project::ResolvedPath;
 use settings::{update_settings_file, update_settings_file_with_completion};
@@ -5961,6 +5962,11 @@ impl ThreadView {
         let input_max_label = crate::humanize_token_count(max_input_tokens);
         let output_max_label = crate::humanize_token_count(max_output_tokens);
 
+        let is_ollama = self
+            .as_native_thread(cx)
+            .and_then(|thread| thread.read(cx).model())
+            .is_some_and(|model| model.provider_id() == ollama::PROVIDER_ID);
+
         let build_tooltip = {
             move |_window: &mut Window, cx: &mut App| {
                 let percentage = percentage.clone();
@@ -5982,6 +5988,7 @@ impl ThreadView {
                     input_max: input_max_label,
                     output_max: output_max_label,
                     show_split,
+                    can_change_max: is_ollama,
                     cost_label,
                     separator_color: tooltip_separator_color,
                     global_agents_md_loaded,
@@ -6056,25 +6063,114 @@ impl ThreadView {
                     .into_any_element(),
             )
         } else {
+            let ring = CircularProgress::new(
+                usage.used_tokens as f32,
+                usage.max_tokens as f32,
+                ring_size,
+                cx,
+            )
+            .stroke_width(stroke_width)
+            .progress_color(progress_color(progress_ratio));
+
+            if is_ollama {
+                let max_tokens = usage.max_tokens;
+                return Some(
+                    PopoverMenu::new("ollama-max-context")
+                        .trigger(
+                            ButtonLike::new("ollama-max-context-trigger")
+                                .aria_label("Change Max Context")
+                                .child(ring)
+                                .hoverable_tooltip(build_tooltip),
+                        )
+                        .menu(move |window, cx| {
+                            Some(Self::build_ollama_context_menu(max_tokens, window, cx))
+                        })
+                        .offset(gpui::Point {
+                            x: px(0.0),
+                            y: px(-2.0),
+                        })
+                        .anchor(gpui::Anchor::BottomRight)
+                        .into_any_element(),
+                );
+            }
+
             Some(
                 h_flex()
                     .id("circular_progress_tokens")
                     .mt_px()
                     .mr_1()
-                    .child(
-                        CircularProgress::new(
-                            usage.used_tokens as f32,
-                            usage.max_tokens as f32,
-                            ring_size,
-                            cx,
-                        )
-                        .stroke_width(stroke_width)
-                        .progress_color(progress_color(progress_ratio)),
-                    )
+                    .child(ring)
                     .hoverable_tooltip(build_tooltip)
                     .into_any_element(),
             )
         }
+    }
+
+    fn build_ollama_context_menu(
+        max_tokens: u64,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Entity<ContextMenu> {
+        const SIZES: [u64; 3] = [32_768, 65_536, 131_072];
+        let selected = ollama::context_window(cx);
+        let size_label = |tokens: u64| format!("{}k", tokens / 1024);
+
+        ContextMenu::build(window, cx, move |mut menu, _window, _cx| {
+            menu = menu.header("Max Context for All Ollama Models");
+
+            let auto_label = if selected.is_none() {
+                format!("Auto (now {})", size_label(max_tokens))
+            } else {
+                "Auto".to_string()
+            };
+            menu = menu.toggleable_entry(
+                auto_label,
+                selected.is_none(),
+                IconPosition::End,
+                None,
+                |_window, cx| ollama::set_context_window(None, cx),
+            );
+            for size in SIZES {
+                menu = menu.toggleable_entry(
+                    size_label(size),
+                    selected == Some(size),
+                    IconPosition::End,
+                    None,
+                    move |_window, cx| ollama::set_context_window(Some(size), cx),
+                );
+            }
+
+            let custom = selected.filter(|size| !SIZES.contains(size));
+            menu.toggleable_entry(
+                custom.map_or("Custom…".to_string(), |size| format!("Custom ({size})…")),
+                custom.is_some(),
+                IconPosition::End,
+                None,
+                |window, cx| {
+                    window.dispatch_action(
+                        Box::new(zed_actions::OpenSettingsAt {
+                            path: "llm_providers".to_string(),
+                            target: None,
+                        }),
+                        cx,
+                    )
+                },
+            )
+            .separator()
+            .custom_row(|_window, _cx| {
+                div()
+                    .max_w_64()
+                    .child(
+                        Label::new(
+                            "With a new size, the next message reloads the model and rereads \
+                            the whole thread. Long threads can take minutes.",
+                        )
+                        .size(LabelSize::Small)
+                        .color(Color::Muted),
+                    )
+                    .into_any_element()
+            })
+        })
     }
 
     fn fast_mode_available(&self, cx: &Context<Self>) -> bool {
@@ -6948,6 +7044,7 @@ struct TokenUsageTooltip {
     input_max: String,
     output_max: String,
     show_split: bool,
+    can_change_max: bool,
     cost_label: Option<String>,
     separator_color: Color,
     global_agents_md_loaded: bool,
@@ -6967,6 +7064,7 @@ impl Render for TokenUsageTooltip {
         let input_max = self.input_max.clone();
         let output_max = self.output_max.clone();
         let show_split = self.show_split;
+        let can_change_max = self.can_change_max;
         let cost_label = self.cost_label.clone();
         let global_agents_md_loaded = self.global_agents_md_loaded;
         let project_rules_count = self.project_rules_count;
@@ -7012,6 +7110,13 @@ impl Render for TokenUsageTooltip {
                                     .child(Label::new("/").color(separator_color))
                                     .child(Label::new(output_max).color(Color::Muted)),
                             ),
+                    )
+                })
+                .when(can_change_max, |this| {
+                    this.child(
+                        Label::new("Click to change the max")
+                            .color(Color::Muted)
+                            .size(LabelSize::Small),
                     )
                 })
                 .when_some(cost_label, |this, cost_label| {
