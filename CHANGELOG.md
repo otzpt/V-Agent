@@ -46,6 +46,11 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   Rust (`cargo run` inside a Cargo project, `rustc` otherwise), Java, Ruby, PHP,
   Lua and shell scripts. If none is installed, it offers to install one. On a
   sketch, Build & Run uploads.
+- **Max Context for Ollama from the thread.** Click the context meter to choose
+  Auto, 32k, 64k, 128k or a custom size for all Ollama models. The menu warns
+  that the next message reloads the model and rereads the thread. The same
+  setting in the Ollama provider settings is now called Max Context and shows
+  Auto when it is not set.
 
 ### Changed
 
