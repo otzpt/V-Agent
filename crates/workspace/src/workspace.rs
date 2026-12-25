@@ -4818,7 +4818,14 @@ impl Workspace {
         });
 
         let did_focus_panel = if already_visible {
+            let panel_was_focused = self
+                .panel::<T>(cx)
+                .is_some_and(|panel| panel.focus_handle(cx).contains_focused(window, cx));
             self.close_panel::<T>(window, cx);
+            if panel_was_focused {
+                self.active_pane
+                    .update(cx, |pane, cx| window.focus(&pane.focus_handle(cx), cx));
+            }
             false
         } else {
             self.focus_or_unfocus_panel::<T>(window, cx, &mut |_, _, _| true);
