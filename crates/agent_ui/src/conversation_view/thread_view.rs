@@ -794,6 +794,7 @@ pub struct ThreadView {
     pub add_context_menu_handle: PopoverMenuHandle<ContextMenu>,
     pub thinking_effort_menu_handle: PopoverMenuHandle<ContextMenu>,
     pub fast_mode_menu_handle: PopoverMenuHandle<ContextMenu>,
+    max_context_menu_handle: PopoverMenuHandle<ContextMenu>,
     pub project: WeakEntity<Project>,
     /// Cache + worktree snapshot for resolving paths in markdown code spans.
     /// Cloned from the parent `ConversationView` so the cache is shared and the
@@ -1314,6 +1315,7 @@ impl ThreadView {
             add_context_menu_handle: PopoverMenuHandle::default(),
             thinking_effort_menu_handle: PopoverMenuHandle::default(),
             fast_mode_menu_handle: PopoverMenuHandle::default(),
+            max_context_menu_handle: PopoverMenuHandle::default(),
             project,
             code_span_resolver,
             show_external_source_prompt_warning,
@@ -6076,11 +6078,17 @@ impl ThreadView {
                 let max_tokens = usage.max_tokens;
                 return Some(
                     PopoverMenu::new("ollama-max-context")
+                        .with_handle(self.max_context_menu_handle.clone())
                         .trigger(
+                            // The ring's track has the same color as a subtle
+                            // button's hover background.
                             ButtonLike::new("ollama-max-context-trigger")
+                                .style(ButtonStyle::Transparent)
                                 .aria_label("Change Max Context")
                                 .child(ring)
-                                .hoverable_tooltip(build_tooltip),
+                                .when(!self.max_context_menu_handle.is_deployed(), |this| {
+                                    this.hoverable_tooltip(build_tooltip)
+                                }),
                         )
                         .menu(move |window, cx| {
                             Some(Self::build_ollama_context_menu(max_tokens, window, cx))
