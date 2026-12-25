@@ -11,7 +11,7 @@
 
 pkgname=codebreu-bin
 _pkgname=codebreu
-pkgver=1.2.2
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="Native, GPU-accelerated code editor with local-first AI (prebuilt binary)"
 arch=('x86_64')

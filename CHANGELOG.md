@@ -4,10 +4,14 @@ Notable changes to Codebreu, called V-Agent up to 1.2.2. Releases before 1.0.1 a
 [GitHub releases page](https://github.com/otzpt/Codebreu/releases). Work that is
 planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
-## Unreleased
+## 1.3.0 (unreleased)
 
 ### Added
 
+- **Codebreu Dark**, the new default theme: neutral black, white text and an
+  amber accent. The previous default, Carbonfox, was not part of the app, so new
+  installs showed One Dark instead. A theme you already chose is kept.
+- **New logo**: a C with an amber text cursor in its opening.
 - **Arduino language for `.ino` files.** Uses the C++ grammar, plus extra
   highlighting for the Arduino API, grouped the way Arduino IDE's
   `keywords.txt` groups it: `Serial`, `Keyboard` and `Mouse` as types, `setup`
