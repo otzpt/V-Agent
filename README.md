@@ -1,5 +1,3 @@
-> [!IMPORTANT]
-> Remove this line to confirm you've reviewed this PR before submitting.
 # V-Agent
 
 A native, GPU-accelerated code editor with local-first AI and no telemetry.
