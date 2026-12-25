@@ -7012,7 +7012,7 @@ impl ThreadView {
         let following = self.is_following(cx);
 
         // Upstream inserted "the" for the built-in agent because it was named
-        // "V-Agent Agent" ("Follow the V-Agent Agent"). V-Agent reads as a name, so the
+        // "Codebreu Agent" ("Follow the Codebreu Agent"). Codebreu reads as a name, so the
         // article is dropped for every agent alike.
         let tooltip_label = if following {
             format!("Stop Following {}", self.agent_id)
@@ -8205,7 +8205,7 @@ impl ThreadView {
                 (self.is_subagent() && self.is_thread_feedback_enabled(cx)).then(|| {
                     let feedback = self.thread_feedback.feedback;
                     let tooltip_meta =
-                        "Rating the thread sends all of your current conversation to the V-Agent team.";
+                        "Rating the thread sends all of your current conversation to the Codebreu team.";
 
                     h_flex()
                         .child(
@@ -8316,7 +8316,7 @@ impl ThreadView {
     fn available_local_commands(&self, cx: &App) -> Vec<PromptLocalCommand> {
         let mut commands = Vec::new();
 
-        // V-Agent: always-available conversation commands, so `/model` and
+        // Codebreu: always-available conversation commands, so `/model` and
         // `/clear` are discoverable straight from the input.
         commands.push(PromptLocalCommand::SwitchModel);
 
@@ -12894,7 +12894,7 @@ impl ThreadView {
                 message.clone().unwrap_or_else(|| {
                     format!(
                         "{provider}'s API returned an unexpected error. \
-                        If the problem persists, try switching models or restarting V-Agent."
+                        If the problem persists, try switching models or restarting Codebreu."
                     )
                     .into()
                 }),
@@ -13199,7 +13199,7 @@ impl ThreadView {
     }
 
     fn current_model_name(&self, cx: &App) -> SharedString {
-        // For native agent (V-Agent Agent), use the specific model name (e.g., "Claude 3.5 Sonnet")
+        // For native agent (Codebreu Agent), use the specific model name (e.g., "Claude 3.5 Sonnet")
         // For ACP agents, use the agent name (e.g., "Claude Agent", "Gemini CLI")
         // This provides better clarity about what refused the request
         if self.as_native_connection(cx).is_some() {

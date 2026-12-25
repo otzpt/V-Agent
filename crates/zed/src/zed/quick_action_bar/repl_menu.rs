@@ -374,7 +374,8 @@ impl QuickActionBar {
     }
 
     pub fn render_repl_setup(&self, language: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let tooltip: SharedString = SharedString::from(format!("Setup V-Agent REPL for {}", language));
+        let tooltip: SharedString =
+            SharedString::from(format!("Setup Codebreu REPL for {}", language));
         Some(
             h_flex()
                 .gap(DynamicSpacing::Base06.rems(cx))

@@ -1,42 +1,42 @@
 ---
-title: How to Migrate from WebStorm to V-Agent
-description: "Guide for migrating from WebStorm to V-Agent, including settings and keybindings."
+title: How to Migrate from WebStorm to Codebreu
+description: "Guide for migrating from WebStorm to Codebreu, including settings and keybindings."
 ---
 
-# How to Migrate from WebStorm to V-Agent
+# How to Migrate from WebStorm to Codebreu
 
-This guide covers how to set up V-Agent if you're coming from WebStorm, including keybindings, settings, and the differences you should expect as a JavaScript/TypeScript developer.
+This guide covers how to set up Codebreu if you're coming from WebStorm, including keybindings, settings, and the differences you should expect as a JavaScript/TypeScript developer.
 
-## Install V-Agent
+## Install Codebreu
 
-V-Agent is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
+Codebreu is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
 
 For Arch-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.pkg.tar.zst
-sudo pacman -U V-Agent-x86_64.pkg.tar.zst
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.pkg.tar.zst
+sudo pacman -U Codebreu-x86_64.pkg.tar.zst
 ```
 
 For Debian-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-amd64.deb
-sudo apt install ./V-Agent-amd64.deb
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install ./Codebreu-amd64.deb
 ```
 
 For Windows, download the `.msi` installer:
 
 ```powershell
-irm https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x64.msi -OutFile V-Agent.msi
-msiexec /i V-Agent.msi
+irm https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x64.msi -OutFile Codebreu.msi
+msiexec /i Codebreu.msi
 ```
 
 See [Installation](../installation.md) for the AppImage and portable tarball/`.zip` options too.
 
-After installation, you can launch V-Agent from your Start menu (Windows) or directly from the terminal using:
-`v-agent .`
-This opens the current directory in V-Agent.
+After installation, you can launch Codebreu from your Start menu (Windows) or directly from the terminal using:
+`codebreu .`
+This opens the current directory in Codebreu.
 
 ## Set Up the JetBrains Keymap
 
@@ -56,7 +56,7 @@ You can configure most settings in the Settings Editor ({#kb zed::OpenSettings})
 
 Settings WebStorm users typically configure first:
 
-| V-Agent Setting         | What it does                                                                    |
+| Codebreu Setting         | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | `format_on_save`        | Auto-format when saving. Set to `"on"` to enable.                               |
 | `soft_wrap`             | Wrap long lines. Options: `"none"`, `"editor_width"`, `"preferred_line_length"` |
@@ -64,18 +64,18 @@ Settings WebStorm users typically configure first:
 | `inlay_hints`           | Show parameter names and type hints inline, like WebStorm's hints.              |
 | `relative_line_numbers` | Useful if you're coming from IdeaVim.                                           |
 
-V-Agent also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project, similar to how you might use `.idea` folders in WebStorm.
+Codebreu also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project, similar to how you might use `.idea` folders in WebStorm.
 
 > **Tip:** If you're joining an existing project, check `format_on_save` before making your first commit. Otherwise you might accidentally reformat an entire file when you only meant to change one line.
 
 ## Open or Create a Project
 
-After setup, use {#kb:jetbrains file_finder::Toggle} to open a folder. This becomes your workspace in V-Agent. Unlike WebStorm, there's no project configuration wizard, no framework selection dialog, and no project structure setup required.
+After setup, use {#kb:jetbrains file_finder::Toggle} to open a folder. This becomes your workspace in Codebreu. Unlike WebStorm, there's no project configuration wizard, no framework selection dialog, and no project structure setup required.
 
-To start a new project, create a directory using your terminal or file manager, then open it in V-Agent. The editor will treat that folder as the root of your project. For new projects, you'd typically run `npm init`, `pnpm create`, or your framework's CLI tool first, then open the resulting folder in V-Agent.
+To start a new project, create a directory using your terminal or file manager, then open it in Codebreu. The editor will treat that folder as the root of your project. For new projects, you'd typically run `npm init`, `pnpm create`, or your framework's CLI tool first, then open the resulting folder in Codebreu.
 
-You can also launch V-Agent from the terminal inside any folder with:
-`v-agent .`
+You can also launch Codebreu from the terminal inside any folder with:
+`codebreu .`
 
 Once inside a project:
 
@@ -91,7 +91,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 
 ### Common Shared Keybindings
 
-| Action                        | V-Agent Keybinding                                                                                        |
+| Action                        | Codebreu Keybinding                                                                                        |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Search Everywhere             | {#kb:jetbrains command_palette::Toggle}                                                               |
 | Find Action / Command Palette | {#kb:jetbrains command_palette::Toggle}                                                               |
@@ -114,9 +114,9 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Go Back / Forward             | {#kb:jetbrains pane::GoBack} / {#kb:jetbrains pane::GoForward}                                        |
 | Toggle Breakpoint             | {#kb:jetbrains editor::ToggleBreakpoint}                                                              |
 
-### Different Keybindings (WebStorm → V-Agent)
+### Different Keybindings (WebStorm → Codebreu)
 
-| Action                 | WebStorm    | V-Agent (JetBrains keymap)   |
+| Action                 | WebStorm    | Codebreu (JetBrains keymap)   |
 | ---------------------- | ----------- | ------------------------ |
 | File Structure         | `Cmd + F12` | `Cmd + F12` (outline)    |
 | Navigate to Next Error | `F2`        | `F2`                     |
@@ -124,7 +124,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Debug                  | `Ctrl + D`  | `Alt + Shift + F9`       |
 | Stop                   | `Cmd + F2`  | `Ctrl + F2`              |
 
-### Unique to V-Agent
+### Unique to Codebreu
 
 | Action            | Keybinding                       | Notes                                                         |
 | ----------------- | -------------------------------- | ------------------------------------------------------------- |
@@ -138,7 +138,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 
 This opens a list of all available bindings. You can override individual shortcuts or remove conflicts.
 
-V-Agent also supports key sequences (multi-key shortcuts).
+Codebreu also supports key sequences (multi-key shortcuts).
 
 ## Differences in User Interfaces
 
@@ -146,9 +146,9 @@ V-Agent also supports key sequences (multi-key shortcuts).
 
 If you've used WebStorm on large projects, you know the wait. Opening a project with many dependencies can mean watching "Indexing..." for anywhere from 30 seconds to several minutes. WebStorm indexes your entire codebase and `node_modules` to power its code intelligence, and re-indexes when dependencies change.
 
-V-Agent doesn't index. You open a folder and start coding immediately—no progress bars, no "Indexing paused" banners. File search and navigation stay fast regardless of project size or how many `node_modules` dependencies you have.
+Codebreu doesn't index. You open a folder and start coding immediately—no progress bars, no "Indexing paused" banners. File search and navigation stay fast regardless of project size or how many `node_modules` dependencies you have.
 
-WebStorm's index enables features like finding all usages across your entire codebase, tracking import hierarchies, and flagging unused exports project-wide. V-Agent relies on language servers for this analysis, which may not cover as much ground.
+WebStorm's index enables features like finding all usages across your entire codebase, tracking import hierarchies, and flagging unused exports project-wide. Codebreu relies on language servers for this analysis, which may not cover as much ground.
 
 **How to adapt:**
 
@@ -161,7 +161,7 @@ WebStorm's index enables features like finding all usages across your entire cod
 
 WebStorm has its own JavaScript and TypeScript analysis engine built by JetBrains. This engine understands your code deeply: it resolves types, tracks data flow, knows about framework-specific patterns, and offers specialized refactorings.
 
-V-Agent uses the Language Server Protocol (LSP) for code intelligence. For JavaScript and TypeScript, V-Agent supports:
+Codebreu uses the Language Server Protocol (LSP) for code intelligence. For JavaScript and TypeScript, Codebreu supports:
 
 - **vtsls** (default) — Fast TypeScript language server with excellent performance
 - **typescript-language-server** — The standard TypeScript LSP implementation
@@ -187,13 +187,13 @@ Where you might notice differences:
 
 WebStorm manages projects through `.idea` folders containing XML configuration files, framework detection, and run configurations. This model lets WebStorm remember your project settings, manage npm scripts through the UI, and persist run/debug setups.
 
-V-Agent takes a different approach: a project is just a folder. There's no setup wizard, no framework detection dialog, no project structure to configure.
+Codebreu takes a different approach: a project is just a folder. There's no setup wizard, no framework detection dialog, no project structure to configure.
 
 What this means in practice:
 
 - Run configurations aren't a thing. Define reusable commands in `tasks.json` instead. Note that your existing `.idea/` configurations won't carry over—you'll set up the ones you need fresh.
 - npm scripts live in the terminal. Run `npm run dev`, `pnpm build`, or `yarn test` directly—there's no dedicated npm panel.
-- No framework detection. V-Agent treats React, Angular, Vue, and vanilla JS/TS the same way.
+- No framework detection. Codebreu treats React, Angular, Vue, and vanilla JS/TS the same way.
 
 **How to adapt:**
 
@@ -228,22 +228,22 @@ What this means in practice:
 
 WebStorm's value for web development comes largely from its framework integration. React components get special treatment. Angular has dedicated tooling. Vue single-file components are fully understood. The npm tool window shows all your scripts.
 
-V-Agent has none of this built-in. The TypeScript language server sees your code as TypeScript—it doesn't understand that a function is a React component or that a file is an Angular service.
+Codebreu has none of this built-in. The TypeScript language server sees your code as TypeScript—it doesn't understand that a function is a React component or that a file is an Angular service.
 
 **How to adapt:**
 
 - Use grep and file search liberally. {#kb pane::DeploySearch} with a regex can find component definitions, route configurations, or API endpoints.
 - Rely on your language server's "find references" ({#kb:jetbrains editor::FindAllReferences}) for navigation—it works, just without framework context
-- Consider using framework-specific CLI tools (`ng`, `next`, `vite`) from V-Agent's terminal
+- Consider using framework-specific CLI tools (`ng`, `next`, `vite`) from Codebreu's terminal
 - For React, JSX/TSX syntax and TypeScript types still provide good intelligence
 
-> **Tip:** For projects with complex configurations, keep your framework's documentation handy. V-Agent's speed comes with less hand-holding for framework-specific features.
+> **Tip:** For projects with complex configurations, keep your framework's documentation handy. Codebreu's speed comes with less hand-holding for framework-specific features.
 
 ### Tool Windows vs. Docks
 
-WebStorm organizes auxiliary views into numbered tool windows. V-Agent uses a similar concept called "docks":
+WebStorm organizes auxiliary views into numbered tool windows. Codebreu uses a similar concept called "docks":
 
-| WebStorm Tool Window | V-Agent Equivalent | V-Agent Keybinding                         |
+| WebStorm Tool Window | Codebreu Equivalent | Codebreu Keybinding                         |
 | -------------------- | ------------------ | ------------------------------------------ |
 | Project              | Project Panel      | {#kb:jetbrains project_panel::ToggleFocus} |
 | Git                  | Git Panel          | {#kb:jetbrains git_panel::ToggleFocus}     |
@@ -252,21 +252,21 @@ WebStorm organizes auxiliary views into numbered tool windows. V-Agent uses a si
 | Problems             | Diagnostics        | {#kb:jetbrains diagnostics::Deploy}        |
 | Debug                | Debug Panel        | {#kb:jetbrains debug_panel::ToggleFocus}   |
 
-V-Agent has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
+Codebreu has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
 
-Note that there's no dedicated npm tool window in V-Agent. Use the terminal or define tasks for your common npm scripts.
+Note that there's no dedicated npm tool window in Codebreu. Use the terminal or define tasks for your common npm scripts.
 
 ### Debugging
 
-Both WebStorm and V-Agent offer integrated debugging for JavaScript and TypeScript:
+Both WebStorm and Codebreu offer integrated debugging for JavaScript and TypeScript:
 
-- V-Agent uses `vscode-js-debug` (the same debug adapter that VS Code uses)
+- Codebreu uses `vscode-js-debug` (the same debug adapter that VS Code uses)
 - Set breakpoints with {#kb:jetbrains editor::ToggleBreakpoint}
 - Start debugging with {#kb:jetbrains debugger::Start}
 - Step through code with {#kb:jetbrains debugger::StepInto} (step into), {#kb:jetbrains debugger::StepOver} (step over), {#kb:jetbrains debugger::StepOut} (step out)
 - Continue execution with {#kb:jetbrains debugger::Continue}
 
-V-Agent can debug:
+Codebreu can debug:
 
 - Node.js applications and scripts
 - Chrome/browser JavaScript
@@ -298,17 +298,17 @@ For more control, create a `.zed/debug.json` file:
 ]
 ```
 
-V-Agent also recognizes `.vscode/launch.json` configurations, so existing VS Code debug setups often work out of the box.
+Codebreu also recognizes `.vscode/launch.json` configurations, so existing VS Code debug setups often work out of the box.
 
 ### Running Tests
 
-WebStorm has a dedicated test runner with a visual interface showing pass/fail status for each test. V-Agent provides test running through:
+WebStorm has a dedicated test runner with a visual interface showing pass/fail status for each test. Codebreu provides test running through:
 
 - **Gutter icons** — Click the play button next to test functions or describe blocks
 - **Tasks** — Define test commands in `tasks.json`
 - **Terminal** — Run `npm test`, `jest`, `vitest`, etc. directly
 
-V-Agent supports auto-detection for common test frameworks:
+Codebreu supports auto-detection for common test frameworks:
 
 - Jest
 - Mocha
@@ -323,13 +323,13 @@ The test output appears in the terminal panel. For Jest, use `--verbose` for det
 
 WebStorm has a plugin catalog covering additional language support, themes, and tool integrations.
 
-V-Agent's extension catalog is smaller and more focused:
+Codebreu's extension catalog is smaller and more focused:
 
 - Language support and syntax highlighting
 - Themes
 - Context servers
 
-Several features that require plugins in WebStorm are built into V-Agent:
+Several features that require plugins in WebStorm are built into Codebreu:
 
 - Real-time collaboration with voice chat
 - AI coding assistance
@@ -339,9 +339,9 @@ Several features that require plugins in WebStorm are built into V-Agent:
 - Prettier formatting
 - ESLint integration
 
-### What's Not in V-Agent
+### What's Not in Codebreu
 
-To set expectations clearly, here's what WebStorm offers that V-Agent doesn't have:
+To set expectations clearly, here's what WebStorm offers that Codebreu doesn't have:
 
 - **npm tool window** — Use the terminal or tasks instead
 - **HTTP Client** — Use tools like Postman, Insomnia, or curl
@@ -351,21 +351,21 @@ To set expectations clearly, here's what WebStorm offers that V-Agent doesn't ha
 - **Built-in REST client** — Use external tools or extensions
 - **Profiler integration** — Use Chrome DevTools or Node.js profiling tools
 
-## Collaboration in V-Agent vs. WebStorm
+## Collaboration in Codebreu vs. WebStorm
 
-WebStorm offers Code With Me as a separate feature for collaboration. V-Agent has collaboration built into the core experience.
+WebStorm offers Code With Me as a separate feature for collaboration. Codebreu has collaboration built into the core experience.
 
 - Open the Collab Panel in the left dock
 - Create a channel and invite your collaborators to join
 - Share your screen or your codebase directly
 
-This connects through Zed Industries' collaboration servers (the same account system as [V-Agent-hosted models](../ai/privacy-and-security.md)) — V-Agent doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
+This connects through Zed Industries' collaboration servers (the same account system as [Codebreu-hosted models](../ai/privacy-and-security.md)) — Codebreu doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
 
 Once connected, you'll see each other's cursors, selections, and edits in real time. Voice chat is included. There's no need for separate tools or third-party logins.
 
-## Using AI in V-Agent
+## Using AI in Codebreu
 
-If you're used to AI assistants in WebStorm (like GitHub Copilot, JetBrains AI Assistant, or Junie), V-Agent offers similar capabilities with more flexibility.
+If you're used to AI assistants in WebStorm (like GitHub Copilot, JetBrains AI Assistant, or Junie), Codebreu offers similar capabilities with more flexibility.
 
 ### Configuring GitHub Copilot
 
@@ -374,19 +374,19 @@ If you're used to AI assistants in WebStorm (like GitHub Copilot, JetBrains AI A
 3. Click **Configure** next to "Configure Providers"
 4. Under **GitHub Copilot**, click **Sign in to GitHub**
 
-Once signed in, just start typing. V-Agent will offer suggestions inline for you to accept.
+Once signed in, just start typing. Codebreu will offer suggestions inline for you to accept.
 
 ### Additional AI Options
 
-To use other AI models in V-Agent, you have several options:
+To use other AI models in Codebreu, you have several options:
 
-- Use [Zed Pro](https://zed.dev/pricing)'s [V-Agent-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something V-Agent sells
+- Use [Zed Pro](https://zed.dev/pricing)'s [Codebreu-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something Codebreu sells
 - Bring your own [API keys](../ai/use-api-access.md), no authentication needed
 - Use [External Agents like Claude Agent](../ai/external-agents.md)
 
 ## Advanced Config and Productivity Tweaks
 
-V-Agent exposes advanced settings for power users who want to fine-tune their environment.
+Codebreu exposes advanced settings for power users who want to fine-tune their environment.
 
 Here are a few useful tweaks for JavaScript/TypeScript developers:
 
@@ -446,12 +446,12 @@ In your `tsconfig.json`, enable strict mode for better type checking:
 
 ## Next Steps
 
-Now that you're set up, here are some resources to help you get the most out of V-Agent:
+Now that you're set up, here are some resources to help you get the most out of Codebreu:
 
 - [All Settings](../reference/all-settings.md) — Customize settings, themes, and editor behavior
 - [Key Bindings](../key-bindings.md) — Learn how to customize and extend your keymap
 - [Tasks](../tasks.md) — Set up build and run commands for your projects
-- [AI Features](../ai/overview.md) — Explore V-Agent's AI capabilities beyond code completion
+- [AI Features](../ai/overview.md) — Explore Codebreu's AI capabilities beyond code completion
 - Collaboration — Share your projects and code together in real time
-- [JavaScript in V-Agent](../languages/javascript.md) — JavaScript-specific setup and configuration
-- [TypeScript in V-Agent](../languages/typescript.md) — TypeScript-specific setup and configuration
+- [JavaScript in Codebreu](../languages/javascript.md) — JavaScript-specific setup and configuration
+- [TypeScript in Codebreu](../languages/typescript.md) — TypeScript-specific setup and configuration

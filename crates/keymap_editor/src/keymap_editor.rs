@@ -3611,21 +3611,21 @@ async fn load_keybind_context_language(
                 .project()
                 .read(cx)
                 .languages()
-                .language_for_name("V-Agent Keybind Context")
+                .language_for_name("Codebreu Keybind Context")
         })
-        .context("Failed to load V-Agent Keybind Context language")
+        .context("Failed to load Codebreu Keybind Context language")
         .log_err();
     let language = match language_task {
         Some(task) => task
             .await
-            .context("Failed to load V-Agent Keybind Context language")
+            .context("Failed to load Codebreu Keybind Context language")
             .log_err(),
         None => None,
     };
     language.unwrap_or_else(|| {
         Arc::new(Language::new(
             LanguageConfig {
-                name: "V-Agent Keybind Context".into(),
+                name: "Codebreu Keybind Context".into(),
                 ..Default::default()
             },
             Some(tree_sitter_rust::LANGUAGE.into()),

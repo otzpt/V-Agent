@@ -545,7 +545,7 @@ impl LspInstaller for ArduinoLspAdapter {
                 remove_matching(&container_dir, |entry| entry != version_dir).await;
             }
 
-            // The server runs clangd underneath; fetch the same build V-Agent
+            // The server runs clangd underneath; fetch the same build Codebreu
             // uses for C++ when nothing else provides one.
             if delegate.which("clangd".as_ref()).await.is_none() {
                 let clangd_dir = delegate

@@ -1,11 +1,11 @@
 ---
 title: Bash
-description: "Configure Bash language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Bash language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Bash
 
-Bash support is available natively in V-Agent.
+Bash support is available natively in Codebreu.
 
 - Tree-sitter: [tree-sitter/tree-sitter-bash](https://github.com/tree-sitter/tree-sitter-bash)
 - Language Server: [bash-lsp/bash-language-server](https://github.com/bash-lsp/bash-language-server)
@@ -37,4 +37,4 @@ If you wish to customize the warnings/errors reported you just need to create a 
 
 ### See also:
 
-- [V-Agent Docs: Language Support: Shell Scripts](./sh.md)
+- [Codebreu Docs: Language Support: Shell Scripts](./sh.md)

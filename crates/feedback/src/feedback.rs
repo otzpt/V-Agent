@@ -9,25 +9,25 @@ use zed_actions::feedback::{EmailZed, FileBugReport, RequestFeature};
 actions!(
     zed,
     [
-        /// Opens the V-Agent repository on GitHub.
+        /// Opens the Codebreu repository on GitHub.
         OpenZedRepo,
         /// Copies installed extensions to the clipboard for bug reports.
         CopyInstalledExtensionsIntoClipboard
     ]
 );
 
-// Feedback belongs to V-Agent, not upstream. Sending it to Zed Industries'
-// tracker or inbox would put V-Agent's bugs in front of people who did not
-// write V-Agent and cannot fix it.
-const ZED_REPO_URL: &str = "https://github.com/otzpt/V-Agent";
+// Feedback belongs to Codebreu, not upstream. Sending it to Zed Industries'
+// tracker or inbox would put Codebreu's bugs in front of people who did not
+// write Codebreu and cannot fix it.
+const ZED_REPO_URL: &str = "https://github.com/otzpt/Codebreu";
 
-const REQUEST_FEATURE_URL: &str = "https://github.com/otzpt/V-Agent/issues/new";
+const REQUEST_FEATURE_URL: &str = "https://github.com/otzpt/Codebreu/issues/new";
 
 fn file_bug_report_url(specs: &SystemSpecs) -> String {
-    // No `template=` parameter: V-Agent does not ship upstream's issue forms.
+    // No `template=` parameter: Codebreu does not ship upstream's issue forms.
     format!(
         concat!(
-            "https://github.com/otzpt/V-Agent/issues/new",
+            "https://github.com/otzpt/Codebreu/issues/new",
             "?",
             "body={}"
         ),
@@ -35,7 +35,7 @@ fn file_bug_report_url(specs: &SystemSpecs) -> String {
     )
 }
 
-/// V-Agent has no support inbox, so "email us" opens the issue tracker with
+/// Codebreu has no support inbox, so "email us" opens the issue tracker with
 /// the same system information prefilled.
 fn email_zed_url(specs: &SystemSpecs) -> String {
     file_bug_report_url(specs)

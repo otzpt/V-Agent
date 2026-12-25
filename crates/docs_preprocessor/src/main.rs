@@ -836,7 +836,7 @@ fn handle_postprocessing() -> Result<()> {
 
         title_tag_contents
             .trim()
-            .strip_suffix("- V-Agent")
+            .strip_suffix("- Codebreu")
             .unwrap_or(title_tag_contents)
             .trim()
             .to_string()

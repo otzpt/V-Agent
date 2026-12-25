@@ -1,4 +1,4 @@
-//! Provides access to V-Agent settings.
+//! Provides access to Codebreu settings.
 
 #[path = "../wit/since_v0.8.0/settings.rs"]
 mod types;

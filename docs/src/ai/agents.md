@@ -1,34 +1,34 @@
 ---
-title: AI Agents in V-Agent
-description: Compare V-Agent Agent, External Agents, and Terminal Threads.
+title: AI Agents in Codebreu
+description: Compare Codebreu Agent, External Agents, and Terminal Threads.
 ---
 
 # Agents
 
-V-Agent supports three agent paths. Choose the path based on how you want agentic work to run.
+Codebreu supports three agent paths. Choose the path based on how you want agentic work to run.
 
 | Agent path                                | Runs in                                             | Uses                                                                                           | Best when                                                                              |
 | ----------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| [V-Agent Agent](./zed-agent.md)           | [Agent Panel](./agent-panel.md) and Threads Sidebar | V-Agent-configured LLM providers, native tools, skills, [instructions](./instructions.md), MCP | You want V-Agent's native agent integration                                            |
+| [Codebreu Agent](./zed-agent.md)           | [Agent Panel](./agent-panel.md) and Threads Sidebar | Codebreu-configured LLM providers, native tools, skills, [instructions](./instructions.md), MCP | You want Codebreu's native agent integration                                            |
 | [External Agents](./external-agents.md)   | Agent Panel and Threads Sidebar                     | ACP agent process and its own auth/config                                                      | You want Claude, Codex, OpenCode, Copilot, Cursor, Pi, or another ACP-integrated agent |
-| [Terminal Threads](./terminal-threads.md) | Threads Sidebar and terminal                        | Native CLI/TUI auth/config                                                                     | You want the tool's command-line experience organized in V-Agent                       |
+| [Terminal Threads](./terminal-threads.md) | Threads Sidebar and terminal                        | Native CLI/TUI auth/config                                                                     | You want the tool's command-line experience organized in Codebreu                       |
 
-An agent path is sometimes called a harness. It is the way agentic work is started, displayed, configured, and controlled in V-Agent.
+An agent path is sometimes called a harness. It is the way agentic work is started, displayed, configured, and controlled in Codebreu.
 
 ## Agent Path vs. LLM Provider {#agent-path-vs-llm-provider}
 
 | Question                                      | Start here                          |
 | --------------------------------------------- | ----------------------------------- |
 | Which agent or CLI should run the work?       | This page                           |
-| Which model should power V-Agent AI features? | [LLM Providers](./llm-providers.md) |
+| Which model should power Codebreu AI features? | [LLM Providers](./llm-providers.md) |
 
-The [V-Agent Agent](./zed-agent.md) uses models configured in V-Agent. [External Agents](./external-agents.md) and [Terminal Threads](./terminal-threads.md) may use their own model setup.
+The [Codebreu Agent](./zed-agent.md) uses models configured in Codebreu. [External Agents](./external-agents.md) and [Terminal Threads](./terminal-threads.md) may use their own model setup.
 
 ## Thread Types {#thread-types}
 
 Threads are the units shown in the [Threads Sidebar](./parallel-agents.md#threads-sidebar). Thread types include:
 
-- [V-Agent Agent](./zed-agent.md) threads
+- [Codebreu Agent](./zed-agent.md) threads
 - [External Agent](./external-agents.md) threads
 - [Terminal Threads](./terminal-threads.md)
 

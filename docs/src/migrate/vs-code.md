@@ -1,25 +1,25 @@
 ---
-title: How to Migrate from VS Code to V-Agent
-description: "Guide for migrating from VS Code to V-Agent, including settings and keybindings."
+title: How to Migrate from VS Code to Codebreu
+description: "Guide for migrating from VS Code to Codebreu, including settings and keybindings."
 ---
 
-# How to Migrate from VS Code to V-Agent
+# How to Migrate from VS Code to Codebreu
 
-This guide explains how to move from VS Code to V-Agent without rebuilding your workflow.
+This guide explains how to move from VS Code to Codebreu without rebuilding your workflow.
 
 It covers which settings import automatically, which shortcuts map cleanly, and which behaviors differ so you can adjust quickly.
 
-## Install V-Agent
+## Install Codebreu
 
-V-Agent is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)). See [Installation](../installation.md) for the `pacman`/`apt`/AppImage/tarball commands on Linux and the `.msi`/`.zip` downloads on Windows.
+Codebreu is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)). See [Installation](../installation.md) for the `pacman`/`apt`/AppImage/tarball commands on Linux and the `.msi`/`.zip` downloads on Windows.
 
-After installation, you can launch V-Agent from your Start menu (Windows) or directly from the terminal (Linux) using:
-`v-agent .`
-This opens the current directory in V-Agent.
+After installation, you can launch Codebreu from your Start menu (Windows) or directly from the terminal (Linux) using:
+`codebreu .`
+This opens the current directory in Codebreu.
 
 ## Import Settings from VS Code
 
-During setup, you have the option to import key settings from VS Code. V-Agent imports the following settings:
+During setup, you have the option to import key settings from VS Code. Codebreu imports the following settings:
 
 ### Settings Imported from VS Code
 
@@ -27,7 +27,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Editor**
 
-| VS Code Setting                             | V-Agent Setting                                |
+| VS Code Setting                             | Codebreu Setting                                |
 | ------------------------------------------- | ---------------------------------------------- |
 | `editor.fontFamily`                         | `buffer_font_family`                           |
 | `editor.fontSize`                           | `buffer_font_size`                             |
@@ -76,7 +76,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Files & Workspace**
 
-| VS Code Setting             | V-Agent Setting                |
+| VS Code Setting             | Codebreu Setting                |
 | --------------------------- | ------------------------------ |
 | `files.associations`        | `file_types`                   |
 | `files.autoSave`            | `autosave`                     |
@@ -90,7 +90,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Terminal**
 
-| VS Code Setting                       | V-Agent Setting                     |
+| VS Code Setting                       | Codebreu Setting                     |
 | ------------------------------------- | ----------------------------------- |
 | `terminal.integrated.fontFamily`      | `terminal.font_family`              |
 | `terminal.integrated.fontSize`        | `terminal.font_size`                |
@@ -105,7 +105,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Tabs & Panels**
 
-| VS Code Setting                                    | V-Agent Setting                                    |
+| VS Code Setting                                    | Codebreu Setting                                    |
 | -------------------------------------------------- | -------------------------------------------------- |
 | `workbench.editor.showTabs`                        | `tab_bar.show`                                     |
 | `workbench.editor.showIcons`                       | `tabs.file_icons`                                  |
@@ -122,7 +122,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Project Panel (File Explorer)**
 
-| VS Code Setting                | V-Agent Setting                     |
+| VS Code Setting                | Codebreu Setting                     |
 | ------------------------------ | ----------------------------------- |
 | `explorer.compactFolders`      | `project_panel.auto_fold_dirs`      |
 | `explorer.autoReveal`          | `project_panel.auto_reveal_entries` |
@@ -132,7 +132,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Git**
 
-| VS Code Setting                      | V-Agent Setting                                |
+| VS Code Setting                      | Codebreu Setting                                |
 | ------------------------------------ | ---------------------------------------------- |
 | `git.enabled`                        | `git_panel.button`                             |
 | `git.defaultBranchName`              | `git_panel.fallback_branch_name`               |
@@ -141,7 +141,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Window & Behavior**
 
-| VS Code Setting                                  | V-Agent Setting                          |
+| VS Code Setting                                  | Codebreu Setting                          |
 | ------------------------------------------------ | ---------------------------------------- |
 | `window.confirmBeforeClose`                      | `confirm_quit`                           |
 | `window.nativeTabs`                              | `use_system_window_tabs`                 |
@@ -150,7 +150,7 @@ The following VS Code settings are automatically imported when you use **Import 
 
 **Other**
 
-| VS Code Setting            | V-Agent Setting                                                  |
+| VS Code Setting            | Codebreu Setting                                                  |
 | -------------------------- | ------------------------------------------------------------ |
 | `http.proxy`               | `proxy`                                                      |
 | `npm.packageManager`       | `node.npm_path`                                              |
@@ -159,7 +159,7 @@ The following VS Code settings are automatically imported when you use **Import 
 | `chat.agent.enabled`       | `agent.enabled`                                              |
 | `mcp`                      | `context_servers`                                            |
 
-V-Agent doesn’t import extensions or keybindings, but this import gets core editor behavior close to your VS Code setup. If you skip that step during setup, you can still import settings manually later via the command palette:
+Codebreu doesn’t import extensions or keybindings, but this import gets core editor behavior close to your VS Code setup. If you skip that step during setup, you can still import settings manually later via the command palette:
 
 `Cmd+Shift+P → {#action zed::ImportVsCodeSettings}`
 
@@ -169,25 +169,25 @@ You can configure most settings in the Settings Editor ({#kb zed::OpenSettings})
 
 Here’s how common VS Code settings translate:
 
-| VS Code             | V-Agent                | Notes                         |
+| VS Code             | Codebreu                | Notes                         |
 | ------------------- | ------------------ | ----------------------------- |
-| editor.fontFamily   | buffer_font_family | V-Agent uses V-Agent Mono by default |
+| editor.fontFamily   | buffer_font_family | Codebreu uses Codebreu Mono by default |
 | editor.fontSize     | buffer_font_size   | Set in pixels                 |
 | editor.tabSize      | tab_size           | Can override per language     |
 | editor.insertSpaces | insert_spaces      | Boolean                       |
 | editor.formatOnSave | format_on_save     | Works with formatter enabled  |
 | editor.wordWrap     | soft_wrap          | Supports optional wrap column |
 
-V-Agent also supports per-project settings. You can find these in the Settings Editor as well.
+Codebreu also supports per-project settings. You can find these in the Settings Editor as well.
 
 ## Open or Create a Project
 
 After setup, press `Cmd+O` (`Ctrl+O` on Linux) to open a folder. By default, new folders open in the current window's threads sidebar, letting you work on multiple projects without juggling windows. See [Windows & Projects](../windows-and-projects.md) for details on managing multiple projects and opening in new windows.
 
-To start a new project, create a directory using your terminal or file manager, then open it in V-Agent. The editor will treat that folder as the root of your project.
+To start a new project, create a directory using your terminal or file manager, then open it in Codebreu. The editor will treat that folder as the root of your project.
 
-You can also launch V-Agent from the terminal inside any folder with:
-`v-agent .`
+You can also launch Codebreu from the terminal inside any folder with:
+`codebreu .`
 
 Once inside a project, use `Cmd+P` to jump between files quickly. `Cmd+Shift+P` (`Ctrl+Shift+P` on Linux) opens the command palette for running actions / tasks, toggling settings, or starting a collaboration session.
 
@@ -198,7 +198,7 @@ Open buffers appear as tabs across the top. The Project Panel shows your file tr
 If you chose the VS Code keymap during onboarding, most shortcuts should already feel familiar.
 Here’s a quick reference for where keybindings match and where they differ.
 
-### Common Shared Keybindings (V-Agent <> VS Code)
+### Common Shared Keybindings (Codebreu <> VS Code)
 
 | Action                      | Shortcut               |
 | --------------------------- | ---------------------- |
@@ -219,16 +219,16 @@ Here’s a quick reference for where keybindings match and where they differ.
 | Navigate open tabs          | `Cmd + Opt + Arrow`    |
 | Syntactic fold / unfold     | `Cmd + Opt + {` or `}` |
 
-### Different Keybindings (V-Agent <> VS Code)
+### Different Keybindings (Codebreu <> VS Code)
 
-| Action              | VS Code               | V-Agent                |
+| Action              | VS Code               | Codebreu                |
 | ------------------- | --------------------- | ---------------------- |
 | Open recent project | `Ctrl + R`            | `Cmd + Opt + O`        |
 | Move lines up/down  | `Opt + Up/Down`       | `Cmd + Ctrl + Up/Down` |
 | Split panes         | `Cmd + \`             | `Cmd + K, Arrow Keys`  |
 | Expand Selection    | `Shift + Alt + Right` | `Opt + Up`             |
 
-### Unique to V-Agent
+### Unique to Codebreu
 
 | Action              | Shortcut                     | Notes                                            |
 | ------------------- | ---------------------------- | ------------------------------------------------ |
@@ -244,16 +244,16 @@ To edit your keybindings:
 
 This opens a list of all available bindings. You can override individual shortcuts, remove conflicts, or build a layout that works better for your setup.
 
-V-Agent also supports chords (multi-key sequences) like `Cmd+K Cmd+C`, like VS Code does.
+Codebreu also supports chords (multi-key sequences) like `Cmd+K Cmd+C`, like VS Code does.
 
 ## Differences in User Interfaces
 
 ### Projects and Windows
 
 VS Code uses a dedicated Workspace concept, with multi-root folders, `.code-workspace` files, and a clear distinction between “a window” and “a workspace.”
-V-Agent takes a different approach.
+Codebreu takes a different approach.
 
-In V-Agent:
+In Codebreu:
 
 - **Multiple projects in one window**: You can open multiple folders in the same window. Each appears in the threads sidebar on the left, and you can switch between them while preserving your layout and agent threads. See [Windows & Projects](../windows-and-projects.md).
 
@@ -263,18 +263,18 @@ In V-Agent:
 
 - **Per-project settings are optional**: You can add a `.zed/settings.json` file inside a project to override global settings.
 
-- **You can start from a single file or an empty window**: V-Agent doesn’t require you to open a folder to begin editing.
+- **You can start from a single file or an empty window**: Codebreu doesn’t require you to open a folder to begin editing.
 
 The result is flexibility without complexity: multiple projects per window via the sidebar, or multiple folders per project via Add Folder to Project.
 
 ### Navigating in a Project
 
 In VS Code, the standard entry point is opening a folder. From there, the left-hand panel is central to navigation.
-V-Agent takes a different approach:
+Codebreu takes a different approach:
 
 - You can still open folders, but you don’t need to. Opening a single file or even starting with an empty workspace is valid.
 - The [Command Palette](../command-palette.md) (`Cmd+Shift+P`) and File Finder (`Cmd+P`) are primary navigation tools. The File Finder searches files, symbols, and commands across the workspace.
-- Instead of a persistent panel, V-Agent encourages you to:
+- Instead of a persistent panel, Codebreu encourages you to:
   - Fuzzy-find files by name (`Cmd+P`)
   - Jump directly to symbols (`Cmd+Shift+O`)
   - Use split panes and tabs for context, rather than keeping a large file tree open (though you can do this with the Project Panel if you prefer).
@@ -283,9 +283,9 @@ The UI keeps auxiliary panels out of the way so navigation stays centered on cod
 
 ### Extensions vs. Marketplace
 
-V-Agent does not offer as many extensions as VS Code. The available extensions are focused on language support, themes, syntax highlighting, and other core editing enhancements.
+Codebreu does not offer as many extensions as VS Code. The available extensions are focused on language support, themes, syntax highlighting, and other core editing enhancements.
 
-Several features that typically require extensions in VS Code are built into V-Agent:
+Several features that typically require extensions in VS Code are built into Codebreu:
 
 - Real-time collaboration with voice and cursor sharing (no Live Share required)
 - AI coding assistance (no Copilot extension needed)
@@ -294,23 +294,23 @@ Several features that typically require extensions in VS Code are built into V-A
 - Task runner with JSON config
 - Inline diagnostics and code actions via LSP
 
-You won’t find one-to-one replacements for every VS Code extension, especially if you rely on tools for DevOps, containers, or test runners. V-Agent's extension catalog is still growing and remains smaller.
+You won’t find one-to-one replacements for every VS Code extension, especially if you rely on tools for DevOps, containers, or test runners. Codebreu's extension catalog is still growing and remains smaller.
 
-### Collaboration in V-Agent vs. VS Code
+### Collaboration in Codebreu vs. VS Code
 
-Unlike VS Code, V-Agent doesn’t require an extension to collaborate. It’s built into the core experience.
+Unlike VS Code, Codebreu doesn’t require an extension to collaborate. It’s built into the core experience.
 
 - Open the Collab Panel in the left dock.
 - Create a channel and invite your collaborators to join
 - Share your screen or your codebase directly
 
-This connects through Zed Industries' collaboration servers (the same account system as [V-Agent-hosted models](../ai/privacy-and-security.md)) — V-Agent doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
+This connects through Zed Industries' collaboration servers (the same account system as [Codebreu-hosted models](../ai/privacy-and-security.md)) — Codebreu doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
 
 Once connected, you’ll see each other's cursors, selections, and edits in real time. Voice chat is included, so you can talk as you work. There’s no need for separate tools or third-party logins.
 
-### Using AI in V-Agent
+### Using AI in Codebreu
 
-If you’re used to GitHub Copilot in VS Code, you can do the same in V-Agent. You can also explore other agents through [Zed Pro](https://zed.dev/pricing), or bring your own keys and connect without authentication. You can disable AI features entirely if you prefer.
+If you’re used to GitHub Copilot in VS Code, you can do the same in Codebreu. You can also explore other agents through [Zed Pro](https://zed.dev/pricing), or bring your own keys and connect without authentication. You can disable AI features entirely if you prefer.
 
 #### Configuring GitHub Copilot
 
@@ -319,19 +319,19 @@ If you’re used to GitHub Copilot in VS Code, you can do the same in V-Agent. Y
 3. Click **Configure** next to "Configure Providers"
 4. Under **GitHub Copilot**, click **Sign in to GitHub**
 
-Once signed in, just start typing. V-Agent will offer suggestions inline for you to accept.
+Once signed in, just start typing. Codebreu will offer suggestions inline for you to accept.
 
 #### Additional AI Options
 
-To use other AI models in V-Agent, you have several options:
+To use other AI models in Codebreu, you have several options:
 
-- Use [Zed Pro](https://zed.dev/pricing)'s [V-Agent-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something V-Agent sells
+- Use [Zed Pro](https://zed.dev/pricing)'s [Codebreu-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something Codebreu sells
 - Bring your own [API keys](../ai/use-api-access.md), no authentication needed
 - Use [External Agents like Claude Agent](../ai/external-agents.md)
 
 ### Advanced Config and Productivity Tweaks
 
-V-Agent exposes advanced settings for power users who want to fine-tune their environment.
+Codebreu exposes advanced settings for power users who want to fine-tune their environment.
 
 Here are a few useful tweaks:
 
@@ -359,4 +359,4 @@ Here are a few useful tweaks:
 ```
 
 **Bring over custom snippets**
-Copy your VS Code snippet JSON directly into V-Agent's snippets folder ({#action snippets::ConfigureSnippets}).
+Copy your VS Code snippet JSON directly into Codebreu's snippets folder ({#action snippets::ConfigureSnippets}).

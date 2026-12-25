@@ -1,13 +1,13 @@
 ---
-title: REPL - Jupyter Kernels in V-Agent
-description: Run code interactively in V-Agent with built-in Jupyter kernel support. Execute Python, TypeScript, R, and more inline.
+title: REPL - Jupyter Kernels in Codebreu
+description: Run code interactively in Codebreu with built-in Jupyter kernel support. Execute Python, TypeScript, R, and more inline.
 ---
 
 # REPL
 
 ## Getting started
 
-V-Agent's built-in REPL uses [Jupyter kernels](https://docs.jupyter.org/en/latest/projects/kernels.html) so you can run code interactively in regular editor files.
+Codebreu's built-in REPL uses [Jupyter kernels](https://docs.jupyter.org/en/latest/projects/kernels.html) so you can run code interactively in regular editor files.
 
 <figure style="width: 100%; margin: 0; overflow: hidden; border-top-left-radius: 2px; border-top-right-radius: 2px;">
     <video loop controls playsinline>
@@ -20,7 +20,7 @@ V-Agent's built-in REPL uses [Jupyter kernels](https://docs.jupyter.org/en/lates
 
 ## Installation
 
-V-Agent supports running code in multiple languages. To get started, you need to install a kernel for the language you want to use.
+Codebreu supports running code in multiple languages. To get started, you need to install a kernel for the language you want to use.
 
 **Currently supported languages:**
 
@@ -45,7 +45,7 @@ Outputs can be cleared with the {#action repl::ClearOutputs} command, or from th
 
 ### Cell mode
 
-V-Agent supports [notebooks as scripts](https://jupytext.readthedocs.io/en/latest/formats-scripts.html) using the `# %%` cell separator in Python and `// %%` in TypeScript. This allows you to write code in a single file and run it as if it were a notebook, cell by cell.
+Codebreu supports [notebooks as scripts](https://jupytext.readthedocs.io/en/latest/formats-scripts.html) using the `# %%` cell separator in Python and `// %%` in TypeScript. This allows you to write code in a single file and run it as if it were a notebook, cell by cell.
 
 The {#action repl::Run} command will run each block of code between the `# %%` markers as a separate cell.
 
@@ -90,7 +90,7 @@ pip install ipykernel
 python -m ipykernel install --user --name myenv --display-name "Python (myenv)"
 ```
 
-> Note: **On macOS, your system Python will _not_ work**. Either set up [pyenv](https://github.com/pyenv/pyenv?tab=readme-ov-file#installation) or use a virtual environment. V-Agent uses separate selections for the Python [toolchain](./configuring-languages.md#toolchains) and REPL kernel. If diagnostics differ from the REPL, align the toolchain with the kernel using {#action toolchain::Select}. Read more about the [toolchain selector for Python](./languages/python.md#selecting-a-toolchain).
+> Note: **On macOS, your system Python will _not_ work**. Either set up [pyenv](https://github.com/pyenv/pyenv?tab=readme-ov-file#installation) or use a virtual environment. Codebreu uses separate selections for the Python [toolchain](./configuring-languages.md#toolchains) and REPL kernel. If diagnostics differ from the REPL, align the toolchain with the kernel using {#action toolchain::Select}. Read more about the [toolchain selector for Python](./languages/python.md#selecting-a-toolchain).
 
 ### R (Ark Kernel) {#r-ark}
 
@@ -103,7 +103,7 @@ ark --install
 ### R (Xeus Kernel) {#r-xeus}
 
 - Install [Xeus-R](https://github.com/jupyter-xeus/xeus-r)
-- Install the R Extension for V-Agent (search for `R` in V-Agent Extensions)
+- Install the R Extension for Codebreu (search for `R` in Codebreu Extensions)
 
 <!--
 TBD: Improve R REPL (Ark Kernel) instructions
@@ -124,7 +124,7 @@ TBD: Improve R REPL (Ark Kernel) instructions
 ### Julia
 
 - Download and install Julia from the [official website](https://julialang.org/downloads/).
-- Install the Julia Extension for V-Agent (search for `Julia` in V-Agent Extensions)
+- Install the Julia Extension for Codebreu (search for `Julia` in Codebreu Extensions)
 
 <!--
 TBD: Improve Julia REPL instructions
@@ -141,7 +141,7 @@ TBD: Improve Julia REPL instructions
 
 ## Changing which kernel is used per language {#changing-kernels}
 
-V-Agent automatically detects available kernels and organizes them in the kernel picker:
+Codebreu automatically detects available kernels and organizes them in the kernel picker:
 
 - **Recommended**: The Python environment matching your active toolchain (if detected)
 - **Python Environments**: Virtual environments (venv, virtualenv, Poetry, Pipenv, Conda, uv, etc.)
@@ -150,15 +150,15 @@ V-Agent automatically detects available kernels and organizes them in the kernel
 
 ### Installing ipykernel
 
-Python environments appear in the picker even if ipykernel is not installed. Environments missing ipykernel are dimmed and labeled "ipykernel not installed." When you select one, V-Agent automatically runs `pip install ipykernel` in that environment and activates it once installation completes.
+Python environments appear in the picker even if ipykernel is not installed. Environments missing ipykernel are dimmed and labeled "ipykernel not installed." When you select one, Codebreu automatically runs `pip install ipykernel` in that environment and activates it once installation completes.
 
-### How V-Agent Recommends Kernels
+### How Codebreu Recommends Kernels
 
-When you run code, V-Agent selects a kernel automatically:
+When you run code, Codebreu selects a kernel automatically:
 
-1. **Active toolchain match**: If a Python environment matches your active toolchain and has ipykernel, V-Agent uses it
+1. **Active toolchain match**: If a Python environment matches your active toolchain and has ipykernel, Codebreu uses it
 2. **First available Python env**: Otherwise, the first Python environment with ipykernel
-3. **Language-based fallback**: If no Python envs are ready, V-Agent picks a Jupyter kernel matching the code block's language
+3. **Language-based fallback**: If no Python envs are ready, Codebreu picks a Jupyter kernel matching the code block's language
 
 You can override this by explicitly selecting a kernel from the picker.
 
@@ -207,4 +207,4 @@ Available kernels:
   rust                  /Users/z/Library/Jupyter/kernels/rust
 ```
 
-> Note: V-Agent makes best effort usage of `sys.prefix` and `CONDA_PREFIX` to find kernels in Python environments. If you want to explicitly control this, run `python -m ipykernel install --user --name myenv --display-name "Python (myenv)"` to install the kernel directly while in the environment.
+> Note: Codebreu makes best effort usage of `sys.prefix` and `CONDA_PREFIX` to find kernels in Python environments. If you want to explicitly control this, run `python -m ipykernel install --user --name myenv --display-name "Python (myenv)"` to install the kernel directly while in the environment.

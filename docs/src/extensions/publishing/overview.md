@@ -1,6 +1,6 @@
 ---
 title: Publishing Extensions
-description: "Publish extensions in the V-Agent Extension Registry."
+description: "Publish extensions in the Codebreu Extension Registry."
 ---
 
 # Publishing Extensions {#publishing-extensions}

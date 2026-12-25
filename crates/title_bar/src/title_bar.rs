@@ -296,10 +296,10 @@ impl Render for TitleBar {
             h_flex()
                 .h_full()
                 .gap_0p5()
-                // V-Agent brand mark at the far left of the title bar.
+                // Codebreu brand mark at the far left of the title bar.
                 .child(
                     h_flex().px_1p5().child(
-                        Icon::from_path("icons/vagent.svg")
+                        Icon::from_path("icons/codebreu.svg")
                             .size(IconSize::Medium)
                             .color(Color::Accent),
                     ),
@@ -365,7 +365,7 @@ impl Render for TitleBar {
                 .child(self.update_version.clone())
                 // No Zed account UI: sign-in, the "Signing in…" indicator and
                 // the user menu all authenticate against Zed Industries, which
-                // V-Agent has no account system for. Provider logins that do
+                // Codebreu has no account system for. Provider logins that do
                 // work (GitHub Copilot, Claude Code and other ACP agents) live
                 // in the agent panel and are unaffected.
                 .into_any_element(),
@@ -1127,13 +1127,15 @@ impl TitleBar {
             client::Status::UpgradeRequired => {
                 let auto_updater = auto_update::AutoUpdater::get(cx);
                 let label = match auto_updater.map(|auto_update| auto_update.read(cx).status()) {
-                    Some(AutoUpdateStatus::Updated { .. }) => "Please restart V-Agent to Collaborate",
+                    Some(AutoUpdateStatus::Updated { .. }) => {
+                        "Please restart Codebreu to Collaborate"
+                    }
                     Some(AutoUpdateStatus::Installing { .. })
                     | Some(AutoUpdateStatus::Downloading { .. })
                     | Some(AutoUpdateStatus::Checking) => "Updating...",
                     Some(AutoUpdateStatus::Idle)
                     | Some(AutoUpdateStatus::Errored { .. })
-                    | None => "Please update V-Agent to Collaborate",
+                    | None => "Please update Codebreu to Collaborate",
                 };
 
                 Some(
@@ -1277,7 +1279,10 @@ impl TitleBar {
                                     .w_full()
                                     .gap_1()
                                     .justify_between()
-                                    .child(Label::new("Restart to update V-Agent").color(Color::Accent))
+                                    .child(
+                                        Label::new("Restart to update Codebreu")
+                                            .color(Color::Accent),
+                                    )
                                     .child(
                                         Icon::new(IconName::Download)
                                             .size(IconSize::Small)

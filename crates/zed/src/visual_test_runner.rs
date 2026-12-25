@@ -3,8 +3,8 @@
 
 //! Visual Test Runner
 //!
-//! This binary runs visual regression tests for V-Agent's UI. It captures screenshots
-//! of real V-Agent windows and compares them against baseline images.
+//! This binary runs visual regression tests for Codebreu's UI. It captures screenshots
+//! of real Codebreu windows and compares them against baseline images.
 //!
 //! **Note: This tool is macOS-only** because it uses `VisualTestAppContext` which
 //! depends on the macOS Metal renderer for accurate screenshot capture.
@@ -131,7 +131,7 @@ mod constants {
     /// Baseline images are stored relative to this file
     pub const BASELINE_DIR: &str = "crates/zed/test_fixtures/visual_tests";
 
-    /// Embedded test image (V-Agent app icon) for visual tests.
+    /// Embedded test image (Codebreu app icon) for visual tests.
     pub const EMBEDDED_TEST_IMAGE: &[u8] = include_bytes!("../resources/app-icon.png");
 
     /// Threshold for image comparison (0.0 to 1.0)
@@ -160,7 +160,7 @@ fn run_visual_tests(project_path: PathBuf, update_baseline: bool) -> Result<()> 
     });
 
     // Initialize settings store with real default settings (not test settings)
-    // Test settings use Courier font, but we want the real V-Agent fonts for visual tests
+    // Test settings use Courier font, but we want the real Codebreu fonts for visual tests
     cx.update(|cx| {
         settings::init(cx);
     });
@@ -173,7 +173,7 @@ fn run_visual_tests(project_path: PathBuf, update_baseline: bool) -> Result<()> 
         AppState::set_global(app_state.clone(), cx);
     });
 
-    // Initialize all V-Agent subsystems
+    // Initialize all Codebreu subsystems
     cx.update(|cx| {
         gpui_tokio::init(cx);
         theme_settings::init(theme::LoadThemes::JustBase, cx);
@@ -2205,7 +2205,7 @@ fn run_agent_thread_view_test(
 
     // Send the message to trigger the image response
     let send_future = thread.update(cx, |thread, cx| {
-        thread.send(vec!["Show me the V-Agent logo".into()], cx)
+        thread.send(vec!["Show me the Codebreu logo".into()], cx)
     });
 
     cx.background_executor.allow_parking();

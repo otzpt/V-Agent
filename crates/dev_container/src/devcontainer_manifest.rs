@@ -5420,7 +5420,7 @@ RUN apt-get update
         // that directory IS `<config>/.devcontainer`. A compose file at the
         // workspace root (as `"dockerComposeFile": "../docker-compose.yml"`
         // produces) must derive to the plain dir basename, not
-        // `project_devcontainer` — otherwise V-Agent diverges from the CLI.
+        // `project_devcontainer` — otherwise Codebreu diverges from the CLI.
         use crate::devcontainer_manifest::derive_project_name;
 
         let got = derive_project_name(

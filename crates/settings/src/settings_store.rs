@@ -1877,7 +1877,7 @@ mod tests {
         store.register_setting::<ItemSettings>();
         store.register_setting::<DefaultLanguageSettings>();
 
-        // V-Agent disables the upstream auto-updater, so its default is false.
+        // Codebreu disables the upstream auto-updater, so its default is false.
         assert_eq!(
             store.get::<AutoUpdateSetting>(None),
             &AutoUpdateSetting { auto_update: false }
@@ -3278,9 +3278,9 @@ mod tests {
 
         let schema = SettingsStore::json_schema(&SettingsJsonSchemaParams {
             language_names: &["Rust".to_string(), "TypeScript".to_string()],
-            font_names: &["V-Agent Mono".to_string()],
+            font_names: &["Codebreu Mono".to_string()],
             theme_names: &["One Dark".into()],
-            icon_theme_names: &["V-Agent Icons".into()],
+            icon_theme_names: &["Codebreu Icons".into()],
             lsp_adapter_names: &[
                 "rust-analyzer".to_string(),
                 "typescript-language-server".to_string(),
@@ -3333,9 +3333,9 @@ mod tests {
 
         let schema = SettingsStore::project_json_schema(&SettingsJsonSchemaParams {
             language_names: &["Rust".to_string(), "TypeScript".to_string()],
-            font_names: &["V-Agent Mono".to_string()],
+            font_names: &["Codebreu Mono".to_string()],
             theme_names: &["One Dark".into()],
-            icon_theme_names: &["V-Agent Icons".into()],
+            icon_theme_names: &["Codebreu Icons".into()],
             lsp_adapter_names: &[
                 "rust-analyzer".to_string(),
                 "typescript-language-server".to_string(),
@@ -3424,9 +3424,9 @@ mod tests {
 
         let params = SettingsJsonSchemaParams {
             language_names: &["Rust".to_string()],
-            font_names: &["V-Agent Mono".to_string()],
+            font_names: &["Codebreu Mono".to_string()],
             theme_names: &["One Dark".into()],
-            icon_theme_names: &["V-Agent Icons".into()],
+            icon_theme_names: &["Codebreu Icons".into()],
             lsp_adapter_names: &["rust-analyzer".to_string()],
             action_names: &[],
             action_documentation: &HashMap::default(),

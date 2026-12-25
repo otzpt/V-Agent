@@ -1,6 +1,6 @@
 ---
 title: YARA
-description: "Configure YARA language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure YARA language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # YARA

@@ -211,7 +211,7 @@ impl<S: ApiCompatibleProviderSettings> Render for ApiCompatibleProviderConfigura
             v_flex()
                 .on_action(cx.listener(Self::save_api_key))
                 .child(Label::new(format!(
-                    "To use V-Agent's agent with an {provider_name}-compatible provider, you need to add an API key."
+                    "To use Codebreu's agent with an {provider_name}-compatible provider, you need to add an API key."
                 )))
                 .child(
                     div()
@@ -220,7 +220,7 @@ impl<S: ApiCompatibleProviderSettings> Render for ApiCompatibleProviderConfigura
                 )
                 .child(
                     Label::new(format!(
-                        "You can also set the {env_var_name} environment variable and restart V-Agent.",
+                        "You can also set the {env_var_name} environment variable and restart Codebreu.",
                     ))
                     .size(LabelSize::Small)
                     .color(Color::Muted),

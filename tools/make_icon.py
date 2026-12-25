@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Convert a square PNG into the V-Agent Windows app icon (multi-size .ico)
+"""Convert a square PNG into the Codebreu Windows app icon (multi-size .ico)
 and the runtime window PNGs. Requires Pillow:  pip install pillow
 
 Usage:
-    python tools/make_icon.py path/to/vagent-logo.png
+    python tools/make_icon.py path/to/codebreu-logo.png
 
 Drops the results into crates/zed/resources/windows/app-icon.ico (and the
 dev/preview/nightly variants), which windows_resources embeds into the binary.
@@ -36,7 +36,7 @@ def main() -> None:
     out_dir = Path(__file__).resolve().parent.parent / "crates" / "zed" / "resources" / "windows"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # All release channels share the same V-Agent icon for now.
+    # All release channels share the same Codebreu icon for now.
     for name in ("app-icon.ico", "app-icon-preview.ico", "app-icon-nightly.ico", "app-icon-dev.ico"):
         img.save(out_dir / name, sizes=[(s, s) for s in ICO_SIZES])
         print("wrote", out_dir / name)

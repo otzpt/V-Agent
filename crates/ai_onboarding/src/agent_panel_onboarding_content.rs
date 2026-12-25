@@ -53,16 +53,20 @@ impl AgentPanelOnboarding {
 
 impl Render for AgentPanelOnboarding {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        // `user_store`/`client` fed the removed V-Agent AI upsell; the constructor
+        // `user_store`/`client` fed the removed Codebreu AI upsell; the constructor
         // signature is shared with the panel, so keep the fields but ignore them.
-        let _ = (&self.user_store, &self.client, self.has_configured_providers);
+        let _ = (
+            &self.user_store,
+            &self.client,
+            self.has_configured_providers,
+        );
         let dismiss = self.continue_with_zed_ai.clone();
 
         AgentPanelOnboardingCard::new()
             .child(
                 v_flex()
                     .gap_1()
-                    .child(Label::new("Set up V-Agent AI").size(LabelSize::Large))
+                    .child(Label::new("Set up Codebreu AI").size(LabelSize::Large))
                     .child(
                         Label::new(
                             "Run models locally with Ollama — free and private — or bring your \
@@ -71,13 +75,13 @@ impl Render for AgentPanelOnboarding {
                         .color(Color::Muted),
                     )
                     .child(
-                        Button::new("vagent-get-ollama", "Get Ollama · local & free")
+                        Button::new("codebreu-get-ollama", "Get Ollama · local & free")
                             .full_width()
                             .style(ButtonStyle::Filled)
                             .on_click(|_, _, cx| cx.open_url("https://ollama.com/download")),
                     )
                     .child(
-                        Button::new("vagent-skip-ai-setup", "Skip for now")
+                        Button::new("codebreu-skip-ai-setup", "Skip for now")
                             .full_width()
                             .style(ButtonStyle::Subtle)
                             .on_click(move |_, window, cx| dismiss(window, cx)),

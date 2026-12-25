@@ -79,7 +79,7 @@ struct Args {
     /// Reuse an existing window, replacing its workspace
     #[arg(short, long, overrides_with_all = ["add", "new", "existing", "classic"], hide = true)]
     reuse: bool,
-    /// Open in existing V-Agent window
+    /// Open in existing Codebreu window
     #[arg(short = 'e', long = "existing", overrides_with_all = ["add", "new", "reuse", "classic"])]
     existing: bool,
     /// Use the classic open behavior: new window for directories, reuse for files
@@ -87,33 +87,33 @@ struct Args {
     classic: bool,
     /// Sets a custom directory for all user data (e.g., database, extensions, logs).
     /// This overrides the default platform-specific data directory location:
-    #[cfg_attr(target_os = "macos", doc = "`~/Library/Application Support/V-Agent`.")]
-    #[cfg_attr(target_os = "windows", doc = "`%LOCALAPPDATA%\\V-Agent`.")]
+    #[cfg_attr(target_os = "macos", doc = "`~/Library/Application Support/Codebreu`.")]
+    #[cfg_attr(target_os = "windows", doc = "`%LOCALAPPDATA%\\Codebreu`.")]
     #[cfg_attr(
         not(any(target_os = "windows", target_os = "macos")),
         doc = "`$XDG_DATA_HOME/zed`."
     )]
     #[arg(long, value_name = "DIR", value_hint = clap::ValueHint::DirPath)]
     user_data_dir: Option<String>,
-    /// The paths to open in V-Agent (space-separated).
+    /// The paths to open in Codebreu (space-separated).
     ///
     /// Use `path:line:column` syntax to open a file at the given line and column.
     #[arg(trailing_var_arg = true, value_hint = clap::ValueHint::AnyPath)]
     paths_with_position: Vec<String>,
-    /// Print V-Agent's version and the app path.
+    /// Print Codebreu's version and the app path.
     #[arg(short, long)]
     version: bool,
     /// Run zed in the foreground (useful for debugging)
     #[arg(long)]
     foreground: bool,
-    /// Custom path to V-Agent.app or the zed binary
+    /// Custom path to Codebreu.app or the zed binary
     #[arg(long)]
     zed: Option<PathBuf>,
     /// Run zed in dev-server mode
     #[arg(long)]
     dev_server_token: Option<String>,
     /// The username and WSL distribution to use when opening paths. If not specified,
-    /// V-Agent will attempt to open the paths directly.
+    /// Codebreu will attempt to open the paths directly.
     ///
     /// The username is optional, and if not specified, the default user for the distribution
     /// will be used.
@@ -124,7 +124,7 @@ struct Args {
     #[cfg(target_os = "windows")]
     #[arg(long, value_name = "USER@DISTRO")]
     wsl: Option<String>,
-    /// Not supported in V-Agent CLI, only supported on V-Agent binary
+    /// Not supported in Codebreu CLI, only supported on Codebreu binary
     /// Will attempt to give the correct command to run
     #[arg(long)]
     system_specs: bool,
@@ -138,10 +138,10 @@ struct Args {
     /// When directories are provided, recurses into them and shows all changed files in a single multi-diff view.
     #[arg(long, action = clap::ArgAction::Append, num_args = 2, value_names = ["OLD_PATH", "NEW_PATH"], value_hint = clap::ValueHint::AnyPath)]
     diff: Vec<String>,
-    /// Generate shell completions for V-Agent
+    /// Generate shell completions for Codebreu
     #[arg(long, value_names = ["SHELL"])]
     completions: Option<Shell>,
-    /// Uninstall V-Agent from user system
+    /// Uninstall Codebreu from user system
     #[cfg(all(
         any(target_os = "linux", target_os = "macos"),
         not(feature = "no-bundled-uninstall")
@@ -150,7 +150,7 @@ struct Args {
     uninstall: bool,
 
     /// Used for SSH/Git password authentication, to remove the need for netcat as a dependency,
-    /// by having V-Agent act like netcat communicating over a Unix socket.
+    /// by having Codebreu act like netcat communicating over a Unix socket.
     #[arg(long, hide = true)]
     askpass: Option<String>,
 }
@@ -551,7 +551,7 @@ fn run() -> Result<()> {
     if args.system_specs {
         let path = app.path();
         let msg = [
-            "The `--system-specs` argument is not supported in the V-Agent CLI, only on V-Agent binary.",
+            "The `--system-specs` argument is not supported in the Codebreu CLI, only on Codebreu binary.",
             "To retrieve the system specs on the command line, run the following command:",
             &format!("{} --system-specs", path.display()),
         ];
@@ -582,7 +582,7 @@ fn run() -> Result<()> {
     }
 
     let (server, server_name) =
-        IpcOneShotServer::<IpcHandshake>::new().context("Handshake before V-Agent spawn")?;
+        IpcOneShotServer::<IpcHandshake>::new().context("Handshake before Codebreu spawn")?;
     let url = format!("zed-cli://{server_name}");
 
     let open_behavior = if args.new {
@@ -659,7 +659,7 @@ fn run() -> Result<()> {
     let (expanded_diff_paths, temp_dirs) = expand_directory_diff_pairs(diff_paths)?;
     diff_paths = expanded_diff_paths;
     // Prevent automatic cleanup of temp directories containing empty stub files
-    // for directory diffs. The CLI process may exit before V-Agent has read these
+    // for directory diffs. The CLI process may exit before Codebreu has read these
     // files (e.g., when RPC-ing into an already-running instance). The files
     // live in the OS temp directory and will be cleaned up on reboot.
     for temp_dir in temp_dirs {
@@ -709,7 +709,7 @@ fn run() -> Result<()> {
             let exit_status = exit_status.clone();
             let user_data_dir_for_thread = user_data_dir.clone();
             move || {
-                let (_, handshake) = server.accept().context("Handshake after V-Agent spawn")?;
+                let (_, handshake) = server.accept().context("Handshake after Codebreu spawn")?;
                 let (tx, rx) = (handshake.requests, handshake.responses);
 
                 #[cfg(target_os = "windows")]
@@ -851,7 +851,7 @@ fn prompt_open_behavior() -> Option<cli::CliBehaviorSetting> {
     let blue = console::Style::new().blue();
     let items = [
         format!(
-            "Add to existing V-Agent window ({})",
+            "Add to existing Codebreu window ({})",
             blue.apply_to("zed --existing")
         ),
         format!("Open a new window ({})", blue.apply_to("zed --classic")),
@@ -860,7 +860,7 @@ fn prompt_open_behavior() -> Option<cli::CliBehaviorSetting> {
     let prompt = format!(
         "Configure default behavior for {}\n{}",
         blue.apply_to("zed <path>"),
-        console::style("You can change this later in V-Agent settings"),
+        console::style("You can change this later in Codebreu settings"),
     );
 
     let selection = dialoguer::Select::new()
@@ -925,7 +925,7 @@ mod linux {
     impl InstalledApp for App {
         fn zed_version_string(&self) -> String {
             format!(
-                "V-Agent {}{}{} – {}",
+                "Codebreu {}{}{} – {}",
                 if *release_channel::RELEASE_CHANNEL_NAME == "stable" {
                     "".to_string()
                 } else {
@@ -1202,7 +1202,7 @@ mod windows {
     impl InstalledApp for App {
         fn zed_version_string(&self) -> String {
             format!(
-                "V-Agent {}{}{} – {}",
+                "Codebreu {}{}{} – {}",
                 if *release_channel::RELEASE_CHANNEL_NAME == "stable" {
                     "".to_string()
                 } else {
@@ -1274,15 +1274,15 @@ mod windows {
                 let cli = std::env::current_exe()?;
                 let dir = cli.parent().context("no parent path for cli")?;
 
-                // ../V-Agent.exe is the standard, lib is for MSYS2, ./v-agent.exe is
-                // for the target directory in development builds. The V-Agent names are
+                // ../Codebreu.exe is the standard, lib is for MSYS2, ./codebreu.exe is
+                // for the target directory in development builds. The Codebreu names are
                 // kept as a tail fallback so an upgrade over an older install, or a
                 // stale target directory, still resolves.
                 let possible_locations = [
-                    "../V-Agent.exe",
-                    "../lib/v-agent/v-agent.exe",
-                    "./v-agent.exe",
-                    "../V-Agent.exe",
+                    "../Codebreu.exe",
+                    "../lib/codebreu/codebreu.exe",
+                    "./codebreu.exe",
+                    "../Codebreu.exe",
                     "../lib/zed/zed-editor.exe",
                     "./zed.exe",
                 ];
@@ -1384,7 +1384,7 @@ mod mac_os {
 
     impl InstalledApp for Bundle {
         fn zed_version_string(&self) -> String {
-            format!("V-Agent {} – {}", self.version(), self.path().display(),)
+            format!("Codebreu {} – {}", self.version(), self.path().display(),)
         }
 
         fn launch(&self, url: String, user_data_dir: Option<&str>) -> anyhow::Result<()> {

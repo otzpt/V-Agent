@@ -314,7 +314,7 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
     {
         drop(window.prompt(
             gpui::PromptLevel::Info,
-            "V-Agent was installed via a package manager.",
+            "Codebreu was installed via a package manager.",
             Some(&message),
             &["OK"],
             cx,
@@ -323,7 +323,7 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
     }
 
     // The upstream updater is disabled (see `AutoUpdater::poll`), so this does
-    // not use it. It asks GitHub for the latest V-Agent release, once, because
+    // not use it. It asks GitHub for the latest Codebreu release, once, because
     // the user clicked, and offers to open the release page. Nothing is
     // downloaded or installed.
     let current = release_channel::AppVersion::global(cx);
@@ -334,9 +334,9 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
             let (level, message, detail, answers): (_, _, _, &[&str]) = match &outcome {
                 Ok(UpdateCheck::Available { version }) => (
                     gpui::PromptLevel::Info,
-                    format!("V-Agent {version} is available"),
+                    format!("Codebreu {version} is available"),
                     format!(
-                        "You are running {current}. V-Agent does not install updates by \
+                        "You are running {current}. Codebreu does not install updates by \
                          itself: download the new version from its GitHub releases page, \
                          or update through your package manager."
                     ),
@@ -344,7 +344,7 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
                 ),
                 Ok(UpdateCheck::UpToDate) => (
                     gpui::PromptLevel::Info,
-                    "V-Agent is up to date".to_string(),
+                    "Codebreu is up to date".to_string(),
                     format!("You are running {current}, the latest release."),
                     &["OK"],
                 ),
@@ -363,8 +363,8 @@ pub fn check(_: &Check, window: &mut Window, cx: &mut App) {
         .detach();
 }
 
-const LATEST_RELEASE_API: &str = "https://api.github.com/repos/otzpt/V-Agent/releases/latest";
-const LATEST_RELEASE_PAGE: &str = "https://github.com/otzpt/V-Agent/releases/latest";
+const LATEST_RELEASE_API: &str = "https://api.github.com/repos/otzpt/Codebreu/releases/latest";
+const LATEST_RELEASE_PAGE: &str = "https://github.com/otzpt/Codebreu/releases/latest";
 
 /// The one field of GitHub's "latest release" response the check reads.
 #[derive(Debug, Deserialize)]
@@ -415,16 +415,16 @@ async fn fetch_update_check(
 }
 
 pub fn release_notes_url(cx: &mut App) -> Option<String> {
-    // V-Agent's release notes live in V-Agent's own repository. Upstream builds
+    // Codebreu's release notes live in Codebreu's own repository. Upstream builds
     // these URLs against Zed Industries' release server, which would both send
-    // requests to their infrastructure and show V-Agent's notes for V-Agent builds.
+    // requests to their infrastructure and show Codebreu's notes for Codebreu builds.
     let release_channel = ReleaseChannel::try_global(cx)?;
     let url = match release_channel {
         ReleaseChannel::Stable | ReleaseChannel::Preview => {
-            "https://github.com/otzpt/V-Agent/releases".to_string()
+            "https://github.com/otzpt/Codebreu/releases".to_string()
         }
         ReleaseChannel::Nightly | ReleaseChannel::Dev => {
-            "https://github.com/otzpt/V-Agent/commits/main/".to_string()
+            "https://github.com/otzpt/Codebreu/commits/main/".to_string()
         }
     };
     Some(url)
@@ -465,7 +465,7 @@ impl InstallerDir {
     async fn new() -> Result<Self> {
         let installer_dir = std::env::current_exe()?
             .parent()
-            .context("No parent dir for V-Agent.exe")?
+            .context("No parent dir for Codebreu.exe")?
             .join("updates");
         if smol::fs::metadata(&installer_dir).await.is_ok() {
             smol::fs::remove_dir_all(&installer_dir).await?;
@@ -502,7 +502,7 @@ impl AutoUpdater {
         // On windows, executable files cannot be overwritten while they are
         // running, so we must wait to overwrite the application until quitting
         // or restarting. When quitting the app, we spawn the auto update helper
-        // to finish the auto update process after V-Agent exits. When restarting
+        // to finish the auto update process after Codebreu exits. When restarting
         // the app after an update, we use `set_restart_path` to run the auto
         // update helper instead of the app, so that it can overwrite the app
         // and then spawn the new binary.
@@ -585,16 +585,16 @@ impl AutoUpdater {
         self.update_check_type
     }
 
-    /// V-Agent never self-updates.
+    /// Codebreu never self-updates.
     ///
     /// The updater resolves releases against Zed Industries' server, so a
-    /// successful check would download and install *Zed* over V-Agent. The
+    /// successful check would download and install *Zed* over Codebreu. The
     /// `auto_update` setting already defaults to false, but a default is only
     /// a default: anyone who flips it on, and any code path that calls `poll`
     /// directly, would hit exactly that. Refusing here makes it structurally
     /// impossible rather than merely unlikely.
     ///
-    /// V-Agent is updated from its own GitHub releases.
+    /// Codebreu is updated from its own GitHub releases.
     #[allow(unreachable_code, unused_variables)]
     pub fn poll(&mut self, check_type: UpdateCheckType, cx: &mut Context<Self>) {
         self.status = AutoUpdateStatus::Idle;
@@ -675,7 +675,7 @@ impl AutoUpdater {
         true
     }
 
-    // If you are packaging V-Agent and need to override the place it downloads SSH remotes from,
+    // If you are packaging Codebreu and need to override the place it downloads SSH remotes from,
     // you can override this function. You should also update get_remote_server_release_url to return
     // Ok(None).
     pub async fn download_remote_server_release(
@@ -1004,9 +1004,9 @@ impl AutoUpdater {
 
     async fn target_path(installer_dir: &InstallerDir) -> Result<PathBuf> {
         let filename = match OS {
-            "macos" => anyhow::Ok("V-Agent.dmg"),
+            "macos" => anyhow::Ok("Codebreu.dmg"),
             "linux" => Ok("zed.tar.gz"),
-            "windows" => Ok("V-Agent.exe"),
+            "windows" => Ok("Codebreu.exe"),
             unsupported_os => anyhow::bail!("not supported: {unsupported_os}"),
         }?;
 
@@ -1267,7 +1267,7 @@ async fn install_release_linux(
 
     anyhow::ensure!(
         output.status.success(),
-        "failed to copy V-Agent update from {:?} to {:?}: {:?}",
+        "failed to copy Codebreu update from {:?} to {:?}: {:?}",
         from,
         to,
         String::from_utf8_lossy(&output.stderr)
@@ -1286,7 +1286,7 @@ async fn install_release_macos(
         .file_name()
         .with_context(|| format!("invalid running app path {running_app_path:?}"))?;
 
-    let mount_path = temp_dir.path().join("V-Agent");
+    let mount_path = temp_dir.path().join("Codebreu");
     let mut mounted_app_path: OsString = mount_path.join(running_app_filename).into();
 
     mounted_app_path.push("/");
@@ -1332,7 +1332,7 @@ async fn install_release_macos(
     Ok(None)
 }
 
-/// Removes stale installer dirs from the system temp dir. Older V-Agent versions
+/// Removes stale installer dirs from the system temp dir. Older Codebreu versions
 /// leaked one per update by deleting the dir while the downloaded disk image
 /// was still mounted inside it, which made the deletion fail silently.
 #[cfg(any(rust_analyzer, all(not(target_os = "windows"), not(test))))]
@@ -1356,7 +1356,7 @@ async fn cleanup_stale_installer_dirs() {
             continue;
         }
         // Leave recent dirs alone, as they may belong to an update currently
-        // in progress in another V-Agent instance.
+        // in progress in another Codebreu instance.
         let is_stale = entry.metadata().await.ok().is_some_and(|metadata| {
             metadata.is_dir()
                 && metadata.modified().ok().is_some_and(|modified| {
@@ -1381,7 +1381,7 @@ async fn cleanup_stale_installer_dirs() {
 async fn cleanup_windows() -> Result<()> {
     let parent = std::env::current_exe()?
         .parent()
-        .context("No parent dir for V-Agent.exe")?
+        .context("No parent dir for Codebreu.exe")?
         .to_owned();
 
     // keep in sync with crates/auto_update_helper/src/updater.rs
@@ -1408,7 +1408,7 @@ async fn install_release_windows(downloaded_installer: &Path) -> Result<Option<P
     // deleting the old one, and launching the new binary.
     let helper_path = std::env::current_exe()?
         .parent()
-        .context("No parent dir for V-Agent.exe")?
+        .context("No parent dir for Codebreu.exe")?
         .join("tools")
         .join("auto_update_helper.exe");
     Ok(Some(helper_path))
@@ -1465,11 +1465,11 @@ mod tests {
     pub(super) struct InstallOverride(pub Rc<dyn Fn(&Path, &AsyncApp) -> Result<Option<PathBuf>>>);
     impl Global for InstallOverride {}
 
-    /// V-Agent ships `auto_update` off, inverting upstream's default.
+    /// Codebreu ships `auto_update` off, inverting upstream's default.
     ///
     /// The updater resolves releases against Zed Industries' servers, so
     /// leaving it on would poll their infrastructure and, in a bundled build,
-    /// could install Zed over V-Agent. This asserts the default stays off:
+    /// could install Zed over Codebreu. This asserts the default stays off:
     /// if a merge restores upstream's value, this test catches it.
     #[gpui::test]
     fn test_auto_update_defaults_to_false(cx: &mut TestAppContext) {
@@ -1484,16 +1484,16 @@ mod tests {
             cx.set_global(store);
             assert!(
                 !AutoUpdateSetting::get_global(cx).0,
-                "auto_update must default to false in V-Agent"
+                "auto_update must default to false in Codebreu"
             );
         });
     }
 
-    /// Disabled in V-Agent: `AutoUpdater::poll` is a deliberate no-op, so the
+    /// Disabled in Codebreu: `AutoUpdater::poll` is a deliberate no-op, so the
     /// download flow this exercises can never run. Kept rather than deleted so
     /// the upstream coverage is still visible if self-updating is ever
-    /// implemented against V-Agent's own release endpoint.
-    #[ignore = "V-Agent does not self-update; AutoUpdater::poll is a no-op"]
+    /// implemented against Codebreu's own release endpoint.
+    #[ignore = "Codebreu does not self-update; AutoUpdater::poll is a no-op"]
     #[gpui::test]
     async fn test_auto_update_downloads(cx: &mut TestAppContext) {
         cx.background_executor.allow_parking();
@@ -1714,8 +1714,8 @@ mod tests {
         assert_eq!(downloaded_len, content_length as u64);
     }
 
-    // Trimmed from a real `GET /repos/otzpt/V-Agent/releases/latest` response.
-    const RELEASE_JSON: &[u8] = br#"{"draft":false,"html_url":"https://github.com/otzpt/V-Agent/releases/tag/v1.1.2","name":"v1.1.2","prerelease":false,"tag_name":"v1.1.2"}"#;
+    // Trimmed from a real `GET /repos/otzpt/Codebreu/releases/latest` response.
+    const RELEASE_JSON: &[u8] = br#"{"draft":false,"html_url":"https://github.com/otzpt/Codebreu/releases/tag/v1.1.2","name":"v1.1.2","prerelease":false,"tag_name":"v1.1.2"}"#;
 
     #[test]
     fn test_update_check_offers_a_newer_release() {
@@ -1801,9 +1801,8 @@ mod tests {
                 .unwrap())
         });
 
-        let error =
-            futures::executor::block_on(fetch_update_check(client, &Version::new(1, 1, 1)))
-                .unwrap_err();
+        let error = futures::executor::block_on(fetch_update_check(client, &Version::new(1, 1, 1)))
+            .unwrap_err();
 
         assert!(error.to_string().contains("403"), "{error:#}");
     }
@@ -1819,7 +1818,10 @@ mod tests {
         cx.update(|cx| {
             release_channel::init_test(running, ReleaseChannel::Stable, cx);
             cx.set_http_client(FakeHttpClient::create(move |_req| async move {
-                Ok(Response::builder().status(status).body(body.into()).unwrap())
+                Ok(Response::builder()
+                    .status(status)
+                    .body(body.into())
+                    .unwrap())
             }));
         });
         cx.add_empty_window()
@@ -1837,7 +1839,7 @@ mod tests {
         );
 
         let (message, detail) = cx.pending_prompt().expect("a dialog is open");
-        assert_eq!(message, "V-Agent 1.1.2 is available");
+        assert_eq!(message, "Codebreu 1.1.2 is available");
         assert!(detail.contains("You are running 1.1.1"), "{detail}");
         assert_eq!(cx.opened_url(), None);
 
@@ -1870,7 +1872,7 @@ mod tests {
         );
 
         let (message, detail) = cx.pending_prompt().expect("a dialog is open");
-        assert_eq!(message, "V-Agent is up to date");
+        assert_eq!(message, "Codebreu is up to date");
         assert!(detail.contains("1.1.2"), "{detail}");
         cx.simulate_prompt_answer("OK");
         cx.run_until_parked();

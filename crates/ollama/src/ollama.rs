@@ -11,12 +11,12 @@ pub use settings_content::KeepAlive;
 
 pub const OLLAMA_API_URL: &str = "http://localhost:11434";
 
-/// The largest context V-Agent requests when neither the settings nor the
+/// The largest context Codebreu requests when neither the settings nor the
 /// Modelfile set one. Many models are trained for far more (1M tokens for
 /// Qwen4), which does not fit in the memory of most machines.
 pub const MAX_AUTOMATIC_CONTEXT: u64 = 131_072;
 
-/// The smallest context V-Agent falls back to when a model fails to load.
+/// The smallest context Codebreu falls back to when a model fails to load.
 /// The agent's system prompt and tools alone are about 6,300 tokens.
 pub const MIN_AUTOMATIC_CONTEXT: u64 = 32_768;
 
@@ -31,7 +31,7 @@ pub struct Model {
     pub supports_vision: Option<bool>,
     pub supports_thinking: Option<bool>,
     pub disabled: Option<String>,
-    /// Whether `max_tokens` was chosen by V-Agent rather than by the user's
+    /// Whether `max_tokens` was chosen by Codebreu rather than by the user's
     /// settings or the Modelfile, so it may be lowered if the model fails to load.
     #[serde(default)]
     pub automatic_context: bool,

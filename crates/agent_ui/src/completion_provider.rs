@@ -199,11 +199,11 @@ impl PromptContextAction {
 pub enum PromptLocalCommand {
     ThumbsUp,
     ThumbsDown,
-    /// V-Agent: open the model picker.
+    /// Codebreu: open the model picker.
     SwitchModel,
-    /// V-Agent: open the thinking-effort menu.
+    /// Codebreu: open the thinking-effort menu.
     ThinkingEffort,
-    /// V-Agent: start a fresh conversation.
+    /// Codebreu: start a fresh conversation.
     ClearConversation,
 }
 
@@ -231,10 +231,10 @@ impl PromptLocalCommand {
     pub fn description(&self) -> &'static str {
         match self {
             Self::ThumbsUp => {
-                "Rate this response as helpful. Sends the current conversation to the V-Agent team."
+                "Rate this response as helpful. Sends the current conversation to the Codebreu team."
             }
             Self::ThumbsDown => {
-                "Rate this response as not helpful. Sends the current conversation to the V-Agent team."
+                "Rate this response as not helpful. Sends the current conversation to the Codebreu team."
             }
             Self::SwitchModel => "Switch the model used for this conversation",
             Self::ThinkingEffort => "Change how much the model reasons before answering",

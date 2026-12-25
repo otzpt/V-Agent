@@ -172,9 +172,9 @@ pub(crate) static JOBS: LazyLock<[Job; 22]> = LazyLock::new(|| {
         // Move old files
         // Not deleting because installing new files can fail
         Job::mkdir(p("old")),
-        Job::move_file(p("V-Agent.exe"), p("old\\V-Agent.exe")),
+        Job::move_file(p("Codebreu.exe"), p("old\\Codebreu.exe")),
         Job::mkdir(p("old\\bin")),
-        Job::move_file(p("bin\\V-Agent.exe"), p("old\\bin\\V-Agent.exe")),
+        Job::move_file(p("bin\\Codebreu.exe"), p("old\\bin\\Codebreu.exe")),
         Job::move_file(p("bin\\zed"), p("old\\bin\\zed")),
         //
         // TODO: remove after a few weeks once everyone is on the new version and this file never exists
@@ -189,8 +189,8 @@ pub(crate) static JOBS: LazyLock<[Job; 22]> = LazyLock::new(|| {
         //
         Job::move_file(p("conpty.dll"), p("old\\conpty.dll")),
         // Copy new files
-        Job::move_file(p("install\\V-Agent.exe"), p("V-Agent.exe")),
-        Job::move_file(p("install\\bin\\V-Agent.exe"), p("bin\\V-Agent.exe")),
+        Job::move_file(p("install\\Codebreu.exe"), p("Codebreu.exe")),
+        Job::move_file(p("install\\bin\\Codebreu.exe"), p("bin\\Codebreu.exe")),
         Job::move_file(p("install\\bin\\zed"), p("bin\\zed")),
         //
         Job::mkdir_if_exists(p("x64"), p("install\\x64")),
@@ -279,8 +279,8 @@ pub(crate) static JOBS: LazyLock<[Job; 9]> = LazyLock::new(|| {
 fn release_file_handles(app_dir: &Path) -> Result<()> {
     // Files that commonly get locked by Explorer or other processes
     let files_to_release = [
-        app_dir.join("V-Agent.exe"),
-        app_dir.join("bin\\V-Agent.exe"),
+        app_dir.join("Codebreu.exe"),
+        app_dir.join("bin\\Codebreu.exe"),
         app_dir.join("bin\\zed"),
         app_dir.join("conpty.dll"),
     ];
@@ -365,7 +365,7 @@ fn release_file_handles(app_dir: &Path) -> Result<()> {
 
 #[allow(clippy::disallowed_methods, reason = "doesn't run in the main binary")]
 fn zed_launch_command(app_dir: &Path, launch_arguments: &[OsString]) -> std::process::Command {
-    let mut command = std::process::Command::new(app_dir.join("V-Agent.exe"));
+    let mut command = std::process::Command::new(app_dir.join("Codebreu.exe"));
     command.args(launch_arguments);
     command
 }
@@ -442,7 +442,7 @@ pub(crate) fn perform_update(
         #[allow(clippy::disallowed_methods, reason = "doesn't run in the main binary")]
         let _child = zed_launch_command(app_dir, launch_arguments)
             .spawn()
-            .context("Failed to launch V-Agent after update")?;
+            .context("Failed to launch Codebreu after update")?;
     }
     log::info!("Update completed successfully");
     Ok(())
@@ -458,13 +458,13 @@ mod test {
     fn test_zed_launch_command_preserves_arguments() {
         let arguments = vec![
             OsString::from("--user-data-dir"),
-            OsString::from(r"C:\V-Agent Data"),
+            OsString::from(r"C:\Codebreu Data"),
         ];
-        let command = zed_launch_command(Path::new(r"C:\Program Files\V-Agent"), &arguments);
+        let command = zed_launch_command(Path::new(r"C:\Program Files\Codebreu"), &arguments);
 
         assert_eq!(
             command.get_program(),
-            Path::new(r"C:\Program Files\V-Agent\V-Agent.exe").as_os_str()
+            Path::new(r"C:\Program Files\Codebreu\Codebreu.exe").as_os_str()
         );
         assert_eq!(
             command.get_args().collect::<Vec<_>>(),

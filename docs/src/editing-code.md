@@ -1,11 +1,11 @@
 ---
-title: Editing Code in V-Agent
-description: Core code editing features in V-Agent including multi-cursor, refactoring, code actions, and language server integration.
+title: Editing Code in Codebreu
+description: Core code editing features in Codebreu including multi-cursor, refactoring, code actions, and language server integration.
 ---
 
 # Editing Code
 
-V-Agent provides tools to help you write and modify code efficiently. This section covers the core editing features that work alongside your language server.
+Codebreu provides tools to help you write and modify code efficiently. This section covers the core editing features that work alongside your language server.
 
 ## What's in This Section
 
@@ -17,7 +17,7 @@ V-Agent provides tools to help you write and modify code efficiently. This secti
 
 ## How These Features Work Together
 
-When you're editing code, V-Agent combines input from multiple sources:
+When you're editing code, Codebreu combines input from multiple sources:
 
 1. **Language servers** provide completions, diagnostics, and quick fixes based on your project's types and structure
 2. **[Edit predictions](./ai/edit-prediction.md)** suggest multi-character or multi-line changes as you type

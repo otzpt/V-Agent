@@ -1,28 +1,28 @@
 ---
-title: Use an Existing Subscription - V-Agent
-description: Use ChatGPT, Claude, Copilot, OpenCode, Cursor, and other existing AI subscriptions in V-Agent.
+title: Use an Existing Subscription - Codebreu
+description: Use ChatGPT, Claude, Copilot, OpenCode, Cursor, and other existing AI subscriptions in Codebreu.
 ---
 
 # Use an Existing Subscription
 
-Use this page when you already pay for an AI product and want to know how it fits into V-Agent.
+Use this page when you already pay for an AI product and want to know how it fits into Codebreu.
 
-Some subscriptions work as V-Agent model providers. Others are used through an External Agent or terminal CLI.
+Some subscriptions work as Codebreu model providers. Others are used through an External Agent or terminal CLI.
 
-> **Note:** "Zed Pro/Business/Student" below is Zed Industries' paid subscription for [V-Agent-hosted models](./privacy-and-security.md), inherited as-is since V-Agent doesn't run separate hosted-model infrastructure or billing. It is not something V-Agent (the fork) sells.
+> **Note:** "Zed Pro/Business/Student" below is Zed Industries' paid subscription for [Codebreu-hosted models](./privacy-and-security.md), inherited as-is since Codebreu doesn't run separate hosted-model infrastructure or billing. It is not something Codebreu (the fork) sells.
 
-| Subscription                  | V-Agent AI features                          | External Agent via ACP                | Terminal Thread                | Notes                                                            |
+| Subscription                  | Codebreu AI features                          | External Agent via ACP                | Terminal Thread                | Notes                                                            |
 | ----------------------------- | -------------------------------------------- | ------------------------------------- | ------------------------------ | ---------------------------------------------------------------- |
-| Zed Pro, Business, or Student | V-Agent-hosted models                        | No                                    | No                             | Billed through Zed                                               |
-| ChatGPT Plus / Pro            | ChatGPT Subscription                         | Codex where supported                 | Codex CLI                      | Sign in with OpenAI in V-Agent; separate from OpenAI API keys    |
-| Claude Pro / Max              | No direct V-Agent LLM provider path          | Claude Agent                          | Claude Code                    | Separate from Anthropic API keys                                 |
+| Zed Pro, Business, or Student | Codebreu-hosted models                        | No                                    | No                             | Billed through Zed                                               |
+| ChatGPT Plus / Pro            | ChatGPT Subscription                         | Codex where supported                 | Codex CLI                      | Sign in with OpenAI in Codebreu; separate from OpenAI API keys    |
+| Claude Pro / Max              | No direct Codebreu LLM provider path          | Claude Agent                          | Claude Code                    | Separate from Anthropic API keys                                 |
 | GitHub Copilot                | GitHub Copilot Chat; Copilot edit prediction | Copilot agent where available         | CLI where available            | Requires Copilot/Copilot Chat auth                               |
 | OpenCode Zen / Go             | OpenCode provider                            | OpenCode agent where available        | `opencode` CLI                 | Requires OpenCode API key; subscription affects available models |
-| Cursor subscription           | No V-Agent LLM provider path                 | Cursor External Agent where available | Cursor CLI/TUI where available | Use agent/CLI paths instead of V-Agent LLM provider settings     |
+| Cursor subscription           | No Codebreu LLM provider path                 | Cursor External Agent where available | Cursor CLI/TUI where available | Use agent/CLI paths instead of Codebreu LLM provider settings     |
 
 ## ChatGPT Plus / Pro {#chatgpt}
 
-ChatGPT Plus and Pro can be used through V-Agent's ChatGPT Subscription provider. Sign in with OpenAI in V-Agent; no separate OpenAI API key is required.
+ChatGPT Plus and Pro can be used through Codebreu's ChatGPT Subscription provider. Sign in with OpenAI in Codebreu; no separate OpenAI API key is required.
 
 OpenAI API access is separate. If you have OpenAI API credits or API billing, use [Use API Access](./use-api-access.md#openai).
 
@@ -32,11 +32,11 @@ Claude Pro and Max subscriptions are separate from Anthropic API credits. Use Cl
 
 For Anthropic API access, use [Use API Access](./use-api-access.md#anthropic).
 
-See [What Anthropic's New Claude Billing Means for Zed Users](https://zed.dev/blog/anthropic-subscription-changes) for more context (applies equally to V-Agent, since it uses the same Anthropic integration).
+See [What Anthropic's New Claude Billing Means for Zed Users](https://zed.dev/blog/anthropic-subscription-changes) for more context (applies equally to Codebreu, since it uses the same Anthropic integration).
 
 ## GitHub Copilot {#github-copilot}
 
-GitHub Copilot can be used as a Copilot Chat model provider for V-Agent AI features where supported. Copilot can also be used for [Edit Prediction](./edit-prediction.md).
+GitHub Copilot can be used as a Copilot Chat model provider for Codebreu AI features where supported. Copilot can also be used for [Edit Prediction](./edit-prediction.md).
 
 If you use a Copilot agent or CLI, that setup is owned by Copilot. See [External Agents](./external-agents.md) and [Terminal Threads](./terminal-threads.md).
 
@@ -58,18 +58,18 @@ This setting also controls [Copilot edit predictions](./edit-prediction.md#using
 
 ## OpenCode Zen / Go {#opencode}
 
-OpenCode is a first-class language model provider in V-Agent. If you think of Zen or Go as your OpenCode subscription, the V-Agent setup path is still [Use API Access](./use-api-access.md#opencode): enter an OpenCode API key, then choose which OpenCode models to show. V-Agent does not sign in to OpenCode with OAuth or detect your subscription directly.
+OpenCode is a first-class language model provider in Codebreu. If you think of Zen or Go as your OpenCode subscription, the Codebreu setup path is still [Use API Access](./use-api-access.md#opencode): enter an OpenCode API key, then choose which OpenCode models to show. Codebreu does not sign in to OpenCode with OAuth or detect your subscription directly.
 
 ## Cursor {#cursor}
 
-Cursor subscriptions do not configure V-Agent's LLM provider settings. Use a Cursor External Agent or Cursor CLI/TUI where available.
+Cursor subscriptions do not configure Codebreu's LLM provider settings. Use a Cursor External Agent or Cursor CLI/TUI where available.
 
 ## Subscriptions Used Through Agent Harnesses {#agent-harnesses}
 
-Some harnesses, CLIs, and External Agents can authenticate to ChatGPT, Claude, Copilot, or other subscriptions through their own flows. In those cases, V-Agent hosts the External Agent or Terminal Thread, but the harness owns auth and model behavior.
+Some harnesses, CLIs, and External Agents can authenticate to ChatGPT, Claude, Copilot, or other subscriptions through their own flows. In those cases, Codebreu hosts the External Agent or Terminal Thread, but the harness owns auth and model behavior.
 
 Pi Coding Agent is an example: Pi is a harness, not the subscription. Configure provider auth in Pi.
 
 ## DeepSeek {#deepseek}
 
-DeepSeek paid usage, top-ups, and API billing are API access in V-Agent, not subscription sign-in. Use [Use API Access](./use-api-access.md#deepseek).
+DeepSeek paid usage, top-ups, and API billing are API access in Codebreu, not subscription sign-in. Use [Use API Access](./use-api-access.md#deepseek).

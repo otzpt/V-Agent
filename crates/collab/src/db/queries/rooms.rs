@@ -1200,7 +1200,7 @@ impl Database {
                     .await?
                     .is_none()
             {
-                Err(anyhow!("user has not signed the V-Agent CLA"))?;
+                Err(anyhow!("user has not signed the Codebreu CLA"))?;
             }
         }
         Ok(())

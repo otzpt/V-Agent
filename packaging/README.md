@@ -1,6 +1,6 @@
 # Packaging & platform builds
 
-V-Agent is a native GPU application. Each platform's artifact must be built on
+Codebreu is a native GPU application. Each platform's artifact must be built on
 that platform (or cross-compiled with its SDK) — there is no single machine
 that can produce them all. This directory holds the Windows installer; the
 other platforms are described here so the work is not lost.
@@ -11,13 +11,13 @@ Matching upstream, a complete release publishes:
 
 | Artifact | Platform | Built on |
 |---|---|---|
-| `V-Agent-x86_64.exe` / `.msi` | Windows x64 | Windows (or Windows CI runner) |
-| `V-Agent-aarch64.exe` | Windows ARM64 | Windows, cross-compiled |
-| `V-Agent-x86_64.dmg` | macOS Intel | **macOS only** (Apple SDK + signing) |
-| `V-Agent-aarch64.dmg` | macOS Apple Silicon | **macOS only** |
-| `v-agent-linux-x86_64.tar.gz` | Linux x64 | Linux (Vulkan + wayland/x11 dev libs) |
-| `v-agent-linux-aarch64.tar.gz` | Linux ARM64 | Linux, cross-compiled |
-| `v-agent-remote-server-*` (6) | per platform | the remote SSH server, per OS/arch |
+| `Codebreu-x86_64.exe` / `.msi` | Windows x64 | Windows (or Windows CI runner) |
+| `Codebreu-aarch64.exe` | Windows ARM64 | Windows, cross-compiled |
+| `Codebreu-x86_64.dmg` | macOS Intel | **macOS only** (Apple SDK + signing) |
+| `Codebreu-aarch64.dmg` | macOS Apple Silicon | **macOS only** |
+| `codebreu-linux-x86_64.tar.gz` | Linux x64 | Linux (Vulkan + wayland/x11 dev libs) |
+| `codebreu-linux-aarch64.tar.gz` | Linux ARM64 | Linux, cross-compiled |
+| `codebreu-remote-server-*` (6) | per platform | the remote SSH server, per OS/arch |
 | `bwrap-linux-*` (2) | Linux | bubblewrap sandbox helper |
 
 **You cannot build the macOS or Linux artifacts on Windows.** A `.dmg` needs a
@@ -28,13 +28,13 @@ release workflow builds each artifact on its own runner. (Note macOS runners
 bill at ~10x the minute rate.)
 
 Upstream's release workflows were removed from this fork during the licensing
-cleanup; a V-Agent release workflow has not yet been written. Until it is,
+cleanup; a Codebreu release workflow has not yet been written. Until it is,
 only the Windows build below is produced locally.
 
 ## Windows installer (this directory)
 
-`v-agent.wxs` — a WiX manifest for a **per-user** MSI. It installs to
-`%LOCALAPPDATA%\Programs\V-Agent` (no administrator rights) and does not touch
+`codebreu.wxs` — a WiX manifest for a **per-user** MSI. It installs to
+`%LOCALAPPDATA%\Programs\Codebreu` (no administrator rights) and does not touch
 a separately installed Zed. It bundles the editor plus its runtime siblings:
 `conpty.dll` and `OpenConsole.exe` (terminal), and `amd_ags_x64.dll` (AMD's
 GPU-services redistributable, optional — without it the About screen reports
@@ -43,10 +43,10 @@ GPU-services redistributable, optional — without it the About screen reports
 What the installer sets up:
 
 - Start Menu and Desktop shortcuts.
-- **Explorer context menus** — "Open with V-Agent" on files, folders, folder
+- **Explorer context menus** — "Open with Codebreu" on files, folders, folder
   backgrounds and drives. Opening a project is how an editor actually gets
   used, so this is the entry point that matters most.
-- **PATH**, so `v-agent .` works from a terminal.
+- **PATH**, so `codebreu .` works from a terminal.
 - An Add/Remove Programs entry, with all of the above removed on uninstall.
 
 It deliberately does **not** register file associations. Upstream's Inno Setup
@@ -56,8 +56,8 @@ editor the user already has should be their decision, not the installer's.
 ### Build it
 
 ```powershell
-# 1. Build the release binary (produces v-agent.exe)
-cargo build --release --bin v-agent
+# 1. Build the release binary (produces codebreu.exe)
+cargo build --release --bin codebreu
 
 # 2. Install the WiX tool once
 dotnet tool install --global wix
@@ -65,7 +65,7 @@ dotnet tool install --global wix
 # 3. Build the MSI into Downloads
 pwsh packaging/windows/build-msi.ps1 `
     -TargetDir C:\path\to\target `
-    -OutFile   $env:USERPROFILE\Downloads\V-Agent-1.2.2-x64.msi
+    -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.2.2-x64.msi
 ```
 
 Step 2 currently installs WiX v7, which refuses to build anything until its
@@ -88,7 +88,7 @@ so the warning does not alarm them.
 
 ### Install location and upgrades
 
-Per-user, `%LOCALAPPDATA%\Programs\V-Agent`. The `UpgradeCode` in `v-agent.wxs`
+Per-user, `%LOCALAPPDATA%\Programs\Codebreu`. The `UpgradeCode` in `codebreu.wxs`
 is stable, so a newer MSI upgrades an older one in place. It will **not**
 replace a differently-packaged install (e.g. the legacy Tauri build) — those
 carry a different upgrade code and must be removed manually.

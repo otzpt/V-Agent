@@ -1,27 +1,27 @@
 ---
-title: AI in V-Agent
-description: Understand V-Agent's AI features, agent paths, model providers, and setup routes.
+title: AI in Codebreu
+description: Understand Codebreu's AI features, agent paths, model providers, and setup routes.
 ---
 
 # AI
 
-V-Agent's AI docs are organized around three areas:
+Codebreu's AI docs are organized around three areas:
 
 | Area         | Use it to choose                        | Examples                                                                |
 | ------------ | --------------------------------------- | ----------------------------------------------------------------------- |
-| Agents       | How agentic work runs in V-Agent        | V-Agent Agent, External Agents, Terminal Threads                        |
-| Model access | How V-Agent connects to language models | API access, subscriptions, [gateways](./use-a-gateway.md), local models |
+| Agents       | How agentic work runs in Codebreu        | Codebreu Agent, External Agents, Terminal Threads                        |
+| Model access | How Codebreu connects to language models | API access, subscriptions, [gateways](./use-a-gateway.md), local models |
 | Features     | Which AI workflow you want to use       | Agentic editing, inline edits, edit prediction, Git assistance          |
 
 Start with [AI Quick Start](./quick-start.md) if you know what you want to do. Use [AI by Company](./by-company.md) if you know the company, subscription, model provider, agent, or CLI you want to use.
 
 ## Agent Paths {#agent-paths}
 
-Agent paths decide how agentic work runs in V-Agent.
+Agent paths decide how agentic work runs in Codebreu.
 
-- [V-Agent Agent](./zed-agent.md): V-Agent's native agent. It can use models configured through [LLM Providers](./llm-providers.md), including provider API keys, supported subscriptions, gateways, and [local models](./use-a-local-model.md). It also uses built-in tools, profiles, skills, instructions, and MCP servers.
+- [Codebreu Agent](./zed-agent.md): Codebreu's native agent. It can use models configured through [LLM Providers](./llm-providers.md), including provider API keys, supported subscriptions, gateways, and [local models](./use-a-local-model.md). It also uses built-in tools, profiles, skills, instructions, and MCP servers.
 - [External Agents](./external-agents.md): ACP-integrated agents that run through their own process and configuration.
-- [Terminal Threads](./terminal-threads.md): terminal-backed threads for running an agent CLI or TUI directly in V-Agent.
+- [Terminal Threads](./terminal-threads.md): terminal-backed threads for running an agent CLI or TUI directly in Codebreu.
 
 The [Threads Sidebar](./parallel-agents.md#threads-sidebar) is where you organize agent work. You can run multiple agent threads and Terminal Threads at once, each using a different agent and working against different projects.
 
@@ -29,13 +29,13 @@ See [Agents](./agents.md) for a comparison.
 
 ## Model Access {#model-access}
 
-Model access controls which models power the V-Agent Agent and other model-backed V-Agent AI features. V-Agent can use hosted models, [provider API access](./use-api-access.md), subscription sign-in, gateways, and local models.
+Model access controls which models power the Codebreu Agent and other model-backed Codebreu AI features. Codebreu can use hosted models, [provider API access](./use-api-access.md), subscription sign-in, gateways, and local models.
 
 See [LLM Providers](./llm-providers.md) to choose a model access path.
 
 ## AI Features {#ai-features}
 
-V-Agent has several AI-powered workflows:
+Codebreu has several AI-powered workflows:
 
 - [Agent Panel](./agent-panel.md): prompt agents, add context, review changes, and manage active threads.
 - [Parallel Agents](./parallel-agents.md): run multiple threads across projects and worktrees.

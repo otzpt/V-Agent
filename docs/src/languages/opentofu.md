@@ -1,6 +1,6 @@
 ---
 title: OpenTofu
-description: "Configure OpenTofu language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure OpenTofu language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # OpenTofu

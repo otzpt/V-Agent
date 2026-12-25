@@ -1,4 +1,4 @@
-//! The `language` crate provides a large chunk of V-Agent's language-related
+//! The `language` crate provides a large chunk of Codebreu's language-related
 //! features (the other big contributors being project and lsp crates that revolve around LSP features).
 //! Namely, this crate:
 //! - Provides [`Language`], [`Grammar`] and [`LanguageRegistry`] types that
@@ -315,7 +315,7 @@ pub struct Location {
 
 /// Context provided to LSP adapters when a user responds to a ShowMessageRequest prompt.
 /// This allows adapters to intercept preference selections (like "Always" or "Never")
-/// and potentially persist them to V-Agent's settings.
+/// and potentially persist them to Codebreu's settings.
 #[derive(Debug, Clone)]
 pub struct PromptResponseContext {
     /// The original message shown to the user
@@ -697,7 +697,7 @@ pub trait LspAdapter: 'static + Send + Sync + DynLspInstaller {
 
     /// Method only implemented by the default JSON language server adapter.
     /// Used to provide dynamic reloading of the JSON schemas used to
-    /// provide autocompletion and diagnostics in V-Agent setting and keybind
+    /// provide autocompletion and diagnostics in Codebreu setting and keybind
     /// files
     fn is_primary_zed_json_schema_adapter(&self) -> bool {
         false
@@ -710,7 +710,7 @@ pub trait LspAdapter: 'static + Send + Sync + DynLspInstaller {
 
     /// Called when a user responds to a ShowMessageRequest from this language server.
     /// This allows adapters to intercept preference selections (like "Always" or "Never")
-    /// for settings that should be persisted to V-Agent's settings file.
+    /// for settings that should be persisted to Codebreu's settings file.
     fn process_prompt_response(&self, _context: &PromptResponseContext, _cx: &mut AsyncApp) {}
 }
 
@@ -833,7 +833,7 @@ where
             //
             //      worktree 1: user-installed at `.bin/gopls`
             //      worktree 2: user-installed at `~/bin/gopls`
-            //      worktree 3: no gopls found in PATH -> fallback to V-Agent installation
+            //      worktree 3: no gopls found in PATH -> fallback to Codebreu installation
             //
             // We only want to cache when we fall back to the global one,
             // because we don't want to download and overwrite our global one
@@ -1356,14 +1356,14 @@ impl LanguageScope {
     /// Returns additional regex patterns that act as prefix markers for creating
     /// boundaries during rewrapping.
     ///
-    /// By default, V-Agent treats as paragraph and comment prefixes as boundaries.
+    /// By default, Codebreu treats as paragraph and comment prefixes as boundaries.
     pub fn rewrap_prefixes(&self) -> &[Regex] {
         &self.language.config.rewrap_prefixes
     }
 
     /// Returns a list of language-specific word characters.
     ///
-    /// By default, V-Agent treats alphanumeric characters (and '_') as word characters for
+    /// By default, Codebreu treats alphanumeric characters (and '_') as word characters for
     /// the purpose of actions like 'move to next word end` or whole-word search.
     /// It additionally accounts for language's additional word characters.
     pub fn word_characters(&self) -> Option<&HashSet<char>> {

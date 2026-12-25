@@ -1,4 +1,4 @@
-# V-Agent roadmap
+# Codebreu roadmap
 
 Post-1.0 work, in rough priority order.
 
@@ -31,7 +31,7 @@ even highlighting:
 Programmers of "forgotten" languages — Pascal, Ada, Fortran, Zig, Nim, Crystal,
 Haskell, OCaml, Forth, assembly — skew toward purists who distrust telemetry
 and want a fast, honest tool. VS Code treats these as second-class; Vim/Emacs
-serve them but intimidate newcomers. V-Agent already fits this crowd: **zero
+serve them but intimidate newcomers. Codebreu already fits this crowd: **zero
 telemetry** (verified) and **local-first AI**.
 
 The play is not to bundle every language (that bloats the binary). It is:
@@ -67,32 +67,32 @@ Discord socket. It can show file name and line, workspace, language, git
 branch and file size, goes idle after a timeout, and has per-workspace
 blacklist/whitelist rules and per-language overrides.
 
-- **Step 1, nothing to build.** V-Agent's extension store asks
+- **Step 1, nothing to build.** Codebreu's extension store asks
   `api.zed.dev/extensions` (`build_zed_api_url` in
   `crates/extension_host/src/extension_host.rs`), so that extension should be
-  installable from the Extensions page. Not tested in V-Agent yet. To do:
+  installable from the Extensions page. Not tested in Codebreu yet. To do:
   install it, confirm presence appears, document it in `docs/src/`, and add it
   to the curated extension list from "Niche languages" above. By default the
   presence is the extension's own Discord application, so it reads "Zed". The
   extension's README documents `application_id`, `base_icons_url` and the
   text/image fields under `lsp.discord_presence.initialization_options`, so
-  pointing `application_id` at a Discord application named "V-Agent" rebrands
+  pointing `application_id` at a Discord application named "Codebreu" rebrands
   it with no code. The one thing that needs the owner is creating that
-  application in Discord's developer portal. Not tested in V-Agent.
+  application in Discord's developer portal. Not tested in Codebreu.
 - **Step 2, optional first-party.** A small crate that speaks the IPC protocol
-  with a V-Agent Discord application ID, so presence says "V-Agent". Needs the
+  with a Codebreu Discord application ID, so presence says "Codebreu". Needs the
   owner to register that application and upload art, a `discord_presence`
   setting that is off by default, per-field switches (file name, workspace,
   branch), and a Windows named-pipe path next to the Unix socket one. Whether
   sandboxed Discord installs (Flatpak, Snap) expose a socket at the standard
   paths is not checked. If code is taken from the extension rather than
-  rewritten, check its exact license first (GPL-3.0 against V-Agent's
+  rewritten, check its exact license first (GPL-3.0 against Codebreu's
   GPL-3.0-or-later).
 
-Constraint: V-Agent's pitch is zero telemetry. Presence tells Discord, and the
+Constraint: Codebreu's pitch is zero telemetry. Presence tells Discord, and the
 user's friends, what they are working on. It has to be opt-in, say what it
 shares, and let the user hide the file name and workspace. The IPC route means
-V-Agent itself makes no network request; the Discord client does.
+Codebreu itself makes no network request; the Discord client does.
 
 ## The harness, not the model (core thesis)
 
@@ -118,7 +118,7 @@ harness code, not new weights.
 
 ## Local AI: llama.cpp — already a first-party provider, corrected entry
 
-**This section previously claimed V-Agent had no first-party llama.cpp
+**This section previously claimed Codebreu had no first-party llama.cpp
 integration and proposed building one from scratch. That was wrong** — found
 while debugging a user's config on this machine: `crates/language_models/src/
 provider/llama_cpp.rs` (2100+ lines) is a dedicated provider, documented at
@@ -146,24 +146,24 @@ So the real gap is smaller than previously written:
 1. **Server-side setup is still all manual** — GPU backend detection, VRAM-
    aware `-ngl`, KV cache quantization, and enabling MTP
    (`--spec-type draft-mtp`) for GGUFs that carry `nextn_predict_layers`
-   tensors are all `llama-server`-side configuration with no V-Agent
+   tensors are all `llama-server`-side configuration with no Codebreu
    involvement, and rightly so — this is inference-server tuning, not editor
    scope. A `script/setup-local-llama`-style helper (detect backend, generate
-   a router config) is still a real, unclaimed idea, just not a V-Agent
+   a router config) is still a real, unclaimed idea, just not a Codebreu
    *feature* — more a companion script or a doc walkthrough.
 2. **MTP is invisible in the UI.** The provider's auto-discovery reads
    context/tool/vision capabilities from the server but has no concept of
    speculative decoding — a model picker showing "speculative decoding
    active" would need the server to expose that (llama-server's `/props` or
    model listing does not currently carry it either, so this starts
-   upstream, not in V-Agent).
-3. Managing the `llama-server` process lifecycle from inside V-Agent
+   upstream, not in Codebreu).
+3. Managing the `llama-server` process lifecycle from inside Codebreu
    (start/stop, a "Local Models" panel) remains out of scope — no proof the
    existing auto-discovery isn't sufficient.
 
 ## Distro package managers — the honest state
 
-**`pacman -S v-agent` / `apt install v-agent` from official repos: not without
+**`pacman -S codebreu` / `apt install codebreu` from official repos: not without
 distro adoption.**
 
 - **Arch official (core/extra):** requires an Arch Package Maintainer to adopt
@@ -191,7 +191,7 @@ consider a self-hosted repo later if demand warrants the hosting cost.
 ### Arch: publish to the AUR
 
 The PKGBUILDs are in `packaging/arch/` (1.0.1, see CHANGELOG.md). Remaining:
-publish `v-agent-bin` to the AUR (needs an AUR account and an SSH key;
+publish `codebreu-bin` to the AUR (needs an AUR account and an SSH key;
 `updpkgsums` + `makepkg --printsrcinfo > .SRCINFO` before the first push).
 `sha256sums` are `SKIP` until then — the AUR expects real checksums for a
 versioned release.
@@ -247,7 +247,7 @@ Notes for whoever touches this next:
 
 - **Do not rename the `.xbps` release asset.** xbps resolves a package file as
   `<pkgver>.<arch>.xbps` from the repository index; renaming it to
-  `V-Agent-x86_64.xbps` for consistency with the other assets makes
+  `Codebreu-x86_64.xbps` for consistency with the other assets makes
   `xbps-install` fail with `failed to checksum: No such file or directory`.
   OBSERVED locally, which is why the asset keeps xbps-create's own filename.
 - Installing needs the directory indexed first (`xbps-rindex -a`); xbps has no
@@ -270,7 +270,7 @@ Notes for whoever touches this next:
 
 Docs live in `docs/src/development/voidlinux.md`, linked from `SUMMARY.md`.
 
-Remaining: submit `v-agent-bin` to `void-packages`, which needs Void maintainer
+Remaining: submit `codebreu-bin` to `void-packages`, which needs Void maintainer
 review. The same adoption problem applies to Arch official and Debian, and the
 same fallback applies: a self-hosted xbps repository users add once.
 
@@ -366,7 +366,7 @@ conflicts (`context_server`, `language_model_core`, `extension_suggest`,
 failing since `bbf1eced6e` turned the default off (fixed in the follow-up
 commit). Not run: the other crates' tests, clippy, a release build, launching
 the app. Later (2026-12-12), on Linux: `cargo clippy -p zed --no-deps
---all-targets` passes, and the `vagent_` tests in `crates/zed` pass. Clippy on
+--all-targets` passes, and the `codebreu_` tests in `crates/zed` pass. Clippy on
 the other crates is still not run.
 
 Upstream `.rules` now carries a "HARD RULE" telling agents to prepend a
@@ -382,14 +382,14 @@ Next: upstream stable is `v1.31.0`.
 - macOS builds in the release workflow (needs a Mac runner + signing).
 - Richer installer polish and code signing (removes the SmartScreen warning).
 - Settings migration for users coming from Zed. The directory rename itself is
-  already done — `config_dir()` in `crates/paths` resolves to `%APPDATA%\V-Agent`
-  and `~/.config/v-agent`, so a Zed user's existing settings are simply not
+  already done — `config_dir()` in `crates/paths` resolves to `%APPDATA%\Codebreu`
+  and `~/.config/codebreu`, so a Zed user's existing settings are simply not
   picked up rather than being converted.
 - `uvx` guidance for Python-based MCP servers.
 - `/model` listing configured external agents (Claude/Codex ACP) alongside
   local and BYO-key models.
-- Clippy on Windows. The Windows-only branches of `vagent_toolchain.rs`
-  (`launch_install`) and `vagent_hackatime.rs` (`launch_cli_install`) still
+- Clippy on Windows. The Windows-only branches of `codebreu_toolchain.rs`
+  (`launch_install`) and `codebreu_hackatime.rs` (`launch_cli_install`) still
   call `std::process::Command`, which `clippy.toml` disallows. Clippy on Linux
   does not compile those branches. Clippy on Windows is expected to flag them,
   but has not been run.

@@ -1,12 +1,12 @@
 [Desktop Entry]
-Name=V-Agent
+Name=Codebreu
 GenericName=Code Editor
 Comment=Native, GPU-accelerated code editor with local-first AI
-Exec=/usr/bin/v-agent %U
-Icon=io.github.otzpt.VAgent
+Exec=/usr/bin/codebreu %U
+Icon=io.github.otzpt.Codebreu
 Type=Application
 Categories=Development;IDE;TextEditor;
 MimeType=text/plain;inode/directory;
 StartupNotify=true
-StartupWMClass=io.github.otzpt.VAgent
+StartupWMClass=io.github.otzpt.Codebreu
 Terminal=false

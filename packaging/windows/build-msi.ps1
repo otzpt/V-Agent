@@ -1,8 +1,8 @@
 <#
-  Builds the V-Agent Windows MSI from an existing release binary.
+  Builds the Codebreu Windows MSI from an existing release binary.
 
   Requires: the WiX dotnet tool (`dotnet tool install --global wix`, currently
-  resolves to v7) and a release build at $TargetDir\release\v-agent.exe.
+  resolves to v7) and a release build at $TargetDir\release\codebreu.exe.
 
   WiX v7 refuses to build anything until its Open Source Maintenance Fee EULA
   is accepted (WIX7015); free below $10k/year in project revenue, but
@@ -17,12 +17,12 @@
 
   Usage:
     pwsh packaging/windows/build-msi.ps1 `
-        -TargetDir C:\vagent-zed-target `
-        -OutFile   $env:USERPROFILE\Downloads\V-Agent-1.2.2-x64.msi
+        -TargetDir C:\codebreu-zed-target `
+        -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.2.2-x64.msi
 #>
 param(
-    [string]$TargetDir = "C:\vagent-zed-target",
-    [string]$OutFile   = "$env:USERPROFILE\Downloads\V-Agent-1.2.2-x64.msi"
+    [string]$TargetDir = "C:\codebreu-zed-target",
+    [string]$OutFile   = "$env:USERPROFILE\Downloads\Codebreu-1.2.2-x64.msi"
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,18 +31,18 @@ $release   = Join-Path $TargetDir "release"
 $stage     = Join-Path $TargetDir "msi-stage"
 $icon      = Join-Path $scriptDir "..\..\crates\zed\resources\windows\app-icon.ico"
 
-if (-not (Test-Path (Join-Path $release "v-agent.exe"))) {
-    throw "v-agent.exe not found in $release. Build it first: cargo build --release --bin v-agent"
+if (-not (Test-Path (Join-Path $release "codebreu.exe"))) {
+    throw "codebreu.exe not found in $release. Build it first: cargo build --release --bin codebreu"
 }
 
 # Stage payload on this (ASCII) path so WiX never sees the repo's non-ASCII path.
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
-Copy-Item (Join-Path $release "v-agent.exe")   $stage
+Copy-Item (Join-Path $release "codebreu.exe")   $stage
 Copy-Item (Join-Path $release "conpty.dll")    $stage
 Copy-Item (Join-Path $release "OpenConsole.exe") $stage
-Copy-Item $icon (Join-Path $stage "v-agent.ico")
+Copy-Item $icon (Join-Path $stage "codebreu.ico")
 
 $amd = Join-Path $release "amd_ags_x64.dll"
 if (-not (Test-Path $amd)) {
@@ -56,7 +56,7 @@ if (Test-Path $amd) {
     Write-Warning "amd_ags_x64.dll not found; the About screen will report 'Unknown Driver' on AMD GPUs. Continuing without it."
 }
 
-$wxs = Join-Path $scriptDir "v-agent.wxs"
+$wxs = Join-Path $scriptDir "codebreu.wxs"
 Write-Host "Building MSI -> $OutFile"
 & wix build $wxs -arch x64 -d "StageDir=$stage" -d "HaveAmdAgs=$haveAmdAgs" -o $OutFile -acceptEula wix7
 

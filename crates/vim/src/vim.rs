@@ -1,4 +1,4 @@
-//! Vim support for V-Agent.
+//! Vim support for Codebreu.
 
 #[cfg(test)]
 mod test;

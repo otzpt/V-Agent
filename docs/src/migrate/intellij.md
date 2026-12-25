@@ -1,42 +1,42 @@
 ---
-title: How to Migrate from IntelliJ IDEA to V-Agent
-description: "Guide for migrating from IntelliJ IDEA to V-Agent, including settings and keybindings."
+title: How to Migrate from IntelliJ IDEA to Codebreu
+description: "Guide for migrating from IntelliJ IDEA to Codebreu, including settings and keybindings."
 ---
 
-# How to Migrate from IntelliJ IDEA to V-Agent
+# How to Migrate from IntelliJ IDEA to Codebreu
 
-This guide covers how to set up V-Agent if you're coming from IntelliJ IDEA, including keybindings, settings, and the differences you should expect.
+This guide covers how to set up Codebreu if you're coming from IntelliJ IDEA, including keybindings, settings, and the differences you should expect.
 
-## Install V-Agent
+## Install Codebreu
 
-V-Agent is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
+Codebreu is available on Linux and Windows (macOS builds aren't published yet — see [Installation](../installation.md)).
 
 For Arch-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.pkg.tar.zst
-sudo pacman -U V-Agent-x86_64.pkg.tar.zst
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.pkg.tar.zst
+sudo pacman -U Codebreu-x86_64.pkg.tar.zst
 ```
 
 For Debian-based distros:
 
 ```sh
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-amd64.deb
-sudo apt install ./V-Agent-amd64.deb
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install ./Codebreu-amd64.deb
 ```
 
 For Windows, download the `.msi` installer:
 
 ```powershell
-irm https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x64.msi -OutFile V-Agent.msi
-msiexec /i V-Agent.msi
+irm https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x64.msi -OutFile Codebreu.msi
+msiexec /i Codebreu.msi
 ```
 
 See [Installation](../installation.md) for the AppImage and portable tarball/`.zip` options too.
 
-After installation, you can launch V-Agent from your Start menu (Windows) or directly from the terminal using:
-`v-agent .`
-This opens the current directory in V-Agent.
+After installation, you can launch Codebreu from your Start menu (Windows) or directly from the terminal using:
+`codebreu .`
+This opens the current directory in Codebreu.
 
 ## Set Up the JetBrains Keymap
 
@@ -56,7 +56,7 @@ You can configure most settings in the Settings Editor ({#kb zed::OpenSettings})
 
 Settings IntelliJ users typically configure first:
 
-| V-Agent Setting         | What it does                                                                    |
+| Codebreu Setting         | What it does                                                                    |
 | ----------------------- | ------------------------------------------------------------------------------- |
 | `format_on_save`        | Auto-format when saving. Set to `"on"` to enable.                               |
 | `soft_wrap`             | Wrap long lines. Options: `"none"`, `"editor_width"`, `"preferred_line_length"` |
@@ -64,18 +64,18 @@ Settings IntelliJ users typically configure first:
 | `inlay_hints`           | Show parameter names and type hints inline, like IntelliJ's hints.              |
 | `relative_line_numbers` | Useful if you're coming from IdeaVim.                                           |
 
-V-Agent also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project, similar to how you might use `.idea` folders in IntelliJ.
+Codebreu also supports per-project settings. Create a `.zed/settings.json` file in your project root to override global settings for that project, similar to how you might use `.idea` folders in IntelliJ.
 
 > **Tip:** If you're joining an existing project, check `format_on_save` before making your first commit. Otherwise you might accidentally reformat an entire file when you only meant to change one line.
 
 ## Open or Create a Project
 
-After setup, press `Cmd+Shift+O` (with JetBrains keymap) to open a folder. This becomes your workspace in V-Agent. Unlike IntelliJ, there's no project configuration wizard, no `.iml` files, and no SDK setup required.
+After setup, press `Cmd+Shift+O` (with JetBrains keymap) to open a folder. This becomes your workspace in Codebreu. Unlike IntelliJ, there's no project configuration wizard, no `.iml` files, and no SDK setup required.
 
-To start a new project, create a directory using your terminal or file manager, then open it in V-Agent. The editor will treat that folder as the root of your project.
+To start a new project, create a directory using your terminal or file manager, then open it in Codebreu. The editor will treat that folder as the root of your project.
 
-You can also launch V-Agent from the terminal inside any folder with:
-`v-agent .`
+You can also launch Codebreu from the terminal inside any folder with:
+`codebreu .`
 
 Once inside a project:
 
@@ -87,9 +87,9 @@ Open buffers appear as tabs across the top. The Project Panel shows your file tr
 
 ## Differences in Keybindings
 
-If you chose the JetBrains keymap during onboarding, most of your shortcuts should already feel familiar. Here's a quick reference for how V-Agent compares to IntelliJ.
+If you chose the JetBrains keymap during onboarding, most of your shortcuts should already feel familiar. Here's a quick reference for how Codebreu compares to IntelliJ.
 
-### Common Shared Keybindings (V-Agent with JetBrains keymap ↔ IntelliJ)
+### Common Shared Keybindings (Codebreu with JetBrains keymap ↔ IntelliJ)
 
 | Action                        | Shortcut                   |
 | ----------------------------- | -------------------------- |
@@ -114,9 +114,9 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Go Back / Forward             | `Cmd + [` / `Cmd + ]`      |
 | Toggle Breakpoint             | `Ctrl + F8`                |
 
-### Different Keybindings (IntelliJ → V-Agent)
+### Different Keybindings (IntelliJ → Codebreu)
 
-| Action                 | IntelliJ    | V-Agent (JetBrains keymap) |
+| Action                 | IntelliJ    | Codebreu (JetBrains keymap) |
 | ---------------------- | ----------- | -------------------------- |
 | File Structure         | `Cmd + F12` | `Cmd + F12` (outline)      |
 | Navigate to Next Error | `F2`        | `F2`                       |
@@ -124,7 +124,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 | Debug                  | `Ctrl + D`  | `Alt + Shift + F9`         |
 | Stop                   | `Cmd + F2`  | `Ctrl + F2`                |
 
-### Unique to V-Agent
+### Unique to Codebreu
 
 | Action            | Shortcut                   | Notes                          |
 | ----------------- | -------------------------- | ------------------------------ |
@@ -138,7 +138,7 @@ If you chose the JetBrains keymap during onboarding, most of your shortcuts shou
 
 This opens a list of all available bindings. You can override individual shortcuts or remove conflicts.
 
-V-Agent also supports key sequences (multi-key shortcuts).
+Codebreu also supports key sequences (multi-key shortcuts).
 
 ## Differences in User Interfaces
 
@@ -146,9 +146,9 @@ V-Agent also supports key sequences (multi-key shortcuts).
 
 If you've used IntelliJ on large projects, you know the wait: "Indexing..." can take anywhere from 30 seconds to 15 minutes depending on project size. IntelliJ builds a comprehensive index of your entire codebase to power its code intelligence, and it re-indexes when dependencies change or after builds.
 
-V-Agent doesn't index. You open a folder and start working immediately. File search and navigation work instantly regardless of project size.
+Codebreu doesn't index. You open a folder and start working immediately. File search and navigation work instantly regardless of project size.
 
-IntelliJ's index powers features like finding all usages across your entire codebase, understanding class hierarchies, and detecting dead code. V-Agent delegates this work to language servers, which may not analyze at the same depth.
+IntelliJ's index powers features like finding all usages across your entire codebase, understanding class hierarchies, and detecting dead code. Codebreu delegates this work to language servers, which may not analyze at the same depth.
 
 **How to adapt:**
 
@@ -161,7 +161,7 @@ IntelliJ's index powers features like finding all usages across your entire code
 
 IntelliJ has its own language analysis engine built from scratch for each supported language. For Java, Kotlin, and other JVM languages, this engine understands your code thoroughly: it resolves types, tracks data flow, knows about framework annotations, and offers dozens of specialized refactorings.
 
-V-Agent uses the Language Server Protocol (LSP) for code intelligence. Each language has its own server: `jdtls` for Java, `rust-analyzer` for Rust, and so on.
+Codebreu uses the Language Server Protocol (LSP) for code intelligence. Each language has its own server: `jdtls` for Java, `rust-analyzer` for Rust, and so on.
 
 For some languages, the LSP experience is excellent. TypeScript, Rust, and Go have mature language servers that provide fast, accurate completions, diagnostics, and refactorings. For JVM languages, the gap might be more noticeable. The Eclipse-based Java language server is capable, but it won't match IntelliJ's depth for things like:
 
@@ -179,14 +179,14 @@ For some languages, the LSP experience is excellent. TypeScript, Rust, and Go ha
 
 IntelliJ manages projects through `.idea` folders containing XML configuration files, `.iml` module definitions, SDK assignments, and run configurations. This model enables IntelliJ to understand multi-module projects, manage dependencies automatically, and persist complex run/debug setups.
 
-V-Agent has no project model. A project is a folder. There's no wizard, no SDK selection screen, no module configuration.
+Codebreu has no project model. A project is a folder. There's no wizard, no SDK selection screen, no module configuration.
 
 This means:
 
-- Build commands are manual. V-Agent doesn't detect Maven or Gradle projects.
+- Build commands are manual. Codebreu doesn't detect Maven or Gradle projects.
 - Run configurations don't exist. You define tasks or use the terminal.
 - SDK management is external. Your language server uses whatever JDK is on your PATH.
-- There are no module boundaries. V-Agent sees folders, not project structure.
+- There are no module boundaries. Codebreu sees folders, not project structure.
 
 **How to adapt:**
 
@@ -212,13 +212,13 @@ This means:
 
 - Use `Ctrl+Alt+R` to run tasks quickly
 - Lean on your terminal (`Alt+F12`) for anything tasks don't cover
-- For multi-module projects, you can open each module as a separate V-Agent window, or open the root and navigate via file finder
+- For multi-module projects, you can open each module as a separate Codebreu window, or open the root and navigate via file finder
 
 ### No Framework Integration
 
 IntelliJ's value for enterprise Java development comes largely from its framework integration. Spring beans are understood and navigable. JPA entities get special treatment. Endpoints are indexed and searchable. Jakarta EE annotations modify how the IDE analyzes your code.
 
-V-Agent has none of this. The language server sees Java code as Java code, so it doesn't understand that `@Autowired` means something special or that this class is a REST controller.
+Codebreu has none of this. The language server sees Java code as Java code, so it doesn't understand that `@Autowired` means something special or that this class is a REST controller.
 
 Similarly for other stacks: no Rails integration, no Django awareness, no Angular/React-specific tooling beyond what the TypeScript language server provides.
 
@@ -227,17 +227,17 @@ Similarly for other stacks: no Rails integration, no Django awareness, no Angula
 - Use grep and file search liberally. `Cmd+Shift+F` with a regex can find endpoint definitions, bean names, or annotation usages.
 - Rely on your language server's "find references" (`Alt+F7`) for navigation—it works, just without framework context
 - For Spring Boot, keep the Actuator endpoints or a separate tool for understanding bean wiring
-- Consider using framework-specific CLI tools (Spring CLI, Rails generators) from V-Agent's terminal
+- Consider using framework-specific CLI tools (Spring CLI, Rails generators) from Codebreu's terminal
 
-> **Tip:** For database work, pick up a dedicated tool like DataGrip, DBeaver, or TablePlus. Many developers who switch to V-Agent keep DataGrip around specifically for SQL—it integrates well with your existing JetBrains license.
+> **Tip:** For database work, pick up a dedicated tool like DataGrip, DBeaver, or TablePlus. Many developers who switch to Codebreu keep DataGrip around specifically for SQL—it integrates well with your existing JetBrains license.
 
-If your daily work depends heavily on framework-aware navigation and refactoring, you'll feel the gap. V-Agent works best when you're comfortable navigating code through search rather than specialized tooling, or when your language has strong LSP support that covers most of what you need.
+If your daily work depends heavily on framework-aware navigation and refactoring, you'll feel the gap. Codebreu works best when you're comfortable navigating code through search rather than specialized tooling, or when your language has strong LSP support that covers most of what you need.
 
 ### Tool Windows vs. Docks
 
-IntelliJ organizes auxiliary views into numbered tool windows (Project = 1, Git = 9, Terminal = Alt+F12, etc.). V-Agent uses a similar concept called "docks":
+IntelliJ organizes auxiliary views into numbered tool windows (Project = 1, Git = 9, Terminal = Alt+F12, etc.). Codebreu uses a similar concept called "docks":
 
-| IntelliJ Tool Window | V-Agent Equivalent | Shortcut (JetBrains keymap) |
+| IntelliJ Tool Window | Codebreu Equivalent | Shortcut (JetBrains keymap) |
 | -------------------- | ------------------ | --------------------------- |
 | Project (1)          | Project Panel      | `Cmd + 1`                   |
 | Git (9 or Cmd+0)     | Git Panel          | `Cmd + 0`                   |
@@ -246,15 +246,15 @@ IntelliJ organizes auxiliary views into numbered tool windows (Project = 1, Git 
 | Problems (6)         | Diagnostics        | `Cmd + 6`                   |
 | Debug (5)            | Debug Panel        | `Cmd + 5`                   |
 
-V-Agent has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
+Codebreu has three dock positions: left, bottom, and right. Panels can be moved between docks by dragging or through settings.
 
-> **Tip:** IntelliJ has an "Override IDE shortcuts" setting that lets terminal shortcuts like `Ctrl+Left/Right` work normally. In V-Agent, terminal keybindings are separate—check your keymap if familiar shortcuts aren't working in the terminal panel.
+> **Tip:** IntelliJ has an "Override IDE shortcuts" setting that lets terminal shortcuts like `Ctrl+Left/Right` work normally. In Codebreu, terminal keybindings are separate—check your keymap if familiar shortcuts aren't working in the terminal panel.
 
 ### Debugging
 
-Both IntelliJ and V-Agent offer integrated debugging, but the experience differs:
+Both IntelliJ and Codebreu offer integrated debugging, but the experience differs:
 
-- V-Agent's [debugger](../debugger.md) uses the Debug Adapter Protocol (DAP), supporting multiple languages
+- Codebreu's [debugger](../debugger.md) uses the Debug Adapter Protocol (DAP), supporting multiple languages
 - Set breakpoints with `Ctrl+F8`
 - Start debugging with `Alt+Shift+F9`
 - Step through code with `F7` (step into), `F8` (step over), `Shift+F8` (step out)
@@ -266,13 +266,13 @@ The Debug Panel (`Cmd+5`) shows variables, call stack, and breakpoints—similar
 
 IntelliJ has a large plugin catalog covering everything from language support to database tools to deployment integrations.
 
-V-Agent's extension catalog is smaller and more focused:
+Codebreu's extension catalog is smaller and more focused:
 
 - Language support and syntax highlighting
 - Themes
 - Context servers
 
-Several features that require plugins in other editors are built into V-Agent:
+Several features that require plugins in other editors are built into Codebreu:
 
 - Real-time collaboration with voice chat
 - AI coding assistance
@@ -280,23 +280,23 @@ Several features that require plugins in other editors are built into V-Agent:
 - Task runner
 - LSP-based code intelligence
 
-You won't find one-to-one replacements for every IntelliJ plugin, especially for framework-specific tools, database clients, or application server integrations. For those workflows, you may need to use external tools alongside V-Agent.
+You won't find one-to-one replacements for every IntelliJ plugin, especially for framework-specific tools, database clients, or application server integrations. For those workflows, you may need to use external tools alongside Codebreu.
 
-## Collaboration in V-Agent vs. IntelliJ
+## Collaboration in Codebreu vs. IntelliJ
 
-IntelliJ offers Code With Me as a separate plugin for collaboration. V-Agent has collaboration built into the core experience.
+IntelliJ offers Code With Me as a separate plugin for collaboration. Codebreu has collaboration built into the core experience.
 
 - Open the Collab Panel in the left dock
 - Create a channel and invite your collaborators to join
 - Share your screen or your codebase directly
 
-This connects through Zed Industries' collaboration servers (the same account system as [V-Agent-hosted models](../ai/privacy-and-security.md)) — V-Agent doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
+This connects through Zed Industries' collaboration servers (the same account system as [Codebreu-hosted models](../ai/privacy-and-security.md)) — Codebreu doesn't run its own. See [upstream's collaboration docs](https://zed.dev/docs/collaboration) for details; there's no local copy of that page in this fork.
 
 Once connected, you'll see each other's cursors, selections, and edits in real time. Voice chat is included. There's no need for separate tools or third-party logins.
 
-## Using AI in V-Agent
+## Using AI in Codebreu
 
-If you're used to AI assistants in IntelliJ (like GitHub Copilot or JetBrains AI), V-Agent offers similar capabilities with more flexibility.
+If you're used to AI assistants in IntelliJ (like GitHub Copilot or JetBrains AI), Codebreu offers similar capabilities with more flexibility.
 
 ### Configuring GitHub Copilot
 
@@ -305,19 +305,19 @@ If you're used to AI assistants in IntelliJ (like GitHub Copilot or JetBrains AI
 3. Click **Configure** next to "Configure Providers"
 4. Under **GitHub Copilot**, click **Sign in to GitHub**
 
-Once signed in, just start typing. V-Agent will offer suggestions inline for you to accept.
+Once signed in, just start typing. Codebreu will offer suggestions inline for you to accept.
 
 ### Additional AI Options
 
-To use other AI models in V-Agent, you have several options:
+To use other AI models in Codebreu, you have several options:
 
-- Use [Zed Pro](https://zed.dev/pricing)'s [V-Agent-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something V-Agent sells
+- Use [Zed Pro](https://zed.dev/pricing)'s [Codebreu-hosted models](../ai/privacy-and-security.md), with higher rate limits — Zed Industries' paid tier, not something Codebreu sells
 - Bring your own [API keys](../ai/use-api-access.md), no authentication needed
 - Use [External Agents like Claude Agent](../ai/external-agents.md)
 
 ## Advanced Config and Productivity Tweaks
 
-V-Agent exposes advanced settings for power users who want to fine-tune their environment.
+Codebreu exposes advanced settings for power users who want to fine-tune their environment.
 
 Here are a few useful tweaks:
 
@@ -349,11 +349,11 @@ Here are a few useful tweaks:
 
 ## Next Steps
 
-Now that you're set up, here are some resources to help you get the most out of V-Agent:
+Now that you're set up, here are some resources to help you get the most out of Codebreu:
 
 - [All Settings](../reference/all-settings.md) — Customize settings, themes, and editor behavior
 - [Key Bindings](../key-bindings.md) — Learn how to customize and extend your keymap
 - [Tasks](../tasks.md) — Set up build and run commands for your projects
-- [AI Features](../ai/overview.md) — Explore V-Agent's AI capabilities beyond code completion
+- [AI Features](../ai/overview.md) — Explore Codebreu's AI capabilities beyond code completion
 - Collaboration — Share your projects and code together in real time
 - [Languages](../languages.md) — Language-specific setup guides, including Java and Kotlin

@@ -1,9 +1,9 @@
 ---
-title: V-Agent on Void Linux
-description: "Installing and building V-Agent on Void Linux, and the quirks specific to it."
+title: Codebreu on Void Linux
+description: "Installing and building Codebreu on Void Linux, and the quirks specific to it."
 ---
 
-# V-Agent on Void Linux
+# Codebreu on Void Linux
 
 Void is supported on the **glibc** variant only. Everything below assumes it.
 
@@ -35,7 +35,7 @@ number matters for the dependency the package declares.
 
 This is the part that catches people out. Void has no `vulkan-driver` virtual
 package, and installing `mesa` does **not** install a Vulkan ICD. The driver
-is a separate package per GPU, and no V-Agent package can depend on it:
+is a separate package per GPU, and no Codebreu package can depend on it:
 
 | GPU | Package |
 |---|---|
@@ -59,21 +59,21 @@ no device, the ICD is missing: check `/usr/share/vulkan/icd.d/` for a `.json`
 matching your GPU.
 
 CUDA being broken is not evidence that Vulkan is broken. They are separate
-driver entry points, and V-Agent uses only Vulkan.
+driver entry points, and Codebreu uses only Vulkan.
 
-## Installing V-Agent
+## Installing Codebreu
 
 ### From the release `.xbps`
 
-Download `v-agent-<version>_1.x86_64.xbps` from the
-[releases page](https://github.com/otzpt/V-Agent/releases). xbps has no
+Download `codebreu-<version>_1.x86_64.xbps` from the
+[releases page](https://github.com/otzpt/Codebreu/releases). xbps has no
 equivalent of `pacman -U` or `dnf install ./file.rpm`: it installs from
 repositories, so the directory holding the file has to be indexed first.
 
 ```sh
 cd ~/Downloads
-xbps-rindex -a v-agent-*.x86_64.xbps
-sudo xbps-install -R ~/Downloads v-agent
+xbps-rindex -a codebreu-*.x86_64.xbps
+sudo xbps-install -R ~/Downloads codebreu
 ```
 
 The release asset name carries the version, so `releases/latest/download/` does
@@ -94,9 +94,9 @@ list:
 ```sh
 git clone --depth 1 https://github.com/void-linux/void-packages
 cd void-packages && ./xbps-src binary-bootstrap
-cp -r /path/to/V-Agent/packaging/void srcpkgs/v-agent-bin
-./xbps-src pkg v-agent-bin
-sudo xbps-install --repository hostdir/binpkgs v-agent-bin
+cp -r /path/to/Codebreu/packaging/void srcpkgs/codebreu-bin
+./xbps-src pkg codebreu-bin
+sudo xbps-install --repository hostdir/binpkgs codebreu-bin
 ```
 
 This does not require root until the final install step.
@@ -115,7 +115,7 @@ script/linux
 cargo run
 ```
 
-See [Building V-Agent for Linux](./linux.md) for the rest, which is not
+See [Building Codebreu for Linux](./linux.md) for the rest, which is not
 Void-specific.
 
 Two Void-specific things that script does not do for you:
@@ -136,14 +136,14 @@ three by hand.
 
 ## Package size
 
-The release binary ships unstripped so that V-Agent's hang detector can
+The release binary ships unstripped so that Codebreu's hang detector can
 symbolize its own backtraces. Installed size is roughly 2.3 GB against a
 405 MB download. This is inherited from the `debug = "limited"` setting in the
 workspace release profile, not from the packaging.
 
 ## Upstreaming
 
-Getting `v-agent` into the official `void-packages` repository requires review
+Getting `codebreu` into the official `void-packages` repository requires review
 by a Void maintainer, the same adoption problem that applies to Arch's official
 repositories and to Debian. The realistic path if that stalls is a self-hosted
 xbps repository, which users add once and then install from normally.

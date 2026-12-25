@@ -1,4 +1,4 @@
-//! V-Agent: Hackatime / WakaTime coding-time tracking.
+//! Codebreu: Hackatime / WakaTime coding-time tracking.
 //!
 //! Sends heartbeats through `wakatime-cli` — the standard WakaTime agent, which
 //! handles queuing, offline buffering, and reads credentials (`api_key`,
@@ -20,8 +20,8 @@ use ui::{Color, Icon, IconName, IconSize};
 use util::ResultExt as _;
 use workspace::{Event, MultiWorkspace, Workspace};
 
-/// Identifies V-Agent to the WakaTime API.
-const PLUGIN: &str = concat!("V-Agent/", env!("CARGO_PKG_VERSION"));
+/// Identifies Codebreu to the WakaTime API.
+const PLUGIN: &str = concat!("Codebreu/", env!("CARGO_PKG_VERSION"));
 
 /// WakaTime's convention: at most one heartbeat per file per two minutes,
 /// unless the file was just saved (a "write", which always sends).
@@ -154,7 +154,7 @@ fn launch_cli_install(cx: &mut App) {
         let dest = dest.to_string_lossy().to_string();
         let script = format!(
             "$ErrorActionPreference = 'Stop'\r\n\
-             Write-Host 'V-Agent - installing wakatime-cli' -ForegroundColor Cyan\r\n\
+             Write-Host 'Codebreu - installing wakatime-cli' -ForegroundColor Cyan\r\n\
              Write-Host 'Source      : {repo}/releases/latest'\r\n\
              Write-Host 'Destination : {dest}'\r\n\
              Write-Host 'This is the official WakaTime agent. Nothing else is installed.'\r\n\
@@ -166,13 +166,13 @@ fn launch_cli_install(cx: &mut App) {
              Copy-Item (Join-Path '{dest}' 'wakatime-cli-windows-amd64.exe') (Join-Path '{dest}' 'wakatime-cli.exe') -Force\r\n\
              Remove-Item $zip -Force\r\n\
              Write-Host ''\r\n\
-             Write-Host 'Done. Restart V-Agent and your coding time will be tracked.' -ForegroundColor Green\r\n\
+             Write-Host 'Done. Restart Codebreu and your coding time will be tracked.' -ForegroundColor Green\r\n\
              Read-Host 'Press Enter to close'\r\n",
             repo = WAKATIME_CLI_REPO,
             dest = dest
         );
         let mut path = std::env::temp_dir();
-        path.push("vagent_install_wakatime.ps1");
+        path.push("codebreu_install_wakatime.ps1");
         if std::fs::write(&path, script).is_ok()
             && let Some(p) = path.to_str()
         {

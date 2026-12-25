@@ -1,6 +1,6 @@
 ---
 title: XML
-description: "Configure XML language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure XML language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # XML
@@ -11,7 +11,7 @@ XML support is available through the [XML extension](https://github.com/sweetppr
 
 ## Configuration
 
-If you have additional file extensions that are not being automatically recognized as XML just add them to [file_types](../reference/all-settings.md#file-types) in your V-Agent settings:
+If you have additional file extensions that are not being automatically recognized as XML just add them to [file_types](../reference/all-settings.md#file-types) in your Codebreu settings:
 
 ```json [settings]
   "file_types": {

@@ -1,9 +1,10 @@
-//! Paths to locations used by V-Agent.
+//! Paths to locations used by Codebreu.
 
 use std::env;
 use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, OnceLock};
 
+use anyhow::Context as _;
 use util::paths::SanitizedPath;
 pub use util::paths::home_dir;
 use util::rel_path::RelPath;
@@ -14,8 +15,12 @@ pub const EDITORCONFIG_NAME: &str = ".editorconfig";
 /// The application name, used to derive platform-specific data, config, cache,
 /// and state directory paths.
 ///
-/// Forks should change this to avoid colliding with V-Agent's user data.
-pub const APP_NAME: &str = "V-Agent";
+/// Forks should change this to avoid colliding with Codebreu's user data.
+pub const APP_NAME: &str = "Codebreu";
+
+/// The name this app had up to 1.2.2. Its directories are taken over by
+/// [`move_dirs_from_previous_name`].
+const PREVIOUS_APP_NAME: &str = "V-Agent";
 
 /// Lowercased form of [`APP_NAME`], for use in XDG-style paths on
 /// Linux/FreeBSD and the macOS `~/.config` fallback.
@@ -53,16 +58,16 @@ static CUSTOM_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// The resolved data directory, combining custom override or platform defaults.
 /// This is set once and cached for subsequent calls.
-/// On macOS, this is `~/Library/Application Support/V-Agent`.
+/// On macOS, this is `~/Library/Application Support/Codebreu`.
 /// On Linux/FreeBSD, this is `$XDG_DATA_HOME/zed`.
-/// On Windows, this is `%LOCALAPPDATA%\V-Agent`.
+/// On Windows, this is `%LOCALAPPDATA%\Codebreu`.
 static CURRENT_DATA_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// The resolved config directory, combining custom override or platform defaults.
 /// This is set once and cached for subsequent calls.
 /// On macOS, this is `~/.config/zed`.
 /// On Linux/FreeBSD, this is `$XDG_CONFIG_HOME/zed`.
-/// On Windows, this is `%APPDATA%\V-Agent`.
+/// On Windows, this is `%APPDATA%\Codebreu`.
 static CONFIG_DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Returns the relative path to the zed_server directory on the ssh host.
@@ -118,7 +123,7 @@ pub fn set_custom_data_dir(dir: &str) -> &'static PathBuf {
     })
 }
 
-/// Returns the path to the configuration directory used by V-Agent.
+/// Returns the path to the configuration directory used by Codebreu.
 pub fn config_dir() -> &'static PathBuf {
     CONFIG_DIR.get_or_init(|| {
         if let Some(custom_dir) = CUSTOM_DATA_DIR.get() {
@@ -140,7 +145,7 @@ pub fn config_dir() -> &'static PathBuf {
     })
 }
 
-/// Returns the path to the data directory used by V-Agent.
+/// Returns the path to the data directory used by Codebreu.
 pub fn data_dir() -> &'static PathBuf {
     CURRENT_DATA_DIR.get_or_init(|| {
         if let Some(custom_dir) = CUSTOM_DATA_DIR.get() {
@@ -189,7 +194,75 @@ pub fn state_dir() -> &'static PathBuf {
     })
 }
 
-/// Returns the path to the temp directory used by V-Agent.
+/// Moves the settings, threads and other data saved under the app's previous
+/// name to the current directories. Does nothing once they exist, or when a
+/// custom data directory is set. Must run before anything creates them.
+///
+/// The cache directory is left behind: everything in it can be recreated.
+pub fn move_dirs_from_previous_name() -> anyhow::Result<()> {
+    if CUSTOM_DATA_DIR.get().is_some() {
+        return Ok(());
+    }
+    // Data goes first. It holds the databases, so on Windows this is the move
+    // that fails while the old app is open, before anything else has changed.
+    for new in [data_dir(), state_dir(), config_dir()] {
+        let name = if new.ends_with(APP_NAME) {
+            PREVIOUS_APP_NAME.to_string()
+        } else {
+            PREVIOUS_APP_NAME.to_ascii_lowercase()
+        };
+        move_previous_dir(&new.with_file_name(name), new)?;
+    }
+    Ok(())
+}
+
+fn move_previous_dir(old: &Path, new: &Path) -> anyhow::Result<()> {
+    if new.exists() || old.is_symlink() || !old.is_dir() {
+        return Ok(());
+    }
+    #[cfg(unix)]
+    anyhow::ensure!(
+        !has_live_socket(old)?,
+        "{PREVIOUS_APP_NAME} is still open. Close it, then start {APP_NAME} again."
+    );
+    std::fs::rename(old, new).with_context(|| {
+        format!(
+            "Could not move {} to {}. If {PREVIOUS_APP_NAME} is open, close it, \
+             then start {APP_NAME} again.",
+            old.display(),
+            new.display()
+        )
+    })?;
+    // The databases and downloaded tools hold absolute paths into the old
+    // directory, so keep those working. Windows needs extra rights to create
+    // symlinks, so stale paths there are left to be recreated.
+    #[cfg(unix)]
+    if let Err(error) = std::os::unix::fs::symlink(new, old) {
+        eprintln!("could not link {} to its new place: {error}", old.display());
+    }
+    Ok(())
+}
+
+/// Whether a running app is listening on one of the `zed-<channel>.sock`
+/// sockets in `dir`. A socket left behind by a crash refuses the connection.
+#[cfg(unix)]
+fn has_live_socket(dir: &Path) -> std::io::Result<bool> {
+    for entry in std::fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "sock")
+            && std::os::unix::net::UnixDatagram::unbound()?
+                .connect(&path)
+                .is_ok()
+        {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Returns the path to the temp directory used by Codebreu.
 pub fn temp_dir() -> &'static PathBuf {
     static TEMP_DIR: OnceLock<PathBuf> = OnceLock::new();
     TEMP_DIR.get_or_init(|| {
@@ -236,19 +309,19 @@ pub fn logs_dir() -> &'static PathBuf {
     })
 }
 
-/// Returns the path to the V-Agent server directory on this SSH host.
+/// Returns the path to the Codebreu server directory on this SSH host.
 pub fn remote_server_state_dir() -> &'static PathBuf {
     static REMOTE_SERVER_STATE: OnceLock<PathBuf> = OnceLock::new();
     REMOTE_SERVER_STATE.get_or_init(|| data_dir().join("server_state"))
 }
 
-/// Returns the path to the `V-Agent.log` file.
+/// Returns the path to the `Codebreu.log` file.
 pub fn log_file() -> &'static PathBuf {
     static LOG_FILE: OnceLock<PathBuf> = OnceLock::new();
     LOG_FILE.get_or_init(|| logs_dir().join(format!("{}.log", APP_NAME)))
 }
 
-/// Returns the path to the `V-Agent.log.old` file.
+/// Returns the path to the `Codebreu.log.old` file.
 pub fn old_log_file() -> &'static PathBuf {
     static OLD_LOG_FILE: OnceLock<PathBuf> = OnceLock::new();
     OLD_LOG_FILE.get_or_init(|| logs_dir().join(format!("{}.log.old", APP_NAME)))
@@ -319,7 +392,7 @@ pub fn debug_scenarios_file() -> &'static PathBuf {
 /// Returns the path to the user-global `AGENTS.md` file.
 ///
 /// This file holds personal agent instructions that apply to every project the
-/// user opens, and is loaded into the native V-Agent agent's system prompt.
+/// user opens, and is loaded into the native Codebreu agent's system prompt.
 pub fn agents_file() -> &'static PathBuf {
     static AGENTS_FILE: OnceLock<PathBuf> = OnceLock::new();
     AGENTS_FILE.get_or_init(|| config_dir().join("AGENTS.md"))
@@ -400,7 +473,7 @@ pub fn prompts_dir() -> &'static PathBuf {
 ///
 /// # Arguments
 ///
-/// * `dev_mode` - If true, assumes the current working directory is the V-Agent repository.
+/// * `dev_mode` - If true, assumes the current working directory is the Codebreu repository.
 pub fn prompt_overrides_dir(repo_path: Option<&Path>) -> PathBuf {
     if let Some(path) = repo_path {
         let dev_path = path.join("assets").join("prompts");
@@ -437,7 +510,7 @@ pub fn embeddings_dir() -> &'static PathBuf {
 
 /// Returns the path to the languages directory.
 ///
-/// This is where language servers are downloaded to for languages built-in to V-Agent.
+/// This is where language servers are downloaded to for languages built-in to Codebreu.
 pub fn languages_dir() -> &'static PathBuf {
     static LANGUAGES_DIR: OnceLock<PathBuf> = OnceLock::new();
     LANGUAGES_DIR.get_or_init(|| data_dir().join("languages"))
@@ -445,7 +518,7 @@ pub fn languages_dir() -> &'static PathBuf {
 
 /// Returns the path to the debug adapters directory
 ///
-/// This is where debug adapters are downloaded to for DAPs that are built-in to V-Agent.
+/// This is where debug adapters are downloaded to for DAPs that are built-in to Codebreu.
 pub fn debug_adapters_dir() -> &'static PathBuf {
     static DEBUG_ADAPTERS_DIR: OnceLock<PathBuf> = OnceLock::new();
     DEBUG_ADAPTERS_DIR.get_or_init(|| data_dir().join("debug_adapters"))
@@ -634,4 +707,65 @@ pub fn global_gitignore_path() -> Option<PathBuf> {
     GLOBAL_GITIGNORE_PATH
         .get_or_init(::ignore::gitignore::gitconfig_excludes_path)
         .clone()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_move_previous_dir() {
+        let temp = tempfile::tempdir().unwrap();
+        let (old, new) = (temp.path().join("old"), temp.path().join("new"));
+
+        // A fresh install has nothing to move.
+        move_previous_dir(&old, &new).unwrap();
+        assert!(!new.exists());
+
+        std::fs::create_dir(&old).unwrap();
+        std::fs::write(old.join("settings.json"), "{}").unwrap();
+
+        #[cfg(unix)]
+        {
+            let socket = std::os::unix::net::UnixDatagram::bind(old.join("zed-stable.sock"));
+            let error = move_previous_dir(&old, &new).unwrap_err();
+            assert!(error.to_string().contains("still open"), "{error}");
+            assert!(old.join("settings.json").exists() && !new.exists());
+            // The file stays behind after a crash; it must not block the move.
+            drop(socket);
+        }
+
+        move_previous_dir(&old, &new).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(new.join("settings.json")).unwrap(),
+            "{}"
+        );
+        #[cfg(unix)]
+        assert!(old.is_symlink() && old.join("settings.json").exists());
+
+        // Later starts leave the new directory alone.
+        std::fs::write(new.join("settings.json"), "changed").unwrap();
+        move_previous_dir(&old, &new).unwrap();
+        assert_eq!(
+            std::fs::read_to_string(new.join("settings.json")).unwrap(),
+            "changed"
+        );
+    }
+
+    #[test]
+    fn test_existing_new_dir_is_never_replaced() {
+        let temp = tempfile::tempdir().unwrap();
+        let (old, new) = (temp.path().join("old"), temp.path().join("new"));
+        for (dir, text) in [(&old, "old"), (&new, "new")] {
+            std::fs::create_dir(dir).unwrap();
+            std::fs::write(dir.join("settings.json"), text).unwrap();
+        }
+        move_previous_dir(&old, &new).unwrap();
+        for (dir, text) in [(&old, "old"), (&new, "new")] {
+            assert_eq!(
+                std::fs::read_to_string(dir.join("settings.json")).unwrap(),
+                text
+            );
+        }
+    }
 }

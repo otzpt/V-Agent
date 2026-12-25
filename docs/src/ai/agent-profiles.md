@@ -1,17 +1,17 @@
 ---
-title: Agent Profiles - V-Agent
-description: Configure V-Agent Agent profiles for model selection, built-in tool availability, and MCP tool availability.
+title: Agent Profiles - Codebreu
+description: Configure Codebreu Agent profiles for model selection, built-in tool availability, and MCP tool availability.
 ---
 
 # Agent Profiles
 
-Agent profiles control how the [V-Agent Agent](./zed-agent.md) behaves in a thread. A profile can set a default model and choose which [built-in tools](./tools.md) and MCP tools are available.
+Agent profiles control how the [Codebreu Agent](./zed-agent.md) behaves in a thread. A profile can set a default model and choose which [built-in tools](./tools.md) and MCP tools are available.
 
 Profiles do not decide whether a tool call is allowed automatically. Use [Tool Permissions](./tool-permissions.md) to control allow, deny, and confirm behavior.
 
 ## Built-in Profiles {#built-in-profiles}
 
-V-Agent includes three built-in profiles:
+Codebreu includes three built-in profiles:
 
 - `Write`: enables tools for reading, editing, and running commands.
 - `Ask`: focuses on read-only codebase questions.
@@ -69,8 +69,8 @@ The exact model IDs and provider IDs depend on your configured [LLM Providers](.
 | Agent profile    | Whether a tool is available in a profile                              | Disable `terminal` in a read-only profile |
 | Tool permissions | Whether a permission-gated tool call is allowed, denied, or confirmed | Always confirm `terminal` commands        |
 
-If a tool is not available in the active profile, the V-Agent Agent cannot use it. If the tool is available and permission-gated, [Tool Permissions](./tool-permissions.md) still controls whether the tool call requires approval.
+If a tool is not available in the active profile, the Codebreu Agent cannot use it. If the tool is available and permission-gated, [Tool Permissions](./tool-permissions.md) still controls whether the tool call requires approval.
 
 ## Agent Path Boundaries {#agent-path-boundaries}
 
-Agent profiles apply to the V-Agent Agent. External Agents and [Terminal Threads](./terminal-threads.md) do not use V-Agent Agent profiles unless their integration explicitly supports similar behavior.
+Agent profiles apply to the Codebreu Agent. External Agents and [Terminal Threads](./terminal-threads.md) do not use Codebreu Agent profiles unless their integration explicitly supports similar behavior.

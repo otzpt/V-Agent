@@ -1,13 +1,13 @@
 ---
-title: Building V-Agent for Linux
-description: "Guide to building zed for linux for V-Agent development."
+title: Building Codebreu for Linux
+description: "Guide to building zed for linux for Codebreu development."
 ---
 
-# Building V-Agent for Linux
+# Building Codebreu for Linux
 
 ## Repository
 
-Clone the [V-Agent repository](https://github.com/zed-industries/zed).
+Clone the [Codebreu repository](https://github.com/zed-industries/zed).
 
 ## Dependencies
 
@@ -23,7 +23,7 @@ Clone the [V-Agent repository](https://github.com/zed-industries/zed).
 
 ## Building from source
 
-Once the dependencies are installed, you can build V-Agent using [Cargo](https://doc.rust-lang.org/cargo/).
+Once the dependencies are installed, you can build Codebreu using [Cargo](https://doc.rust-lang.org/cargo/).
 
 For a debug build of the editor:
 
@@ -51,42 +51,42 @@ Upstream Zed installs a local build with:
 ./script/install-linux
 ```
 
-This builds `zed` and the `cli` in release mode, installs the binary at `~/.local/bin/zed`, and installs `.desktop` files to `~/.local/share`. In this fork, `script/install-linux` chains into `script/bundle-linux` and `script/install.sh`, which still reference the pre-rename `zed` binary target and download from `cloud.zed.dev` — neither matches the current `crates/zed` `[[bin]] name = "v-agent"` or the GitHub-Releases-based install flow in `.github/workflows/release.yml`, so this script does not currently work for V-Agent. Build with `cargo build --release --bin v-agent` and run `./target/release/v-agent` directly instead (see the root [README](https://github.com/otzpt/V-Agent/blob/main/README.md#building-from-source)).
+This builds `zed` and the `cli` in release mode, installs the binary at `~/.local/bin/zed`, and installs `.desktop` files to `~/.local/share`. In this fork, `script/install-linux` chains into `script/bundle-linux` and `script/install.sh`, which still reference the pre-rename `zed` binary target and download from `cloud.zed.dev` — neither matches the current `crates/zed` `[[bin]] name = "codebreu"` or the GitHub-Releases-based install flow in `.github/workflows/release.yml`, so this script does not currently work for Codebreu. Build with `cargo build --release --bin codebreu` and run `./target/release/codebreu` directly instead (see the root [README](https://github.com/otzpt/Codebreu/blob/main/README.md#building-from-source)).
 
 ## Wayland & X11
 
-V-Agent supports both X11 and Wayland. By default, we pick whichever we can find at runtime. If you're on Wayland and want to run in X11 mode, use the environment variable `WAYLAND_DISPLAY=''`.
+Codebreu supports both X11 and Wayland. By default, we pick whichever we can find at runtime. If you're on Wayland and want to run in X11 mode, use the environment variable `WAYLAND_DISPLAY=''`.
 
-## Notes for packaging V-Agent
+## Notes for packaging Codebreu
 
-This section is for distribution maintainers packaging V-Agent — but describes upstream Zed's two-binary packaging architecture (`cli` + `zed-editor`), which predates this fork's binary rename. V-Agent's actual release packaging is a single `v-agent` binary with app ID `io.github.otzpt.VAgent`; see [`.github/workflows/release.yml`](https://github.com/otzpt/V-Agent/blob/main/.github/workflows/release.yml) for the authoritative, current build steps rather than the notes below.
+This section is for distribution maintainers packaging Codebreu — but describes upstream Zed's two-binary packaging architecture (`cli` + `zed-editor`), which predates this fork's binary rename. Codebreu's actual release packaging is a single `codebreu` binary with app ID `io.github.otzpt.Codebreu`; see [`.github/workflows/release.yml`](https://github.com/otzpt/Codebreu/blob/main/.github/workflows/release.yml) for the authoritative, current build steps rather than the notes below.
 
 ### Technical requirements
 
-V-Agent has two main binaries:
+Codebreu has two main binaries:
 
 - You will need to build `crates/cli` and make its binary available in `$PATH` with the name `zed`.
 - You will need to build `crates/zed` and put it at `$PATH/to/cli/../../libexec/zed-editor`. For example, if you are going to put the cli at `~/.local/bin/zed` put zed at `~/.local/libexec/zed-editor`. As some linux distributions (notably Arch) discourage the use of `libexec`, you can also put this binary at `$PATH/to/cli/../../lib/zed/zed-editor` (e.g. `~/.local/lib/zed/zed-editor`) instead.
 - If you are going to provide a `.desktop` file you can find a template in `crates/zed/resources/zed.desktop.in`, and use `envsubst` to populate it with the values required. This file should also be renamed to `$APP_ID.desktop` so that the file [follows the FreeDesktop standards](https://github.com/zed-industries/zed/issues/12707#issuecomment-2168742761). You should also make this desktop file executable (`chmod 755`).
 - You will need to ensure that the necessary libraries are installed. You can get the current list by [inspecting the built binary](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux#L65-L67) on your system.
 - For an example of a complete build script, see [script/bundle-linux](https://github.com/zed-industries/zed/blob/935cf542aebf55122ce6ed1c91d0fe8711970c82/script/bundle-linux).
-- You can disable V-Agent's auto updates and provide instructions for users who try to update V-Agent manually by building (or running) V-Agent with the environment variable `ZED_UPDATE_EXPLANATION`. For example: `ZED_UPDATE_EXPLANATION="Please use flatpak to update zed."`.
-- Make sure to update the contents of the `crates/zed/RELEASE_CHANNEL` file to 'nightly', 'preview', or 'stable', with no newline. This will cause V-Agent to use the credentials manager to remember a user's login.
+- You can disable Codebreu's auto updates and provide instructions for users who try to update Codebreu manually by building (or running) Codebreu with the environment variable `ZED_UPDATE_EXPLANATION`. For example: `ZED_UPDATE_EXPLANATION="Please use flatpak to update zed."`.
+- Make sure to update the contents of the `crates/zed/RELEASE_CHANNEL` file to 'nightly', 'preview', or 'stable', with no newline. This will cause Codebreu to use the credentials manager to remember a user's login.
 
 ### Other things to note
 
-V-Agent moves quickly, and distribution maintainers often have different constraints and priorities. The points below describe current trade-offs:
+Codebreu moves quickly, and distribution maintainers often have different constraints and priorities. The points below describe current trade-offs:
 
-- V-Agent is a fast-moving project. We typically publish 2-3 builds per week to address reported issues and ship larger changes.
+- Codebreu is a fast-moving project. We typically publish 2-3 builds per week to address reported issues and ship larger changes.
 - There are a couple of other `zed` binaries that may be present on Linux systems ([1](https://openzfs.github.io/openzfs-docs/man/v2.2/8/zed.8.html), [2](https://zed.brimdata.io/docs/commands/zed)). If you want to rename our CLI binary because of these issues, we suggest `zedit`, `zeditor`, or `zed-cli`.
-- V-Agent automatically installs versions of common developer tools, similar to rustup/rbenv/pyenv. This behavior is discussed [here](https://github.com/zed-industries/zed/issues/12589).
+- Codebreu automatically installs versions of common developer tools, similar to rustup/rbenv/pyenv. This behavior is discussed [here](https://github.com/zed-industries/zed/issues/12589).
 - Users can install extensions locally and from [zed-industries/extensions](https://github.com/zed-industries/extensions). Extensions may install additional tools such as language servers. Planned safety improvements are tracked [here](https://github.com/zed-industries/zed/issues/12358).
-- V-Agent connects to several online services by default (AI, telemetry, collaboration). AI and our telemetry can be disabled by your users with their zed settings or by patching our [default settings file](https://github.com/zed-industries/zed/blob/main/assets/settings/default.json).
-- Because of the points above, V-Agent currently does not work well with sandboxes. See [this discussion](https://github.com/zed-industries/zed/pull/12006#issuecomment-2130421220).
+- Codebreu connects to several online services by default (AI, telemetry, collaboration). AI and our telemetry can be disabled by your users with their zed settings or by patching our [default settings file](https://github.com/zed-industries/zed/blob/main/assets/settings/default.json).
+- Because of the points above, Codebreu currently does not work well with sandboxes. See [this discussion](https://github.com/zed-industries/zed/pull/12006#issuecomment-2130421220).
 
 ## Flatpak
 
-> V-Agent's current Flatpak integration exits the sandbox on startup. Workflows that rely on Flatpak's sandboxing may not work as expected.
+> Codebreu's current Flatpak integration exits the sandbox on startup. Workflows that rely on Flatpak's sandboxing may not work as expected.
 
 To build & install the Flatpak package locally follow the steps below:
 
@@ -104,7 +104,7 @@ $ sudo apt install heaptrack heaptrack-gui
 $ cargo install cargo-heaptrack
 ```
 
-Then, to build and run V-Agent with the profiler attached:
+Then, to build and run Codebreu with the profiler attached:
 
 ```sh
 $ cargo heaptrack -b zed
@@ -114,8 +114,8 @@ When this zed instance is exited, terminal output will include a command to run 
 
 ## Perf recording
 
-How to get a flamegraph with resolved symbols from a running V-Agent instance.
-Use this when V-Agent is using a lot of CPU. It is not useful for hangs.
+How to get a flamegraph with resolved symbols from a running Codebreu instance.
+Use this when Codebreu is using a lot of CPU. It is not useful for hangs.
 
 ### During the incident
 
@@ -143,7 +143,7 @@ Attach the `perf.data` file to your bug report together with the exact commit.
 
 This step is for whoever is investigating the report.
 
-- Build V-Agent with symbols:
+- Build Codebreu with symbols:
   Check out the commit found previously and modify `Cargo.toml`.
   Apply the following diff, then make a release build.
 

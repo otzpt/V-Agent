@@ -1,17 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  V-Agent Windows installer (WiX v5).
+  Codebreu Windows installer (WiX v5).
 
-  Per-user install to %LOCALAPPDATA%\Programs\V-Agent — no administrator
+  Per-user install to %LOCALAPPDATA%\Programs\Codebreu — no administrator
   rights required, and it does not touch a separately installed Zed. Build
   with packaging/windows/build-msi.ps1, which stages the binary and its
   runtime DLLs onto an ASCII path first (the repo lives under a path with
   non-ASCII characters, which some Windows build tools mishandle).
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <!-- UpgradeCode is the one V-Agent used, so this installer replaces it. -->
   <Package
-      Name="V-Agent"
-      Manufacturer="V-Agent"
+      Name="Codebreu"
+      Manufacturer="Codebreu"
       Version="1.2.2.0"
       UpgradeCode="83E8D434-55B4-4A23-811D-231EE457B302"
       Scope="perUser"
@@ -20,25 +21,25 @@
 
     <MajorUpgrade
         AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of V-Agent is already installed." />
+        DowngradeErrorMessage="A newer version of Codebreu is already installed." />
 
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
-    <Icon Id="VAgentIcon" SourceFile="$(var.StageDir)\v-agent.ico" />
-    <Property Id="ARPPRODUCTICON" Value="VAgentIcon" />
-    <Property Id="ARPHELPLINK" Value="https://github.com/otzpt/V-Agent" />
-    <Property Id="ARPURLINFOABOUT" Value="https://github.com/otzpt/V-Agent" />
+    <Icon Id="CodebreuIcon" SourceFile="$(var.StageDir)\codebreu.ico" />
+    <Property Id="ARPPRODUCTICON" Value="CodebreuIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/otzpt/Codebreu" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/otzpt/Codebreu" />
 
-    <!-- Install root: %LOCALAPPDATA%\Programs\V-Agent -->
+    <!-- Install root: %LOCALAPPDATA%\Programs\Codebreu -->
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="ProgramsFolder" Name="Programs">
-        <Directory Id="INSTALLFOLDER" Name="V-Agent" />
+        <Directory Id="INSTALLFOLDER" Name="Codebreu" />
       </Directory>
     </StandardDirectory>
 
     <!-- Start Menu folder -->
     <StandardDirectory Id="ProgramMenuFolder">
-      <Directory Id="AppShortcutFolder" Name="V-Agent" />
+      <Directory Id="AppShortcutFolder" Name="Codebreu" />
     </StandardDirectory>
 
     <StandardDirectory Id="DesktopFolder" />
@@ -46,7 +47,7 @@
     <!-- Payload: the editor plus its terminal and GPU runtime siblings -->
     <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
       <Component Id="MainExe">
-        <File Id="VAgentExe" Source="$(var.StageDir)\v-agent.exe" KeyPath="yes" />
+        <File Id="CodebreuExe" Source="$(var.StageDir)\codebreu.exe" KeyPath="yes" />
       </Component>
       <Component Id="ConptyDll">
         <File Source="$(var.StageDir)\conpty.dll" KeyPath="yes" />
@@ -67,27 +68,27 @@
 
     <!-- Start Menu shortcut. Per-user shortcuts key off an HKCU value. -->
     <Component Id="StartMenuShortcut" Directory="AppShortcutFolder"
-               Guid="8D1D763C-F7B9-4867-9CC0-30175F7920D6">
-      <Shortcut Id="VAgentShortcut"
-                Name="V-Agent"
+               Guid="5BC8AB7E-4E7E-490E-BCD4-C4E787A86253">
+      <Shortcut Id="CodebreuShortcut"
+                Name="Codebreu"
                 Description="A native, GPU-accelerated code editor with local-first AI"
-                Target="[INSTALLFOLDER]v-agent.exe"
+                Target="[INSTALLFOLDER]codebreu.exe"
                 WorkingDirectory="INSTALLFOLDER"
-                Icon="VAgentIcon" />
+                Icon="CodebreuIcon" />
       <RemoveFolder Id="RemoveAppShortcutFolder" On="uninstall" />
-      <RegistryValue Root="HKCU" Key="Software\V-Agent"
+      <RegistryValue Root="HKCU" Key="Software\Codebreu"
                      Name="installed" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
     <Component Id="DesktopShortcut" Directory="DesktopFolder"
-               Guid="10B09658-5F34-4D62-A44F-0DF64E59FD4A">
-      <Shortcut Id="VAgentDesktopShortcut"
-                Name="V-Agent"
+               Guid="862B5F50-5DD7-4295-AD03-CD0772DC763F">
+      <Shortcut Id="CodebreuDesktopShortcut"
+                Name="Codebreu"
                 Description="A native, GPU-accelerated code editor with local-first AI"
-                Target="[INSTALLFOLDER]v-agent.exe"
+                Target="[INSTALLFOLDER]codebreu.exe"
                 WorkingDirectory="INSTALLFOLDER"
-                Icon="VAgentIcon" />
-      <RegistryValue Root="HKCU" Key="Software\V-Agent"
+                Icon="CodebreuIcon" />
+      <RegistryValue Root="HKCU" Key="Software\Codebreu"
                      Name="desktopShortcut" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
@@ -107,58 +108,58 @@
       the user should make, not the installer.
     -->
     <Component Id="ExplorerContextMenu" Directory="INSTALLFOLDER"
-               Guid="FA9DFBE3-4D4E-427E-B531-CD487C7F82D8">
-      <RegistryValue Root="HKCU" Key="Software\V-Agent"
+               Guid="C1359346-BAF0-43EF-91C5-F7749EA1C437">
+      <RegistryValue Root="HKCU" Key="Software\Codebreu"
                      Name="contextMenu" Type="integer" Value="1" KeyPath="yes" />
 
-      <RegistryKey Root="HKCU" Key="Software\Classes\*\shell\VAgent" ForceDeleteOnUninstall="yes">
-        <RegistryValue Type="expandable" Value="Open w&amp;ith V-Agent" />
-        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]v-agent.exe" />
+      <RegistryKey Root="HKCU" Key="Software\Classes\*\shell\Codebreu" ForceDeleteOnUninstall="yes">
+        <RegistryValue Type="expandable" Value="Open w&amp;ith Codebreu" />
+        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]codebreu.exe" />
         <RegistryKey Key="command">
-          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]v-agent.exe&quot; &quot;%1&quot;" />
+          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]codebreu.exe&quot; &quot;%1&quot;" />
         </RegistryKey>
       </RegistryKey>
 
-      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\VAgent" ForceDeleteOnUninstall="yes">
-        <RegistryValue Type="expandable" Value="Open w&amp;ith V-Agent" />
-        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]v-agent.exe" />
+      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\shell\Codebreu" ForceDeleteOnUninstall="yes">
+        <RegistryValue Type="expandable" Value="Open w&amp;ith Codebreu" />
+        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]codebreu.exe" />
         <RegistryKey Key="command">
-          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]v-agent.exe&quot; &quot;%V&quot;" />
+          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]codebreu.exe&quot; &quot;%V&quot;" />
         </RegistryKey>
       </RegistryKey>
 
-      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\Background\shell\VAgent" ForceDeleteOnUninstall="yes">
-        <RegistryValue Type="expandable" Value="Open w&amp;ith V-Agent" />
-        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]v-agent.exe" />
+      <RegistryKey Root="HKCU" Key="Software\Classes\Directory\Background\shell\Codebreu" ForceDeleteOnUninstall="yes">
+        <RegistryValue Type="expandable" Value="Open w&amp;ith Codebreu" />
+        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]codebreu.exe" />
         <RegistryKey Key="command">
-          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]v-agent.exe&quot; &quot;%V&quot;" />
+          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]codebreu.exe&quot; &quot;%V&quot;" />
         </RegistryKey>
       </RegistryKey>
 
-      <RegistryKey Root="HKCU" Key="Software\Classes\Drive\shell\VAgent" ForceDeleteOnUninstall="yes">
-        <RegistryValue Type="expandable" Value="Open w&amp;ith V-Agent" />
-        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]v-agent.exe" />
+      <RegistryKey Root="HKCU" Key="Software\Classes\Drive\shell\Codebreu" ForceDeleteOnUninstall="yes">
+        <RegistryValue Type="expandable" Value="Open w&amp;ith Codebreu" />
+        <RegistryValue Name="Icon" Type="expandable" Value="[INSTALLFOLDER]codebreu.exe" />
         <RegistryKey Key="command">
-          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]v-agent.exe&quot; &quot;%V&quot;" />
+          <RegistryValue Type="expandable" Value="&quot;[INSTALLFOLDER]codebreu.exe&quot; &quot;%V&quot;" />
         </RegistryKey>
       </RegistryKey>
     </Component>
 
     <!--
-      PATH entry, so `v-agent .` works from a terminal. Upstream adds {app}\bin
+      PATH entry, so `codebreu .` works from a terminal. Upstream adds {app}\bin
       because its CLI wrapper lives there; this fork does not build crates/cli
-      (release.yml builds the v-agent binary only), so the install root itself
+      (release.yml builds the codebreu binary only), so the install root itself
       is what goes on PATH.
     -->
     <Component Id="PathEntry" Directory="INSTALLFOLDER"
-               Guid="D7235C1C-8C31-4AB4-87D8-4E5BD089D8AC">
-      <Environment Id="VAgentPath" Name="PATH" Value="[INSTALLFOLDER]"
+               Guid="D177405B-1BD3-4A9D-86FC-8C8152877B64">
+      <Environment Id="CodebreuPath" Name="PATH" Value="[INSTALLFOLDER]"
                    Part="last" Action="set" System="no" Permanent="no" />
-      <RegistryValue Root="HKCU" Key="Software\V-Agent"
+      <RegistryValue Root="HKCU" Key="Software\Codebreu"
                      Name="pathEntry" Type="integer" Value="1" KeyPath="yes" />
     </Component>
 
-    <Feature Id="Main" Title="V-Agent" Level="1">
+    <Feature Id="Main" Title="Codebreu" Level="1">
       <ComponentGroupRef Id="AppFiles" />
       <ComponentRef Id="StartMenuShortcut" />
       <ComponentRef Id="DesktopShortcut" />

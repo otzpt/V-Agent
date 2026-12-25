@@ -266,7 +266,7 @@ impl LspAdapter for EsLintLspAdapter {
             "problems": {},
             "codeActionOnSave": {
                 // We enable this, but without also configuring code_actions_on_format
-                // in the V-Agent configuration, it doesn't have an effect.
+                // in the Codebreu configuration, it doesn't have an effect.
                 "enable": true,
             },
             "codeAction": {
@@ -388,7 +388,7 @@ fn eslint_settings_overrides_for(
     config_kind: Option<EslintConfigKind>,
 ) -> EslintSettingsOverrides {
     // vscode-eslint 3.x already discovers config files and chooses a working
-    // directory from the active file on its own. V-Agent only overrides settings
+    // directory from the active file on its own. Codebreu only overrides settings
     // for the two cases where leaving everything unset is known to be wrong:
     //
     // - ESLint 8.21-8.56 flat config still needs experimental.useFlatConfig.

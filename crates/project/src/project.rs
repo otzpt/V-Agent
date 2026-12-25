@@ -351,7 +351,7 @@ pub enum Event {
     SupplementaryLanguageServerRemoved(LanguageServerId),
     LanguageServerLog(LanguageServerId, LanguageServerLogType, String),
     // [`lsp::notification::DidOpenTextDocument`] was sent to this server using the buffer data.
-    // V-Agent's buffer-related data is updated accordingly.
+    // Codebreu's buffer-related data is updated accordingly.
     LanguageServerBufferRegistered {
         server_id: LanguageServerId,
         buffer_id: BufferId,
@@ -1218,7 +1218,7 @@ pub enum PulledDiagnostics {
     },
 }
 
-/// Whether to disable all AI features in V-Agent.
+/// Whether to disable all AI features in Codebreu.
 ///
 /// Default: false
 #[derive(Copy, Clone, Debug, RegisterSetting)]

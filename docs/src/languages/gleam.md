@@ -1,6 +1,6 @@
 ---
 title: Gleam
-description: "Configure Gleam language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Gleam language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Gleam

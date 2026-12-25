@@ -1,13 +1,13 @@
 ---
-title: Building V-Agent for macOS
-description: "Guide to building zed for macos for V-Agent development."
+title: Building Codebreu for macOS
+description: "Guide to building zed for macos for Codebreu development."
 ---
 
-# Building V-Agent for macOS
+# Building Codebreu for macOS
 
 ## Repository
 
-Clone the [V-Agent repository](https://github.com/zed-industries/zed).
+Clone the [Codebreu repository](https://github.com/zed-industries/zed).
 
 ## Dependencies
 
@@ -39,9 +39,9 @@ Clone the [V-Agent repository](https://github.com/zed-industries/zed).
 Release bundling with `script/bundle-mac` requires the macOS 26 SDK or newer, provided by Xcode 26 or newer.
 The bundled app requires macOS 12.0 (Monterey) or later.
 
-## Building V-Agent from Source
+## Building Codebreu from Source
 
-Once you have the dependencies installed, you can build V-Agent using [Cargo](https://doc.rust-lang.org/cargo/).
+Once you have the dependencies installed, you can build Codebreu using [Cargo](https://doc.rust-lang.org/cargo/).
 
 For a debug build:
 
@@ -63,7 +63,7 @@ cargo test --workspace
 
 ## Visual Regression Tests
 
-V-Agent includes visual regression tests that capture screenshots of real V-Agent windows and compare them against baseline images. These tests require macOS with Screen Recording permission.
+Codebreu includes visual regression tests that capture screenshots of real Codebreu windows and compare them against baseline images. These tests require macOS with Screen Recording permission.
 
 ### Prerequisites
 
@@ -111,15 +111,15 @@ UPDATE_BASELINE=1 cargo run -p zed --bin zed-visual-test-runner --features visua
 
 ## Sampling released builds
 
-How to get a CPU profile from a released (non-dev) V-Agent instance.
-Use this when V-Agent is using a lot of CPU.
+How to get a CPU profile from a released (non-dev) Codebreu instance.
+Use this when Codebreu is using a lot of CPU.
 
 Released macOS binaries are stripped of local symbols, so `sample` and Instruments show raw addresses for most frames.
-V-Agent releases do not archive their debug symbols, so those addresses cannot be resolved later.
+Codebreu releases do not archive their debug symbols, so those addresses cannot be resolved later.
 
 ### During the incident
 
-- Find the process ID of V-Agent (for example with Activity Monitor or `pgrep -l zed`).
+- Find the process ID of Codebreu (for example with Activity Monitor or `pgrep -l zed`).
 - Run `sample <pid> 10 -f zed-sample.txt`.
 - Get the exact build: type {#action zed::About} in the command palette and copy the version and commit.
 
@@ -201,18 +201,18 @@ This error seems to be caused by OS resource constraints. Installing and running
 
 ### Avoiding continual rebuilds
 
-If V-Agent continually rebuilds root crates, you may be opening the V-Agent codebase itself in your development build.
+If Codebreu continually rebuilds root crates, you may be opening the Codebreu codebase itself in your development build.
 
 This causes problems because `cargo run` exports a bunch of environment
 variables which are picked up by the `rust-analyzer` that runs in the development
-build of V-Agent. These environment variables are in turn passed to `cargo check`, which
+build of Codebreu. These environment variables are in turn passed to `cargo check`, which
 invalidates the build cache of some of the crates we depend on.
 
 To avoid this, run the built binary against a different project, for example `cargo run ~/path/to/other/project`.
 
 ### Speeding up verification
 
-If you build V-Agent frequently, macOS may keep verifying new builds, which can add a few seconds to each iteration.
+If you build Codebreu frequently, macOS may keep verifying new builds, which can add a few seconds to each iteration.
 
 To fix this, you can:
 

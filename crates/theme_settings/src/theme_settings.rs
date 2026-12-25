@@ -2,7 +2,7 @@
 
 //! # Theme Settings
 //!
-//! This crate provides theme settings integration for V-Agent,
+//! This crate provides theme settings integration for Codebreu,
 //! bridging the theme system with the settings infrastructure.
 
 mod schema;
@@ -214,7 +214,7 @@ pub fn reload_icon_theme(cx: &mut App) {
     cx.refresh_windows();
 }
 
-/// Loads the themes bundled with the V-Agent binary into the registry.
+/// Loads the themes bundled with the Codebreu binary into the registry.
 pub fn load_bundled_themes(registry: &ThemeRegistry) {
     let theme_paths = registry
         .assets()

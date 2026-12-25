@@ -221,7 +221,7 @@ pub fn init(cx: &mut App) {
     })
     .detach();
 
-    // When V-Agent logs to stdout rather than the log file, avoid registering
+    // When Codebreu logs to stdout rather than the log file, avoid registering
     // handlers for both `OpenLog` and `RevealLogInFileManager`, as the log file
     // does not exist in that scenario and these actions would error.
     if !crate::stdout_is_a_pty() {
@@ -401,7 +401,7 @@ pub fn build_window_options(display_uuid: Option<Uuid>, cx: &mut App) -> WindowO
         show: false,
         kind: WindowKind::Normal,
         is_movable: true,
-        // V-Agent draws its own titlebar and moves the window via [`Window::start_window_move`],
+        // Codebreu draws its own titlebar and moves the window via [`Window::start_window_move`],
         // so on macOS AppKit should not own titlebar dragging. This avoids the titlebar
         // click delay from AppKit's drag disambiguation (first observed on macOS 27) while
         // keeping the window movable and the Window-menu tiling items enabled. No-op on
@@ -446,11 +446,11 @@ pub fn initialize_workspace(app_state: Arc<AppState>, cx: &mut App) {
             return;
         };
 
-        // V-Agent: offer to install a missing compiler/runtime when a file opens.
-        crate::vagent_toolchain::watch(_multi_workspace.workspace(), cx);
-        // V-Agent: report coding activity to Hackatime/WakaTime (opt-in; no-op
+        // Codebreu: offer to install a missing compiler/runtime when a file opens.
+        crate::codebreu_toolchain::watch(_multi_workspace.workspace(), cx);
+        // Codebreu: report coding activity to Hackatime/WakaTime (opt-in; no-op
         // unless wakatime-cli and ~/.wakatime.cfg are both present).
-        crate::vagent_hackatime::watch(_multi_workspace.workspace(), cx);
+        crate::codebreu_hackatime::watch(_multi_workspace.workspace(), cx);
 
         #[cfg(feature = "track-project-leak")]
         {
@@ -787,9 +787,9 @@ fn initialize_panels(window: &mut Window, cx: &mut Context<Workspace>) -> Task<a
         let outline_panel = OutlinePanel::load(workspace_handle.clone(), cx.clone());
         let terminal_panel = TerminalPanel::load(workspace_handle.clone(), cx.clone());
         let git_panel = GitPanel::load(workspace_handle.clone(), cx.clone());
-        // The collaboration panel is not loaded in V-Agent. Channels, project
+        // The collaboration panel is not loaded in Codebreu. Channels, project
         // sharing and voice require Zed Industries' RPC and LiveKit servers
-        // plus a Zed account, none of which V-Agent has or can provide. The
+        // plus a Zed account, none of which Codebreu has or can provide. The
         // panel would render a list of controls that cannot work.
         let debug_panel = DebugPanel::load(workspace_handle.clone(), cx);
 
@@ -1487,7 +1487,7 @@ fn initialize_pane(
                 )
             });
             toolbar.add_item(buffer_search_bar.clone(), window, cx);
-            let run_bar = cx.new(crate::vagent_run::RunBar::new);
+            let run_bar = cx.new(crate::codebreu_run::RunBar::new);
             toolbar.add_item(run_bar, window, cx);
             let quick_action_bar =
                 cx.new(|cx| QuickActionBar::new(buffer_search_bar, workspace, cx));
@@ -1658,7 +1658,7 @@ fn open_about_window(cx: &mut App) {
                                     .items_center()
                                     .child(
                                         Label::new(
-                                            "V-Agent is a modified fork of Zed, \
+                                            "Codebreu is a modified fork of Zed, \
                                              © Zed Industries, Inc.",
                                         )
                                         .color(Color::Muted)
@@ -1666,7 +1666,7 @@ fn open_about_window(cx: &mut App) {
                                     )
                                     .child(
                                         Label::new(
-                                            "Modified by the V-Agent project, 2026. \
+                                            "Modified by the Codebreu project, 2026. \
                                              Licensed GPL-3.0-or-later.",
                                         )
                                         .color(Color::Muted)
@@ -1762,7 +1762,7 @@ fn open_about_window(cx: &mut App) {
     cx.open_window(
         WindowOptions {
             titlebar: Some(TitlebarOptions {
-                title: Some("About V-Agent".into()),
+                title: Some("About Codebreu".into()),
                 appears_transparent: true,
                 traffic_light_position: Some(point(px(12.), px(12.))),
             }),
@@ -6331,7 +6331,7 @@ mod tests {
                 "theme_selector",
                 "toast",
                 "toolchain",
-                "vagent",
+                "codebreu",
                 "variable_list",
                 "vim",
                 "which_key",

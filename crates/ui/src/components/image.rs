@@ -158,7 +158,7 @@ impl Component for Vector {
                 example_group_with_title(
                     "Different Vectors",
                     vec![single_example(
-                        "V-Agent X Copilot",
+                        "Codebreu X Copilot",
                         Vector::square(VectorName::ZedXCopilot, rems_from_px(100_f32))
                             .into_any_element(),
                     )],

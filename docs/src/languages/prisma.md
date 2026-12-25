@@ -1,6 +1,6 @@
 ---
 title: Prisma
-description: "Configure Prisma language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Prisma language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Prisma

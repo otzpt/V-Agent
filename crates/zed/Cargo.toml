@@ -5,8 +5,8 @@ name = "zed"
 version = "1.2.2"
 publish.workspace = true
 license = "GPL-3.0-or-later"
-authors = ["V-Agent contributors"]
-default-run = "v-agent"
+authors = ["Codebreu contributors"]
+default-run = "codebreu"
 
 [lints]
 workspace = true
@@ -55,9 +55,9 @@ visual-tests = [
 ]
 
 [[bin]]
-# Ships as v-agent.exe / v-agent. The crate stays `zed` so the fork keeps a
+# Ships as codebreu.exe / codebreu. The crate stays `zed` so the fork keeps a
 # readable diff against upstream; only the produced binary is renamed.
-name = "v-agent"
+name = "codebreu"
 path = "src/main.rs"
 
 [[bin]]
@@ -289,39 +289,39 @@ repl = { workspace = true, features = ["test-support"] }
 
 [package.metadata.bundle-dev]
 icon = ["resources/app-icon-dev@2x.png", "resources/app-icon-dev.png"]
-identifier = "io.github.otzpt.VAgent-Dev"
-name = "V-Agent Dev"
+identifier = "io.github.otzpt.Codebreu-Dev"
+name = "Codebreu Dev"
 category = "Developer Tool"
 osx_minimum_system_version = "12.0"
 osx_info_plist_exts = ["resources/info/*"]
-osx_url_schemes = ["v-agent"]
+osx_url_schemes = ["codebreu"]
 
 [package.metadata.bundle-nightly]
 icon = ["resources/app-icon-nightly@2x.png", "resources/app-icon-nightly.png"]
-identifier = "io.github.otzpt.VAgent-Nightly"
-name = "V-Agent Nightly"
+identifier = "io.github.otzpt.Codebreu-Nightly"
+name = "Codebreu Nightly"
 category = "Developer Tool"
 osx_minimum_system_version = "12.0"
 osx_info_plist_exts = ["resources/info/*"]
-osx_url_schemes = ["v-agent"]
+osx_url_schemes = ["codebreu"]
 
 [package.metadata.bundle-preview]
 icon = ["resources/app-icon-preview@2x.png", "resources/app-icon-preview.png"]
-identifier = "io.github.otzpt.VAgent-Preview"
-name = "V-Agent Preview"
+identifier = "io.github.otzpt.Codebreu-Preview"
+name = "Codebreu Preview"
 category = "Developer Tool"
 osx_minimum_system_version = "12.0"
 osx_info_plist_exts = ["resources/info/*"]
-osx_url_schemes = ["v-agent"]
+osx_url_schemes = ["codebreu"]
 
 [package.metadata.bundle-stable]
 icon = ["resources/app-icon@2x.png", "resources/app-icon.png"]
-identifier = "io.github.otzpt.VAgent"
-name = "V-Agent"
+identifier = "io.github.otzpt.Codebreu"
+name = "Codebreu"
 category = "Developer Tool"
 osx_minimum_system_version = "12.0"
 osx_info_plist_exts = ["resources/info/*"]
-osx_url_schemes = ["v-agent"]
+osx_url_schemes = ["codebreu"]
 
 [package.metadata.cargo-shear]
 ignored = ["profiling", "tracing"]

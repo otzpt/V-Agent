@@ -1,13 +1,16 @@
-# V-Agent
+# Codebreu
+
+*code* + *breu*, Portuguese for pitch black. Sounds like "code brew". Called
+V-Agent up to 1.2.2.
 
 A native, GPU-accelerated code editor with local-first AI and no telemetry.
 Releases for Windows and Linux.
 
-V-Agent is a **fork of [Zed](https://github.com/zed-industries/zed)** — it keeps
+Codebreu is a **fork of [Zed](https://github.com/zed-industries/zed)** — it keeps
 Zed's Rust engine (LSP, tree-sitter, multi-cursor, vim mode, splits, git,
 terminal, extensions) and layers on its own identity and workflow.
 
-> **V-Agent is not affiliated with, endorsed by, or sponsored by Zed Industries, Inc.**
+> **Codebreu is not affiliated with, endorsed by, or sponsored by Zed Industries, Inc.**
 > "Zed" is a trademark of Zed Industries, Inc. and is used here only to identify
 > the upstream project this is derived from. See [CREDITS.md](./CREDITS.md).
 
@@ -21,7 +24,7 @@ as a personal project shared as is.
 ## Install
 
 All commands below pull the **latest release** — they never go stale.
-[Browse the releases](https://github.com/otzpt/V-Agent/releases) if you prefer
+[Browse the releases](https://github.com/otzpt/Codebreu/releases) if you prefer
 to download by hand.
 
 ### Linux
@@ -30,7 +33,7 @@ to download by hand.
 right thing, falling back to the portable tarball on anything untested:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/otzpt/V-Agent/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/otzpt/Codebreu/main/install.sh | sh
 ```
 
 Read [`install.sh`](./install.sh) first if you would rather see what it does.
@@ -42,38 +45,38 @@ The rest of this section is the same thing done by hand.
 **Arch, Manjaro, EndeavourOS, CachyOS** — native package:
 
 ```bash
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.pkg.tar.zst
-sudo pacman -U V-Agent-x86_64.pkg.tar.zst
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.pkg.tar.zst
+sudo pacman -U Codebreu-x86_64.pkg.tar.zst
 ```
 
 **Debian, Ubuntu, Mint, Pop!_OS** — `.deb`:
 
 ```bash
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-amd64.deb
-sudo apt install ./V-Agent-amd64.deb
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install ./Codebreu-amd64.deb
 ```
 
 **Fedora, RHEL, openSUSE** — `.rpm`:
 
 ```bash
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.rpm
-sudo dnf install ./V-Agent-x86_64.rpm
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.rpm
+sudo dnf install ./Codebreu-x86_64.rpm
 ```
 
 **Any distro** — AppImage, no install needed:
 
 ```bash
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x86_64.AppImage
-chmod +x V-Agent-x86_64.AppImage
-./V-Agent-x86_64.AppImage
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x86_64.AppImage
+chmod +x Codebreu-x86_64.AppImage
+./Codebreu-x86_64.AppImage
 ```
 
 **Portable tarball** — unpack and run:
 
 ```bash
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-linux-x86_64.tar.gz
-tar -xzf V-Agent-linux-x86_64.tar.gz
-./V-Agent-linux-x86_64/v-agent
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-linux-x86_64.tar.gz
+tar -xzf Codebreu-linux-x86_64.tar.gz
+./Codebreu-linux-x86_64/codebreu
 ```
 
 **Void Linux (glibc)**: the one-command installer above is the easy path, and
@@ -84,15 +87,15 @@ index the download directory first. Do not rename the file:
 ```bash
 # The asset name carries the version, so "latest/download" cannot be used here.
 ver=1.2.2
-curl -LO "https://github.com/otzpt/V-Agent/releases/download/v$ver/v-agent-${ver}_1.x86_64.xbps"
-xbps-rindex -a v-agent-*.x86_64.xbps
-sudo xbps-install -R "$PWD" v-agent
+curl -LO "https://github.com/otzpt/Codebreu/releases/download/v$ver/codebreu-${ver}_1.x86_64.xbps"
+xbps-rindex -a codebreu-*.x86_64.xbps
+sudo xbps-install -R "$PWD" codebreu
 ```
 
 **Install a Vulkan driver too**, whichever route you took. The package cannot
 depend on one: Void has no `vulkan-driver` virtual package and `mesa` ships no
 Vulkan driver of its own. Pick `mesa-vulkan-radeon`, `mesa-vulkan-intel`,
-`mesa-vulkan-nouveau`, or `nvidia` for your GPU. Without it V-Agent installs
+`mesa-vulkan-nouveau`, or `nvidia` for your GPU. Without it Codebreu installs
 cleanly and then fails to start, which is a confusing way to find out.
 
 Requirements are glibc >= 2.35 (check with `ldd --version`) and a working
@@ -108,8 +111,8 @@ the package yourself from `packaging/void/template`, and
 trust a prebuilt binary:
 
 ```bash
-git clone https://github.com/otzpt/V-Agent.git
-cd V-Agent/packaging/arch
+git clone https://github.com/otzpt/Codebreu.git
+cd Codebreu/packaging/arch
 makepkg -si                  # from source (long build)
 makepkg -si -p PKGBUILD-bin  # or repackage the released binary (fast)
 ```
@@ -118,7 +121,7 @@ makepkg -si -p PKGBUILD-bin  # or repackage the released binary (fast)
 
 The `.pkg.tar.zst` and `.deb` declare their dependencies, so `pacman -U` and
 `apt install` pull them in automatically. The **AppImage and tarball do not** —
-they are a bare binary. If V-Agent exits immediately or complains about a
+they are a bare binary. If Codebreu exits immediately or complains about a
 missing shared library, install the runtime set by hand:
 
 ```bash
@@ -134,33 +137,33 @@ moved in Ubuntu 24.04's `t64` transition, and `libasound2` there is now a
 
 ```bash
 # Debian / Ubuntu / Mint / Pop!_OS
-curl -LO https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-amd64.deb
-sudo apt install -y ./V-Agent-amd64.deb   # pulls in every runtime dependency
+curl -LO https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-amd64.deb
+sudo apt install -y ./Codebreu-amd64.deb   # pulls in every runtime dependency
 ```
 
 You also need a working Vulkan driver for GPU acceleration — `vulkan-icd-loader`
 plus `mesa` (AMD/Intel) or `nvidia-utils` (NVIDIA) on Arch; `libvulkan1` plus
 `mesa-vulkan-drivers` on Debian/Ubuntu.
 
-To uninstall: `sudo pacman -R v-agent` (Arch) or `sudo apt remove v-agent`
+To uninstall: `sudo pacman -R codebreu` (Arch) or `sudo apt remove codebreu`
 (Debian/Ubuntu). The AppImage and tarball are self-contained — just delete them.
 
 ### Windows
 
-**Installer (.msi)** — installs to `%LOCALAPPDATA%\Programs\V-Agent`, no
+**Installer (.msi)** — installs to `%LOCALAPPDATA%\Programs\Codebreu`, no
 administrator rights required:
 
 ```powershell
-irm https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-x64.msi -OutFile V-Agent.msi
-msiexec /i V-Agent.msi
+irm https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-x64.msi -OutFile Codebreu.msi
+msiexec /i Codebreu.msi
 ```
 
-**Portable (.zip)** — unpack and run `v-agent.exe`:
+**Portable (.zip)** — unpack and run `codebreu.exe`:
 
 ```powershell
-irm https://github.com/otzpt/V-Agent/releases/latest/download/V-Agent-windows-x86_64.zip -OutFile V-Agent.zip
-Expand-Archive V-Agent.zip -DestinationPath V-Agent
-.\V-Agent\v-agent.exe
+irm https://github.com/otzpt/Codebreu/releases/latest/download/Codebreu-windows-x86_64.zip -OutFile Codebreu.zip
+Expand-Archive Codebreu.zip -DestinationPath Codebreu
+.\Codebreu\codebreu.exe
 ```
 
 ### macOS
@@ -176,7 +179,7 @@ checksum is on the release page if you want to verify it.
 
 ### Updating
 
-V-Agent does not update itself. **V-Agent > Check for Updates** asks the
+Codebreu does not update itself. **Codebreu > Check for Updates** asks the
 GitHub releases API once, when you choose it, and tells you whether a newer
 release exists; **View release** opens the page. To update, install the new
 release the same way you installed the first one. Details, and exactly what
@@ -185,7 +188,7 @@ changed in each release is in [CHANGELOG.md](./CHANGELOG.md).
 
 ### Distro repositories
 
-`pacman -S v-agent` and `apt install v-agent` from the *official* repositories
+`pacman -S codebreu` and `apt install codebreu` from the *official* repositories
 are not available: those require the distro's own maintainers to adopt the
 package. The commands above install the same binaries directly.
 
@@ -194,13 +197,13 @@ can be built locally today with `makepkg -si`; publishing them to the AUR is
 still pending. See [ROADMAP.md](./ROADMAP.md) for the details and what a
 self-hosted repository would take.
 
-## What V-Agent adds on top of Zed
+## What Codebreu adds on top of Zed
 
 - **Activity bar**: a VS Code-style left icon rail (Explorer, Search, Git, AI,
   Terminal, Extensions, Settings) with true open/close toggling
 - **Colorful file icons**: Material-style language icons in the project tree
 - **One-click Build & Run**: click **▶** in the editor toolbar (or
-  **Run > ▶ Build & Run**) and V-Agent picks the compiler or interpreter from
+  **Run > ▶ Build & Run**) and Codebreu picks the compiler or interpreter from
   the file's extension (gcc, g++, python, node, go, rustc/cargo, java, …),
   builds and runs it in a terminal. Nothing to configure. If the toolchain is
   missing, it offers to install it
@@ -217,7 +220,7 @@ self-hosted repository would take.
 - **No telemetry**: the telemetry toggles that posted to Zed Industries'
   servers were removed in 1.1.2, and Zed's updater, which would resolve
   releases on their server, is disabled in the code
-- **Update check on request**: **V-Agent > Check for Updates** asks GitHub
+- **Update check on request**: **Codebreu > Check for Updates** asks GitHub
   once, when you click it, whether a newer release exists, and offers to open
   the release page. It never installs anything. See
   [Updating](#updating)
@@ -230,7 +233,7 @@ self-hosted repository would take.
   completions, and extra colours for the Arduino API (see [Arduino](#arduino))
 - **Agent slash commands**: `/model`, `/effort`, `/clear`, alongside Zed's
   `/compact` and `@` context (files, symbols, web fetch, threads, diagnostics)
-- **V-Agent branding**: app icon, menus, and a dark default theme
+- **Codebreu branding**: app icon, menus, and a dark default theme
 
 ## Choosing a local model
 
@@ -258,7 +261,7 @@ slowness is usually the symptom, not an error.
 
 **Context windows are handled for you.** Ollama defaults to a small context
 (2–4k tokens), which silently truncates tool definitions out of the prompt — the
-single most common reason a local model "ignores" its tools. V-Agent reads each
+single most common reason a local model "ignores" its tools. Codebreu reads each
 model's real context length and sends it explicitly, so you don't have to set
 `num_ctx` yourself.
 
@@ -282,7 +285,7 @@ as Arduino IDE 2:
 The same actions are in the **Tools** menu (Verify, Upload, Serial Monitor,
 Board…). **Run > ▶ Build & Run** on a sketch uploads it.
 
-V-Agent uses [arduino-cli](https://github.com/arduino/arduino-cli), the
+Codebreu uses [arduino-cli](https://github.com/arduino/arduino-cli), the
 backend Arduino IDE 2 is built on. If it is missing, opening a `.ino` file
 offers to install it.
 
@@ -309,7 +312,7 @@ read; the monitor then uses 9600.
 
 **Completions and errors.** `.ino` files use
 [arduino-language-server](https://github.com/arduino/arduino-language-server),
-the language server Arduino IDE 2 uses. V-Agent downloads it (and clangd, which
+the language server Arduino IDE 2 uses. Codebreu downloads it (and clangd, which
 it runs underneath) the first time a sketch is opened. It turns the sketch into
 the C++ arduino-cli builds, so `Serial.`, `pinMode` and the rest complete, and
 they are not flagged as errors the way plain clangd flags them. It starts for
@@ -326,8 +329,8 @@ Arduino IDE groups it: `Serial`, `Keyboard` and `Mouse` as types, `setup` and
 
 **Plain C/C++ files.** Check **Tools > Arduino Upload for C/C++ Files** to get
 the Arduino controls on `.c` and `.cpp` files too. arduino-cli only builds a
-folder that holds an `.ino` named after it, so V-Agent copies the file's folder
-(its top-level `.c`, `.cpp` and `.h` files) into a generated sketch in V-Agent's
+folder that holds an `.ino` named after it, so Codebreu copies the file's folder
+(its top-level `.c`, `.cpp` and `.h` files) into a generated sketch in Codebreu's
 data folder and builds that. Your folder is not changed. As with PlatformIO,
 the code needs `#include <Arduino.h>` and its own `setup()` and `loop()`. While
 the option is checked, the ▶ Run button is replaced by the Arduino controls for
@@ -348,10 +351,10 @@ those files.
 
 ## Coding-time tracking (Hackatime / WakaTime) — optional
 
-V-Agent can log how long you spend coding to
+Codebreu can log how long you spend coding to
 [Hackatime](https://hackatime.hackclub.com) or any WakaTime-compatible service.
 **It is off unless you deliberately set it up**, and it is not enabled by any
-default in V-Agent.
+default in Codebreu.
 
 To turn it on:
 
@@ -359,38 +362,38 @@ To turn it on:
    [hackatime.hackclub.com/my/wakatime_setup](https://hackatime.hackclub.com/my/wakatime_setup).
    It writes `~/.wakatime.cfg` with your `api_url` and `api_key`.
 2. Install the agent binary, `wakatime-cli`. If you've used a WakaTime plugin in
-   another editor you already have it in `~/.wakatime/`. If not, V-Agent will
+   another editor you already have it in `~/.wakatime/`. If not, Codebreu will
    notice and offer to download it for you from the official
    [wakatime/wakatime-cli](https://github.com/wakatime/wakatime-cli) releases —
    in a visible terminal that shows the URL and destination first.
 
 **What gets sent, and to whom:** heartbeats go to the `api_url` in *your*
 `~/.wakatime.cfg` (Hackatime, or WakaTime, or your own server) — never to
-V-Agent, and never to Zed. Each heartbeat contains the file path, project name,
+Codebreu, and never to Zed. Each heartbeat contains the file path, project name,
 language, a timestamp, and whether it was a save. Your file *contents* are never
 sent. Sending is handled by `wakatime-cli` itself, the same agent every other
 WakaTime editor plugin uses.
 
-**What V-Agent does, precisely:** on save, and on opening or switching files
+**What Codebreu does, precisely:** on save, and on opening or switching files
 (throttled to one heartbeat per file per two minutes), it runs `wakatime-cli`
-with the file path and a timestamp. That is the entire integration. V-Agent
+with the file path and a timestamp. That is the entire integration. Codebreu
 does not read your config, does not hold your API key, and makes no network
 requests of its own.
 
-**What `wakatime-cli` does beyond that — worth knowing, and not V-Agent's
+**What `wakatime-cli` does beyond that — worth knowing, and not Codebreu's
 doing.** The agent is a separate program with its own behaviour. From version
 2.21 it scans local transcript logs from AI coding tools (Claude Code, Codex,
 Amp, Continue, Cody, Roo Code) to attribute AI-assisted line changes, and
 reports a *count* of changed lines. It reads those transcripts on your machine
-whether the editor is V-Agent, VS Code, or anything else with a WakaTime
+whether the editor is Codebreu, VS Code, or anything else with a WakaTime
 plugin. If you would rather it did not, that is a conversation with WakaTime,
-not with V-Agent — but you should know it happens rather than discover it.
+not with Codebreu — but you should know it happens rather than discover it.
 
 `wakatime-cli` also maintains an offline queue and its own logs under
 `~/.wakatime/`. Run it with `--verbose --log-file <path>` to see exactly what
 it collects and sends.
 
-**To turn it off:** delete or rename `~/.wakatime.cfg`. V-Agent then does
+**To turn it off:** delete or rename `~/.wakatime.cfg`. Codebreu then does
 nothing at all — no network calls, no prompts, and `wakatime-cli` is never
 invoked.
 
@@ -402,8 +405,8 @@ platform bits below.
 ### 1. Get the code
 
 ```sh
-git clone https://github.com/otzpt/V-Agent.git
-cd V-Agent
+git clone https://github.com/otzpt/Codebreu.git
+cd Codebreu
 ```
 
 ### 2. Install build dependencies
@@ -441,16 +444,16 @@ $env:ZED_RC_TOOLKIT_PATH = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.2610
 ### 3. Build
 
 ```sh
-cargo build --release --bin v-agent
+cargo build --release --bin codebreu
 ```
 
-The binary lands in `target/release/v-agent` (`v-agent.exe` on Windows).
+The binary lands in `target/release/codebreu` (`codebreu.exe` on Windows).
 A full build takes roughly 15–40 minutes depending on the machine.
 
 Run it straight from the target directory:
 
 ```sh
-./target/release/v-agent .
+./target/release/codebreu .
 ```
 
 ### 4. Optional — build the installers
@@ -459,7 +462,7 @@ Run it straight from the target directory:
 
 ```powershell
 dotnet tool install --global wix
-pwsh packaging/windows/build-msi.ps1 -TargetDir target -OutFile V-Agent.msi
+pwsh packaging/windows/build-msi.ps1 -TargetDir target -OutFile Codebreu.msi
 ```
 
 The Linux `.deb`, `.AppImage` and Arch `.pkg.tar.zst` are produced by the
@@ -471,7 +474,7 @@ for the exact steps if you want to reproduce them locally.
 ```sh
 git checkout -b my-change
 # ... edit ...
-cargo build --release --bin v-agent   # make sure it still builds
+cargo build --release --bin codebreu   # make sure it still builds
 git commit -am "Describe the change"
 git push origin my-change
 ```
@@ -481,8 +484,8 @@ the underlying editor are often better sent upstream to Zed.
 
 ## License
 
-V-Agent is a derivative work of Zed, which is licensed under
-**GPL-3.0-or-later**. Accordingly, **V-Agent is released under
+Codebreu is a derivative work of Zed, which is licensed under
+**GPL-3.0-or-later**. Accordingly, **Codebreu is released under
 GPL-3.0-or-later** — see [LICENSE-GPL](./LICENSE-GPL). Portions of the codebase
 (GPUI and other libraries) are Apache-2.0 — see [LICENSE-APACHE](./LICENSE-APACHE).
 

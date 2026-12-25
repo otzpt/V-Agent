@@ -938,7 +938,7 @@ pub struct CreateThreadOptions {
     /// Agent to use. Defaults to the panel's selected agent.
     pub agent: Option<Agent>,
     /// Model override, as `provider/model-id`. Only applied when the thread
-    /// uses the native V-Agent agent.
+    /// uses the native Codebreu agent.
     pub model: Option<String>,
     /// Working directories to attach to the new thread (e.g., the path of a
     /// freshly-created sibling worktree). When `None`, the thread inherits
@@ -5920,7 +5920,7 @@ impl AgentPanel {
                 Some(ContextMenu::build(window, cx, |menu, _window, cx| {
                     menu.context(focus_handle.clone())
                         .item(
-                            ContextMenuEntry::new("V-Agent")
+                            ContextMenuEntry::new("Codebreu")
                                 .when(
                                     !showing_terminal && is_agent_selected(Agent::NativeAgent),
                                     |this| this.action(Box::new(NewThread)),
@@ -6252,7 +6252,7 @@ impl AgentPanel {
             .child(toolbar_content)
     }
 
-    // V-Agent removes upstream's "your Zed Pro trial ended" overlay and its
+    // Codebreu removes upstream's "your Zed Pro trial ended" overlay and its
     // plan pricing entirely: there are no accounts, no plans and no hosted
     // inference here, so there is no trial to end and nothing to sell.
 
@@ -6264,7 +6264,7 @@ impl AgentPanel {
     }
 
     fn should_render_new_user_onboarding(&mut self, _cx: &mut Context<Self>) -> bool {
-        // V-Agent has no accounts, no plans, and no hosted inference (see the
+        // Codebreu has no accounts, no plans, and no hosted inference (see the
         // comment above dismiss_ai_onboarding), so the "sign in to try Pro"
         // upsell this returns true for upstream never applies here.
         false

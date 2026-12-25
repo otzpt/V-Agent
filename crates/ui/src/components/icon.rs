@@ -132,7 +132,7 @@ pub fn git_hosting_provider_icon(provider_name: &str) -> IconName {
 /// The source of an icon.
 #[derive(Clone)]
 enum IconSource {
-    /// An SVG embedded in the V-Agent binary.
+    /// An SVG embedded in the Codebreu binary.
     Embedded(SharedString),
     /// An image file located at the specified path.
     ///
@@ -140,7 +140,7 @@ enum IconSource {
     ///
     /// In order to support icon themes, we render the icons as images instead.
     External(Arc<Path>),
-    /// An SVG not embedded in the V-Agent binary.
+    /// An SVG not embedded in the Codebreu binary.
     ExternalSvg(SharedString),
 }
 

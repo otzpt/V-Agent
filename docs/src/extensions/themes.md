@@ -1,6 +1,6 @@
 ---
 title: Themes
-description: "Themes for V-Agent extensions."
+description: "Themes for Codebreu extensions."
 ---
 
 # Themes
@@ -13,9 +13,9 @@ See [this blog post](https://zed.dev/blog/user-themes-now-in-preview) for additi
 
 ## Theme JSON Structure
 
-The structure of a V-Agent theme is defined by the [Theme JSON Schema](https://zed.dev/schema/themes/v0.2.0.json) — V-Agent themes are compatible with this schema, hosted by Zed Industries, since V-Agent doesn't host its own.
+The structure of a Codebreu theme is defined by the [Theme JSON Schema](https://zed.dev/schema/themes/v0.2.0.json) — Codebreu themes are compatible with this schema, hosted by Zed Industries, since Codebreu doesn't host its own.
 
-A V-Agent theme consists of a Theme Family object including:
+A Codebreu theme consists of a Theme Family object including:
 
 - `name`: The name for the theme family
 - `author`: The name of the author of the theme family
@@ -57,7 +57,7 @@ The core components of a Theme object include:
 
 ## Designing Your Theme
 
-You can use [Zed's Theme Builder](https://zed.dev/theme-builder) to design your own custom theme based on an existing one — V-Agent has no Theme Builder of its own.
+You can use [Zed's Theme Builder](https://zed.dev/theme-builder) to design your own custom theme based on an existing one — Codebreu has no Theme Builder of its own.
 
-This tool lets you fine-tune and preview how surfaces in V-Agent will look.
-You can then export the JSON and publish it in V-Agent's extension store.
+This tool lets you fine-tune and preview how surfaces in Codebreu will look.
+You can then export the JSON and publish it in Codebreu's extension store.

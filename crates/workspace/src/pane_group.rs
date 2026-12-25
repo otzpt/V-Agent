@@ -421,11 +421,11 @@ impl PaneLeaderDecorator for PaneRenderContext<'_> {
                         }
                     }
                     ParticipantLocation::UnsharedProject => Some(Label::new(format!(
-                        "{} is viewing an unshared V-Agent project",
+                        "{} is viewing an unshared Codebreu project",
                         leader.user.username
                     ))),
                     ParticipantLocation::External => Some(Label::new(format!(
-                        "{} is viewing a window outside of V-Agent",
+                        "{} is viewing a window outside of Codebreu",
                         leader.user.username
                     ))),
                 };

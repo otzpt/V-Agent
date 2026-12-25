@@ -1,61 +1,61 @@
 ---
 title: Troubleshooting
-description: "Common issues and solutions for V-Agent on all platforms."
+description: "Common issues and solutions for Codebreu on all platforms."
 ---
 
 # Troubleshooting
 
-This guide covers common troubleshooting techniques for V-Agent.
+This guide covers common troubleshooting techniques for Codebreu.
 Sometimes you'll be able to identify and resolve issues on your own using this information.
 Other times, troubleshooting means gathering the right information (logs, profiles, or reproduction steps) to help us diagnose and fix the problem.
 
 > **Note**: To open the [command palette](./command-palette.md), use `cmd-shift-p` on macOS or `ctrl-shift-p` on Windows / Linux.
 
-## Retrieve V-Agent and System Information
+## Retrieve Codebreu and System Information
 
-When reporting issues or seeking help, it's useful to know your V-Agent version and system specifications. You can retrieve this information using the following actions from the command palette:
+When reporting issues or seeking help, it's useful to know your Codebreu version and system specifications. You can retrieve this information using the following actions from the command palette:
 
-- {#action zed::About}: Find your V-Agent version number
-- {#action zed::CopySystemSpecsIntoClipboard}: Populate your clipboard with V-Agent version number, operating system version, and hardware specs
+- {#action zed::About}: Find your Codebreu version number
+- {#action zed::CopySystemSpecsIntoClipboard}: Populate your clipboard with Codebreu version number, operating system version, and hardware specs
 - {#action zed::CopyInstalledExtensionsIntoClipboard}: Populate your clipboard with a list of your installed extensions and versions
 
-## V-Agent Log
+## Codebreu Log
 
-Often, a good first place to look when troubleshooting any issue in V-Agent is the V-Agent log, which might contain clues about what's going wrong.
+Often, a good first place to look when troubleshooting any issue in Codebreu is the Codebreu log, which might contain clues about what's going wrong.
 You can review the most recent 1000 lines of the log by running the {#action zed::OpenLog} action from the command palette.
 If you want to view the full file, you can reveal it in your operating system's native file manager via {#action zed::RevealLogInFileManager} from the command palette.
 
-You'll find the V-Agent log in the respective location on each operating system:
+You'll find the Codebreu log in the respective location on each operating system:
 
-- macOS: `~/Library/Logs/V-Agent/V-Agent.log`
-- Windows: `%LOCALAPPDATA%\V-Agent\logs\V-Agent.log`
-- Linux: `~/.local/share/v-agent/logs/V-Agent.log` or `$XDG_DATA_HOME`
+- macOS: `~/Library/Logs/Codebreu/Codebreu.log`
+- Windows: `%LOCALAPPDATA%\Codebreu\logs\Codebreu.log`
+- Linux: `~/.local/share/codebreu/logs/Codebreu.log` or `$XDG_DATA_HOME`
 
-> **Note:** In some cases, it might be useful to monitor the log live, such as when [developing a V-Agent extension](./extensions/developing-extensions.md).
-> Example: `tail -f ~/Library/Logs/V-Agent/V-Agent.log`
+> **Note:** In some cases, it might be useful to monitor the log live, such as when [developing a Codebreu extension](./extensions/developing-extensions.md).
+> Example: `tail -f ~/Library/Logs/Codebreu/Codebreu.log`
 
-The log may contain enough context to help you debug the issue yourself, or you may find specific errors that are useful when filing a [GitHub issue](https://github.com/otzpt/V-Agent/issues/new).
+The log may contain enough context to help you debug the issue yourself, or you may find specific errors that are useful when filing a [GitHub issue](https://github.com/otzpt/Codebreu/issues/new).
 
 ## Performance Issues (Profiling)
 
-If you're running into performance issues in V-Agent (hitches, hangs, or general unresponsiveness), having a performance profile attached to your issue will help us zero in on what is getting stuck.
+If you're running into performance issues in Codebreu (hitches, hangs, or general unresponsiveness), having a performance profile attached to your issue will help us zero in on what is getting stuck.
 
 ### macOS
 
 Xcode Instruments (which comes bundled with your [Xcode](https://apps.apple.com/us/app/xcode/id497799835) download) is the standard tool for profiling on macOS.
 
-1. With V-Agent running, open Instruments
+1. With Codebreu running, open Instruments
 1. Select `Time Profiler` as the profiling template
    ![Instruments template picker with Time Profiler selected](https://images.zed.dev/docs/troubleshooting/instruments-template-picker.webp)
-1. In the `Time Profiler` configuration, set the target to the running V-Agent process
+1. In the `Time Profiler` configuration, set the target to the running Codebreu process
 1. Start recording
    ![Time Profiler configuration showing the target dropdown and record button](https://images.zed.dev/docs/troubleshooting/instruments-target-and-record.webp)
-1. Perform the action in V-Agent that causes performance issues
+1. Perform the action in Codebreu that causes performance issues
 1. Stop recording
    ![A completed Time Profiler recording in Instruments](https://images.zed.dev/docs/troubleshooting/instruments-recording.webp)
 1. Save the trace file
 1. Compress the trace file into a zip archive
-1. File a [GitHub issue](https://github.com/otzpt/V-Agent/issues/new) with the trace zip attached
+1. File a [GitHub issue](https://github.com/otzpt/Codebreu/issues/new) with the trace zip attached
 
 <!--### Windows-->
 
@@ -63,11 +63,11 @@ Xcode Instruments (which comes bundled with your [Xcode](https://apps.apple.com/
 
 ## Startup and Workspace Issues
 
-V-Agent creates local SQLite databases to persist data relating to its workspace and your projects. These databases store, for instance, the tabs and panes you have open in a project, the scroll position of each open file, the list of all projects you've opened (for the recent projects modal picker), etc. You can find and explore these databases in the following locations:
+Codebreu creates local SQLite databases to persist data relating to its workspace and your projects. These databases store, for instance, the tabs and panes you have open in a project, the scroll position of each open file, the list of all projects you've opened (for the recent projects modal picker), etc. You can find and explore these databases in the following locations:
 
-- macOS: `~/Library/Application Support/V-Agent/db`
-- Linux and FreeBSD: `~/.local/share/v-agent/db` (or within `XDG_DATA_HOME` or `FLATPAK_XDG_DATA_HOME`)
-- Windows: `%LOCALAPPDATA%\V-Agent\db`
+- macOS: `~/Library/Application Support/Codebreu/db`
+- Linux and FreeBSD: `~/.local/share/codebreu/db` (or within `XDG_DATA_HOME` or `FLATPAK_XDG_DATA_HOME`)
+- Windows: `%LOCALAPPDATA%\Codebreu\db`
 
 The naming convention of these databases takes on the form of `0-<zed_channel>`:
 
@@ -76,13 +76,13 @@ The naming convention of these databases takes on the form of `0-<zed_channel>`:
 - Nightly: `0-nightly`
 - Dev: `0-dev`
 
-While rare, we've seen a few cases where workspace databases became corrupted, which prevented V-Agent from starting.
-If you're experiencing startup issues, you can test whether it's workspace-related by temporarily moving the database from its location, then trying to start V-Agent again.
+While rare, we've seen a few cases where workspace databases became corrupted, which prevented Codebreu from starting.
+If you're experiencing startup issues, you can test whether it's workspace-related by temporarily moving the database from its location, then trying to start Codebreu again.
 
-> **Note**: Moving the workspace database will cause V-Agent to create a fresh one.
+> **Note**: Moving the workspace database will cause Codebreu to create a fresh one.
 > Your recent projects, open tabs, etc. will be reset to "factory".
 
-If your issue persists after regenerating the database, please [file an issue](https://github.com/otzpt/V-Agent/issues/new).
+If your issue persists after regenerating the database, please [file an issue](https://github.com/otzpt/Codebreu/issues/new).
 
 ## Language Server Issues
 

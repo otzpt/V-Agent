@@ -1124,7 +1124,7 @@ mod tests {
             "IBM Plex Sans, sans-serif"
         );
         assert_eq!(
-            super::mermaid_font_family("V-Agent Plex Sans"),
+            super::mermaid_font_family("Codebreu Plex Sans"),
             "IBM Plex Sans, sans-serif"
         );
         assert_eq!(super::mermaid_font_family(".ZedMono"), "Lilex, sans-serif");

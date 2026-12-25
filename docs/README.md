@@ -1,6 +1,6 @@
-# V-Agent Docs
+# Codebreu Docs
 
-Welcome to V-Agent's documentation.
+Welcome to Codebreu's documentation.
 
 These docs are built locally with mdBook. This fork does not currently have a CI workflow that publishes them anywhere — there is no `deploy_docs.yml` in `.github/workflows/`, unlike the upstream `zed.dev/docs` pipeline this book was forked from.
 

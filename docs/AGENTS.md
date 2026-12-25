@@ -120,7 +120,7 @@ Images are hosted externally. Reference format:
 ![Alt text description](https://images.zed.dev/docs/path/to/image.webp)
 ```
 
-New screenshots have no equivalent V-Agent-hosted CDN yet; upload to GitHub's asset storage and link out from there instead.
+New screenshots have no equivalent Codebreu-hosted CDN yet; upload to GitHub's asset storage and link out from there instead.
 
 ### Cross-Linking
 
@@ -132,11 +132,11 @@ New screenshots have no equivalent V-Agent-hosted CDN yet; upload to GitHub's as
 
 ### Core Principles
 
-- **Practical over promotional**: Focus on what users can do, not on selling V-Agent. Avoid marketing language like "powerful," "revolutionary," or "best-in-class."
-- **Honest about limitations**: When V-Agent lacks a feature or doesn't match another tool's depth, say so directly. Pair limitations with workarounds or alternative workflows.
+- **Practical over promotional**: Focus on what users can do, not on selling Codebreu. Avoid marketing language like "powerful," "revolutionary," or "best-in-class."
+- **Honest about limitations**: When Codebreu lacks a feature or doesn't match another tool's depth, say so directly. Pair limitations with workarounds or alternative workflows.
 - **Direct and concise**: Use short sentences. Get to the point. Developers are scanning, not reading novels.
 - **Second person**: Address the reader as "you." Avoid "the user" or "one."
-- **Present tense**: "V-Agent opens the file" not "V-Agent will open the file."
+- **Present tense**: "Codebreu opens the file" not "Codebreu will open the file."
 
 ### What to Avoid
 
@@ -162,13 +162,13 @@ Or add this to your settings.json:
 ### Bad: Wordy and promotional
 
 ```
-V-Agent provides a powerful and seamless formatting experience. Simply navigate to the settings and you'll find the format_on_save option which enables V-Agent's incredible auto-formatting capabilities.
+Codebreu provides a powerful and seamless formatting experience. Simply navigate to the settings and you'll find the format_on_save option which enables Codebreu's incredible auto-formatting capabilities.
 ```
 
 ### Good: Honest about limitations
 
 ```
-V-Agent doesn't index your project like IntelliJ does. You open a folder and start working immediately—no waiting. The trade-off: cross-project analysis relies on language servers, which may not go as deep.
+Codebreu doesn't index your project like IntelliJ does. You open a folder and start working immediately—no waiting. The trade-off: cross-project analysis relies on language servers, which may not go as deep.
 
 **How to adapt:**
 - Use `Cmd+Shift+F` for project-wide text search
@@ -178,7 +178,7 @@ V-Agent doesn't index your project like IntelliJ does. You open a folder and sta
 ### Bad: Defensive or dismissive
 
 ```
-While some users might miss indexing, V-Agent's approach is actually better because it's faster.
+While some users might miss indexing, Codebreu's approach is actually better because it's faster.
 ```
 
 ## Scope
@@ -268,11 +268,11 @@ Inherit all conventions from `docs/.rules`. Key points:
 | panel           | tool window, sidebar (be specific: "Project Panel," "Terminal Panel") |
 | language server | LSP (spell out first use, then LSP is fine)                           |
 
-## V-Agent-Specific Conventions
+## Codebreu-Specific Conventions
 
 ### Recognized Rules Files
 
-When documenting rules/instructions for AI, note that V-Agent recognizes these files (in priority order):
+When documenting rules/instructions for AI, note that Codebreu recognizes these files (in priority order):
 
 - `.rules`
 - `.cursorrules`
@@ -286,15 +286,15 @@ When documenting rules/instructions for AI, note that V-Agent recognizes these f
 
 ### Settings File Locations
 
-- macOS: `~/.config/v-agent/settings.json`
-- Linux: `~/.config/v-agent/settings.json`
-- Windows: `%AppData%\V-Agent\settings.json`
+- macOS: `~/.config/codebreu/settings.json`
+- Linux: `~/.config/codebreu/settings.json`
+- Windows: `%AppData%\Codebreu\settings.json`
 
 ### Keymap File Locations
 
-- macOS: `~/.config/v-agent/keymap.json`
-- Linux: `~/.config/v-agent/keymap.json`
-- Windows: `%AppData%\V-Agent\keymap.json`
+- macOS: `~/.config/codebreu/keymap.json`
+- Linux: `~/.config/codebreu/keymap.json`
+- Windows: `%AppData%\Codebreu\keymap.json`
 
 ## Safety Constraints
 

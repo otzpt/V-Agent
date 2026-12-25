@@ -1,11 +1,11 @@
 // Disable command line from opening on release mode
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod codebreu_arduino;
+mod codebreu_hackatime;
+mod codebreu_run;
+mod codebreu_toolchain;
 mod reliability;
-mod vagent_arduino;
-mod vagent_hackatime;
-mod vagent_run;
-mod vagent_toolchain;
 mod watcher_debug;
 mod zed;
 
@@ -98,7 +98,6 @@ fn build_application() -> Application {
 }
 
 fn files_not_created_on_launch(errors: HashMap<io::ErrorKind, Vec<&Path>>) {
-    let message = "V-Agent failed to launch";
     let error_details = errors
         .into_iter()
         .flat_map(|(kind, paths)| {
@@ -123,7 +122,11 @@ fn files_not_created_on_launch(errors: HashMap<io::ErrorKind, Vec<&Path>>) {
             Some(error_kind_details)
         })
         .collect::<Vec<_>>().join("\n\n");
+    show_launch_error(error_details);
+}
 
+fn show_launch_error(error_details: String) {
+    let message = "Codebreu failed to launch";
     eprintln!("{message}: {error_details}");
     build_application()
         .with_quit_mode(QuitMode::Explicit)
@@ -180,7 +183,7 @@ fn fail_to_open_window(e: anyhow::Error, _cx: &mut App) {
             proxy
                 .add_notification(
                     notification_id,
-                    Notification::new("V-Agent failed to launch")
+                    Notification::new("Codebreu failed to launch")
                         .body(Some(
                             format!(
                                 "{e:?}. See https://zed.dev/docs/linux for troubleshooting steps."
@@ -207,7 +210,7 @@ fn main() {
 
     // If this process was re-executed as a Linux sandbox helper, run that mode
     // without returning. Must run before argument parsing: the wrapped command's
-    // args are appended verbatim and would otherwise be misinterpreted as V-Agent's
+    // args are appended verbatim and would otherwise be misinterpreted as Codebreu's
     // own arguments.
     sandbox::run_sandbox_launcher_if_invoked();
 
@@ -284,6 +287,11 @@ fn main() {
         }
     }
 
+    if let Err(error) = paths::move_dirs_from_previous_name() {
+        show_launch_error(format!("{error:#}"));
+        return;
+    }
+
     let file_errors = init_paths();
     if !file_errors.is_empty() {
         files_not_created_on_launch(file_errors);
@@ -319,7 +327,7 @@ fn main() {
             client::telemetry::os_name(),
             client::telemetry::os_version(),
         );
-        println!("V-Agent System Specs (from CLI):\n{}", system_specs);
+        println!("Codebreu System Specs (from CLI):\n{}", system_specs);
         return;
     }
 
@@ -505,7 +513,7 @@ fn main() {
         handle_keymap_file_changes(user_keymap_file_rx, user_keymap_watcher, cx);
 
         let user_agent = format!(
-            "V-Agent/{} ({}; {})",
+            "Codebreu/{} ({}; {})",
             AppVersion::global(cx),
             std::env::consts::OS,
             std::env::consts::ARCH
@@ -769,8 +777,8 @@ fn main() {
         journal::init(app_state.clone(), cx);
         encoding_selector::init(cx);
         language_selector::init(cx);
-        // V-Agent: Build & Run, and the Arduino board/Verify/Upload controls.
-        vagent_run::init(cx);
+        // Codebreu: Build & Run, and the Arduino board/Verify/Upload controls.
+        codebreu_run::init(cx);
         line_ending_selector::init(cx);
         lsp_command_selector::init(cx);
         toolchain_selector::init(cx);
@@ -1544,7 +1552,7 @@ pub(crate) async fn restore_or_create_workspace(
         // If the user cancelled a failed remote connection at startup,
         // open_remote_project returns Ok but removes the window, so error_count
         // stays 0 and the toast fallback above does not trigger. Without this
-        // check, V-Agent would exit silently.
+        // check, Codebreu would exit silently.
         if cx.update(|cx| cx.windows().is_empty()) {
             cx.update(|cx| {
                 workspace::open_new(
@@ -1718,14 +1726,14 @@ struct Args {
     /// Sets a custom directory for all user data (e.g., database, extensions, logs).
     ///
     /// This overrides the default platform-specific data directory location.
-    /// On macOS, the default is `~/Library/Application Support/V-Agent`.
+    /// On macOS, the default is `~/Library/Application Support/Codebreu`.
     /// On Linux/FreeBSD, the default is `$XDG_DATA_HOME/zed`.
-    /// On Windows, the default is `%LOCALAPPDATA%\V-Agent`.
+    /// On Windows, the default is `%LOCALAPPDATA%\Codebreu`.
     #[arg(long, value_name = "DIR", verbatim_doc_comment)]
     user_data_dir: Option<String>,
 
     /// The username and WSL distribution to use when opening paths. If not specified,
-    /// V-Agent will attempt to open the paths directly.
+    /// Codebreu will attempt to open the paths directly.
     ///
     /// The username is optional, and if not specified, the default user for the distribution
     /// will be used.
@@ -1751,12 +1759,12 @@ struct Args {
     /// Prints system specs.
     ///
     /// Useful for submitting issues on GitHub when encountering a bug that
-    /// prevents V-Agent from starting, so you can't run `zed: copy system specs to
+    /// prevents Codebreu from starting, so you can't run `zed: copy system specs to
     /// clipboard`
     #[arg(long)]
     system_specs: bool,
 
-    /// Used for recording minidumps on crashes by having V-Agent run a separate
+    /// Used for recording minidumps on crashes by having Codebreu run a separate
     /// process communicating over a socket.
     #[arg(long, hide = true)]
     crash_handler: Option<PathBuf>,
@@ -1774,7 +1782,7 @@ struct Args {
     dock_action: Option<usize>,
 
     /// Used for SSH/Git password authentication, to remove the need for netcat as a dependency,
-    /// by having V-Agent act like netcat communicating over a Unix socket.
+    /// by having Codebreu act like netcat communicating over a Unix socket.
     #[arg(long)]
     #[cfg(not(target_os = "windows"))]
     #[arg(hide = true)]
@@ -1792,12 +1800,12 @@ struct Args {
     #[arg(long, hide = true)]
     record_etw_trace: bool,
 
-    /// The PID of the V-Agent process to trace for heap analysis.
+    /// The PID of the Codebreu process to trace for heap analysis.
     #[cfg(target_os = "windows")]
     #[arg(long, hide = true)]
     etw_zed_pid: Option<u32>,
 
-    /// Unix socket path for IPC with the parent V-Agent process.
+    /// Unix socket path for IPC with the parent Codebreu process.
     #[cfg(target_os = "windows")]
     #[arg(long, hide = true)]
     etw_socket: Option<PathBuf>,

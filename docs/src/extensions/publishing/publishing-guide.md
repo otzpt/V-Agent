@@ -1,6 +1,6 @@
 ---
 title: Publishing Guide
-description: "Submit and update extensions in the V-Agent Extension Registry."
+description: "Submit and update extensions in the Codebreu Extension Registry."
 ---
 
 # Publishing Guide {#publishing-your-extension}
@@ -71,7 +71,7 @@ version = "0.0.1"
 
 3. Run `pnpm sort-extensions` to ensure `extensions.toml` and `.gitmodules` are sorted.
 
-That's it! Once your PR is accepted and merged, the extension will be packaged and published to the V-Agent extension registry.
+That's it! Once your PR is accepted and merged, the extension will be packaged and published to the Codebreu extension registry.
 
 ## Review process {#review-process}
 

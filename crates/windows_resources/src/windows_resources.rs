@@ -80,7 +80,7 @@ pub fn compile(manifest: bool) -> Result<(), Box<dyn std::error::Error>> {
     // The release channel lives in crates/zed/RELEASE_CHANNEL, which is what
     // the running app reads (via release_channel's include_str!). Upstream read
     // the RELEASE_CHANNEL *env var* here instead, which our builds don't set, so
-    // a stable build was stamped "V-Agent Dev" in its Windows file properties
+    // a stable build was stamped "Codebreu Dev" in its Windows file properties
     // while the app itself reported stable. Read the same file both use, and
     // fall back to the env var only if the file is somehow absent.
     println!("cargo:rerun-if-changed={RELEASE_CHANNEL_FILE}");
@@ -90,10 +90,10 @@ pub fn compile(manifest: bool) -> Result<(), Box<dyn std::error::Error>> {
         .or_else(|| option_env!("RELEASE_CHANNEL").map(str::to_string))
         .unwrap_or_else(|| "dev".to_string());
     let (icon_filename, product_name) = match channel.as_str() {
-        "stable" => ("app-icon.ico", "V-Agent"),
-        "preview" => ("app-icon-preview.ico", "V-Agent Preview"),
-        "nightly" => ("app-icon-nightly.ico", "V-Agent Nightly"),
-        _ => ("app-icon-dev.ico", "V-Agent Dev"),
+        "stable" => ("app-icon.ico", "Codebreu"),
+        "preview" => ("app-icon-preview.ico", "Codebreu Preview"),
+        "nightly" => ("app-icon-nightly.ico", "Codebreu Nightly"),
+        _ => ("app-icon-dev.ico", "Codebreu Dev"),
     };
     let icon = std::path::PathBuf::from(ICON_DIR).join(icon_filename);
     // Track the icon (and manifest) as build inputs so regenerating the .ico
@@ -157,7 +157,7 @@ BEGIN
             VALUE "FileVersion", "{pkg_version}\0"
             VALUE "ProductName", "{product_name}\0"
             VALUE "ProductVersion", "{product_version}\0"
-            VALUE "CompanyName", "V-Agent\0"
+            VALUE "CompanyName", "Codebreu\0"
             VALUE "LegalCopyright", "Based on Zed. Copyright 2022 - 2025 Zed Industries, Inc. (GPL-3.0)\0"
         END
     END

@@ -1,6 +1,6 @@
 ---
 title: Release Notes
-description: "Guide to release notes for V-Agent development."
+description: "Guide to release notes for Codebreu development."
 ---
 
 # Release Notes
@@ -17,13 +17,13 @@ Release Notes:
 
 On Wednesdays, we collect the `Release Notes` lines from pull requests landing in preview to compile the release notes.
 
-Everything below the `Release Notes` line is included, along with metadata such as the pull request author (if they are not a V-Agent team member) and a link to the pull request.
+Everything below the `Release Notes` line is included, along with metadata such as the pull request author (if they are not a Codebreu team member) and a link to the pull request.
 If you use `N/A`, your pull request is skipped entirely.
 
 ## Guidelines for crafting your `Release Notes` line(s)
 
-- A `Release Notes` line should only be written if the user can see or feel the difference in V-Agent.
-- A `Release Notes` line should be written such that a V-Agent user can understand what the change is.
+- A `Release Notes` line should only be written if the user can see or feel the difference in Codebreu.
+- A `Release Notes` line should be written such that a Codebreu user can understand what the change is.
   Don't assume a user knows technical editor developer lingo; phrase your change in language they understand as a user of a text editor.
 - If you want to include technical details about your pull request for other team members to see, do so above the `Release Notes` line.
 - Changes to docs should be labeled as `N/A`.

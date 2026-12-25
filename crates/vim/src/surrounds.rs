@@ -509,14 +509,14 @@ impl Vim {
             // below could be done.
             //
             // ```
-            // (< name:ˇ'V-Agent' >)
+            // (< name:ˇ'Codebreu' >)
             // <[ name:ˇ'DeltaDB' ]>
             // ```
             //
             // After using `csb{`:
             //
             // ```
-            // (ˇ{ name:'V-Agent' })
+            // (ˇ{ name:'Codebreu' })
             // <ˇ{ name:'DeltaDB' }>
             // ```
             if let Some(selection) = selections.first() {
@@ -1353,9 +1353,9 @@ mod test {
         cx.simulate_keystrokes("c s b [");
         cx.assert_state(indoc! {"ˇ[ bracketed ]"}, Mode::Normal);
 
-        cx.set_state(indoc! {"(< name: ˇ'V-Agent' >)"}, Mode::Normal);
+        cx.set_state(indoc! {"(< name: ˇ'Codebreu' >)"}, Mode::Normal);
         cx.simulate_keystrokes("c s b }");
-        cx.assert_state(indoc! {"(ˇ{ name: 'V-Agent' })"}, Mode::Normal);
+        cx.assert_state(indoc! {"(ˇ{ name: 'Codebreu' })"}, Mode::Normal);
 
         cx.set_state(
             indoc! {"
@@ -1405,7 +1405,7 @@ mod test {
 
         cx.set_state(indoc! {"(<ˇZed>)"}, Mode::Normal);
         cx.simulate_keystrokes("c s b )");
-        cx.assert_state(indoc! {"(ˇ(V-Agent))"}, Mode::Normal);
+        cx.assert_state(indoc! {"(ˇ(Codebreu))"}, Mode::Normal);
 
         cx.set_state(
             indoc! {"

@@ -1,14 +1,14 @@
 ---
-title: AI Code Completion in V-Agent - Copilot, Codestral, Mercury Coder, Ollama
-description: Set up AI code completions in V-Agent with GitHub Copilot, Codestral, Mercury Coder, or a local/self-hosted model. Multi-line predictions as you type.
+title: AI Code Completion in Codebreu - Copilot, Codestral, Mercury Coder, Ollama
+description: Set up AI code completions in Codebreu with GitHub Copilot, Codestral, Mercury Coder, or a local/self-hosted model. Multi-line predictions as you type.
 ---
 
 # Edit Prediction
 
-Edit Prediction is how V-Agent's AI code completions work: an LLM predicts the code you want to write.
-As you type, V-Agent requests predictions from the edit prediction provider, which returns individual or multi-line suggestions you accept by pressing `tab`.
+Edit Prediction is how Codebreu's AI code completions work: an LLM predicts the code you want to write.
+As you type, Codebreu requests predictions from the edit prediction provider, which returns individual or multi-line suggestions you accept by pressing `tab`.
 
-Upstream Zed's built-in provider is Zeta, a hosted model that requires a Zed account and Zed Industries' servers. V-Agent's edit-prediction UI deliberately excludes that provider (see `get_available_providers` in `crates/edit_prediction_ui`) since it needs infrastructure V-Agent doesn't have. There is no default provider — pick one from [Configuring Other Providers](#other-providers): GitHub Copilot, Mercury Coder, Codestral, or a [local/self-hosted model](#local-and-self-hosted-models) via Ollama or an OpenAI-compatible server.
+Upstream Zed's built-in provider is Zeta, a hosted model that requires a Zed account and Zed Industries' servers. Codebreu's edit-prediction UI deliberately excludes that provider (see `get_available_providers` in `crates/edit_prediction_ui`) since it needs infrastructure Codebreu doesn't have. There is no default provider — pick one from [Configuring Other Providers](#other-providers): GitHub Copilot, Mercury Coder, Codestral, or a [local/self-hosted model](#local-and-self-hosted-models) via Ollama or an OpenAI-compatible server.
 
 For privacy and training data details, see [AI Privacy](./privacy-and-security.md).
 
@@ -115,15 +115,15 @@ In this case, because the binding contains the modifier `ctrl`, it will be used 
 
 ### Cleaning Up Older Keymap Entries
 
-If you configured edit prediction keybindings before V-Agent `v0.229.0`, your `keymap.json` may have entries that are now redundant.
+If you configured edit prediction keybindings before Codebreu `v0.229.0`, your `keymap.json` may have entries that are now redundant.
 
 **Old tab workaround**: Before `unbind` existed, the only way to prevent `tab` from accepting edit predictions was to copy all the default non-edit-prediction `tab` bindings into your keymap alongside a custom `AcceptEditPrediction` binding. If your keymap still contains those copy-pasted entries, delete them and use a single `"unbind"` entry as shown in the examples above.
 
-**Renamed context**: The `edit_prediction_conflict` context has been replaced by `edit_prediction && (showing_completions || in_leading_whitespace)`. V-Agent automatically migrates any bindings that used `edit_prediction_conflict`, so no changes are required on your end.
+**Renamed context**: The `edit_prediction_conflict` context has been replaced by `edit_prediction && (showing_completions || in_leading_whitespace)`. Codebreu automatically migrates any bindings that used `edit_prediction_conflict`, so no changes are required on your end.
 
 ## Configuring the Prediction Debounce
 
-The prediction debounce controls how long V-Agent waits after you stop typing before automatically requesting an edit prediction. Configure it in milliseconds under the settings for your selected provider:
+The prediction debounce controls how long Codebreu waits after you stop typing before automatically requesting an edit prediction. Configure it in milliseconds under the settings for your selected provider:
 
 ```json [settings]
 {
@@ -188,7 +188,7 @@ To disable edit predictions for specific directories or files, set this in your 
 ```json [settings]
 {
   "edit_predictions": {
-    "disabled_globs": ["~/.config/v-agent/settings.json"]
+    "disabled_globs": ["~/.config/codebreu/settings.json"]
   }
 }
 ```
@@ -225,7 +225,7 @@ To sign in to GitHub Copilot, click on the Copilot icon in the status bar. A pop
 
 #### Using GitHub Copilot Enterprise
 
-If your organization uses GitHub Copilot Enterprise, you can configure V-Agent to use your enterprise instance by specifying the enterprise URI in your settings file ([how to edit](../configuring-zed.md#settings-files)):
+If your organization uses GitHub Copilot Enterprise, you can configure Codebreu to use your enterprise instance by specifying the enterprise URI in your settings file ([how to edit](../configuring-zed.md#settings-files)):
 
 ```json [settings]
 {
@@ -238,7 +238,7 @@ If your organization uses GitHub Copilot Enterprise, you can configure V-Agent t
 Replace `"https://your.enterprise.domain"` with the URL provided by your GitHub Enterprise administrator (e.g., `https://foo.ghe.com`).
 
 This setting applies to both Copilot edit predictions and Copilot Chat.
-Once set, V-Agent routes Copilot requests through your enterprise endpoint.
+Once set, Codebreu routes Copilot requests through your enterprise endpoint.
 When you sign in by clicking the Copilot icon in the status bar, you are redirected to your configured enterprise URL to complete authentication.
 All other Copilot features and usage remain the same.
 
@@ -346,7 +346,7 @@ The `prompt_format` setting controls how code context is formatted for the model
 - `sweep` - [Sweep Next Edit](https://huggingface.co/sweepai/sweep-next-edit-1.5B/blob/main/run_model.py) rewrite-window format using `<|file_sep|>` file blocks for related files, `original/...`, `current/...`, and `updated/...`.
 - `infer` - Auto-detect from model name (default)
 
-With `"prompt_format": "infer"`, V-Agent automatically uses Zeta 2 format for models named `zeta2` and Zeta 2.1 format for models named `zeta2.1`.
+With `"prompt_format": "infer"`, Codebreu automatically uses Zeta 2 format for models named `zeta2` and Zeta 2.1 format for models named `zeta2.1`.
 
 For example, to use Zeta 2 with Ollama:
 

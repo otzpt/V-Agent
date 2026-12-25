@@ -4214,15 +4214,15 @@ fn parse_upstream_track(upstream_track: &str) -> Result<UpstreamTracking> {
 /// never resolve, so this cannot reach anyone's inbox.
 fn checkpoint_author_envs() -> HashMap<String, String> {
     HashMap::from_iter([
-        ("GIT_AUTHOR_NAME".to_string(), "V-Agent".to_string()),
+        ("GIT_AUTHOR_NAME".to_string(), "Codebreu".to_string()),
         (
             "GIT_AUTHOR_EMAIL".to_string(),
-            "v-agent@noreply.invalid".to_string(),
+            "codebreu@noreply.invalid".to_string(),
         ),
-        ("GIT_COMMITTER_NAME".to_string(), "V-Agent".to_string()),
+        ("GIT_COMMITTER_NAME".to_string(), "Codebreu".to_string()),
         (
             "GIT_COMMITTER_EMAIL".to_string(),
-            "v-agent@noreply.invalid".to_string(),
+            "codebreu@noreply.invalid".to_string(),
         ),
     ])
 }
@@ -6047,7 +6047,7 @@ mod tests {
                         sha: "eb0cae33272689bd11030822939dd2701c52f81e".into(),
                         subject: "Add feature".into(),
                         commit_timestamp: 1762948725,
-                        author_name: SharedString::new_static("V-Agent"),
+                        author_name: SharedString::new_static("Codebreu"),
                         has_parent: true,
                     })
                 },
@@ -6059,7 +6059,7 @@ mod tests {
                         sha: "895951d681e5561478c0acdd6905e8aacdfd2249".into(),
                         subject: "Initial commit".into(),
                         commit_timestamp: 1762948695,
-                        author_name: SharedString::new_static("V-Agent"),
+                        author_name: SharedString::new_static("Codebreu"),
                         has_parent: false,
                     })
                 }

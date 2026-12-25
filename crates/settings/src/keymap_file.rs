@@ -1974,7 +1974,7 @@ mod tests {
             KeybindUpdateOperation::add(KeybindUpdateTarget {
                 keystrokes: &parse_keystrokes("ctrl-b"),
                 action_name: "zed::SomeOtherAction",
-                context: Some("V-Agent > Editor && some_condition = true"),
+                context: Some("Codebreu > Editor && some_condition = true"),
                 action_arguments: Some(r#"{"foo": "bar"}"#),
             }),
             r#"[
@@ -1984,7 +1984,7 @@ mod tests {
                     }
                 },
                 {
-                    "context": "V-Agent > Editor && some_condition = true",
+                    "context": "Codebreu > Editor && some_condition = true",
                     "bindings": {
                         "ctrl-b": [
                             "zed::SomeOtherAction",

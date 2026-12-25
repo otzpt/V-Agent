@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""V-Agent agent eval: does a local model actually drive the tools?
+"""Codebreu agent eval: does a local model actually drive the tools?
 
-Runs a set of scenarios against V-Agent's *real* shipped system prompt and the
+Runs a set of scenarios against Codebreu's *real* shipped system prompt and the
 full Write-profile toolset, and checks which tool (if any) the model calls.
 
-The point is regression safety. V-Agent's tool-use behaviour on small local
+The point is regression safety. Codebreu's tool-use behaviour on small local
 models is prompt-sensitive: an 8B model given Zed's original prompt printed
 code into the chat instead of calling `write_file`, and a single added
 directive fixed it. That fix lives in `system_prompt.hbs` and is easy to

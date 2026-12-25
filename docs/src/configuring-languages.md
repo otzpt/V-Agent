@@ -1,11 +1,11 @@
 ---
-title: Language Server and Tree-sitter Config - V-Agent
-description: Configure language support in V-Agent with Tree-sitter for syntax highlighting and LSP for diagnostics, completion, and formatting.
+title: Language Server and Tree-sitter Config - Codebreu
+description: Configure language support in Codebreu with Tree-sitter for syntax highlighting and LSP for diagnostics, completion, and formatting.
 ---
 
 # Configuring Supported Languages
 
-V-Agent's language support is built on two technologies:
+Codebreu's language support is built on two technologies:
 
 1. **Tree-sitter** handles syntax highlighting and structure-based features like the outline panel.
 2. **Language Server Protocol (LSP)** provides semantic features: code completion, diagnostics, go-to-definition, and refactoring.
@@ -16,7 +16,7 @@ For a list of supported languages, see [Supported Languages](./languages.md). To
 
 ## Language-specific Settings
 
-V-Agent allows you to override global settings for individual languages. These custom configurations are defined in your `settings.json` file under the `languages` key.
+Codebreu allows you to override global settings for individual languages. These custom configurations are defined in your `settings.json` file under the `languages` key.
 
 Here's an example of language-specific settings:
 
@@ -56,7 +56,7 @@ These settings allow you to maintain specific coding styles across different lan
 
 ## File Associations
 
-V-Agent automatically detects file types based on their extensions, but you can customize these associations to fit your workflow.
+Codebreu automatically detects file types based on their extensions, but you can customize these associations to fit your workflow.
 
 To set up custom file associations, use the [`file_types`](./reference/all-settings.md#file-types) setting in your `settings.json`:
 
@@ -68,7 +68,7 @@ To set up custom file associations, use the [`file_types`](./reference/all-setti
 }
 ```
 
-This configuration tells V-Agent to:
+This configuration tells Codebreu to:
 
 - Treat `.c` files as C++ instead of C
 - Recognize files named "MyLockFile" as TOML
@@ -78,11 +78,11 @@ You can use glob patterns for more flexible matching, allowing you to handle com
 
 ## Working with Language Servers
 
-Language servers are a crucial part of V-Agent's intelligent coding features, providing capabilities like auto-completion, go-to-definition, and real-time error checking.
+Language servers are a crucial part of Codebreu's intelligent coding features, providing capabilities like auto-completion, go-to-definition, and real-time error checking.
 
 ### What are Language Servers?
 
-Language servers implement the Language Server Protocol (LSP), which standardizes communication between the editor and language-specific tools. This allows V-Agent to support advanced features for multiple programming languages without implementing each feature separately.
+Language servers implement the Language Server Protocol (LSP), which standardizes communication between the editor and language-specific tools. This allows Codebreu to support advanced features for multiple programming languages without implementing each feature separately.
 
 Some key features provided by language servers include:
 
@@ -95,20 +95,20 @@ Some key features provided by language servers include:
 
 ### Managing Language Servers
 
-V-Agent simplifies language server management for users:
+Codebreu simplifies language server management for users:
 
-1. Automatic Download: When you open a file with a matching file type, V-Agent automatically downloads the appropriate language server. V-Agent may prompt you to install an extension for known file types.
+1. Automatic Download: When you open a file with a matching file type, Codebreu automatically downloads the appropriate language server. Codebreu may prompt you to install an extension for known file types.
 
 2. Storage Location:
 
-   - macOS: `~/Library/Application Support/V-Agent/languages`
-   - Linux: `$XDG_DATA_HOME/v-agent/languages`, `$FLATPAK_XDG_DATA_HOME/v-agent/languages`, or `$HOME/.local/share/v-agent/languages`
+   - macOS: `~/Library/Application Support/Codebreu/languages`
+   - Linux: `$XDG_DATA_HOME/codebreu/languages`, `$FLATPAK_XDG_DATA_HOME/codebreu/languages`, or `$HOME/.local/share/codebreu/languages`
 
-3. Automatic Updates: V-Agent keeps your language servers up-to-date, ensuring you always have the latest features and improvements.
+3. Automatic Updates: Codebreu keeps your language servers up-to-date, ensuring you always have the latest features and improvements.
 
 ### Choosing Language Servers
 
-Some languages in V-Agent offer multiple language server options. You might have multiple extensions installed that bundle language servers targeting the same language, potentially leading to overlapping capabilities. To ensure you get the functionality you prefer, V-Agent allows you to prioritize which language servers are used and in what order.
+Some languages in Codebreu offer multiple language server options. You might have multiple extensions installed that bundle language servers targeting the same language, potentially leading to overlapping capabilities. To ensure you get the functionality you prefer, Codebreu allows you to prioritize which language servers are used and in what order.
 
 You can specify your preference using the `language_servers` setting:
 
@@ -172,12 +172,12 @@ Top-level entries are the default for all languages: a language-specific value a
 ### Toolchains
 
 Some language servers need to be configured with a current "toolchain", which is an installation of a specific version of a programming language compiler or/and interpreter, which can possibly include a full set of dependencies of a project.
-An example of what V-Agent considers a toolchain is a virtual environment in Python.
-Not all languages in V-Agent support toolchain discovery and selection, but for those that do, you can specify the toolchain from a toolchain picker (via {#action toolchain::Select}). To learn more about toolchains in V-Agent, see [`toolchains`](./toolchains.md).
+An example of what Codebreu considers a toolchain is a virtual environment in Python.
+Not all languages in Codebreu support toolchain discovery and selection, but for those that do, you can specify the toolchain from a toolchain picker (via {#action toolchain::Select}). To learn more about toolchains in Codebreu, see [`toolchains`](./toolchains.md).
 
 ### Configuring Language Servers
 
-When configuring language servers in your `settings.json`, autocomplete suggestions include all available LSP adapters recognized by V-Agent, not only those currently active for loaded languages. This helps you discover and configure language servers before opening files that use them.
+When configuring language servers in your `settings.json`, autocomplete suggestions include all available LSP adapters recognized by Codebreu, not only those currently active for loaded languages. This helps you discover and configure language servers before opening files that use them.
 
 Many language servers accept custom configuration options. You can set these in the `lsp` section of your `settings.json`:
 
@@ -197,14 +197,14 @@ This example configures the Rust Analyzer to use Clippy for additional linting w
 
 #### Nested objects
 
-When configuring language server options in V-Agent, it's important to use nested objects rather than dot-delimited strings. This is particularly relevant when working with more complex configurations. Let's look at a real-world example using the TypeScript language server:
+When configuring language server options in Codebreu, it's important to use nested objects rather than dot-delimited strings. This is particularly relevant when working with more complex configurations. Let's look at a real-world example using the TypeScript language server:
 
 Suppose you want to configure the following settings for TypeScript:
 
 - Enable strict null checks
 - Set the target ECMAScript version to ES2020
 
-Here's how you would structure these settings in V-Agent's `settings.json`:
+Here's how you would structure these settings in Codebreu's `settings.json`:
 
 ```json [settings]
 "lsp": {
@@ -261,7 +261,7 @@ Most of the servers would rely on this way of configuring only.
 }
 ```
 
-Apart from the LSP-related server configuration options, certain servers in V-Agent allow configuring the way binary is launched by V-Agent.
+Apart from the LSP-related server configuration options, certain servers in Codebreu allow configuring the way binary is launched by Codebreu.
 
 Language servers are automatically downloaded or launched if found in your path, if you wish to specify an explicit alternate binary you can specify that in settings:
 
@@ -293,15 +293,15 @@ You can toggle language server support globally or per-language:
   }
 ```
 
-This disables the language server for Markdown files, which can be useful for performance in large documentation projects. You can configure this globally in your `~/.config/v-agent/settings.json` or inside a `.zed/settings.json` in your project directory.
+This disables the language server for Markdown files, which can be useful for performance in large documentation projects. You can configure this globally in your `~/.config/codebreu/settings.json` or inside a `.zed/settings.json` in your project directory.
 
 ## Formatting and Linting
 
-V-Agent provides support for code formatting and linting to maintain consistent code style and catch potential issues early.
+Codebreu provides support for code formatting and linting to maintain consistent code style and catch potential issues early.
 
 ### Configuring Formatters
 
-V-Agent supports both built-in and external formatters. See [`formatter`](./reference/all-settings.md#formatter) docs for more. You can configure formatters globally or per-language in your `settings.json`:
+Codebreu supports both built-in and external formatters. See [`formatter`](./reference/all-settings.md#formatter) docs for more. You can configure formatters globally or per-language in your `settings.json`:
 
 ```json [settings]
 "languages": {
@@ -335,7 +335,7 @@ To disable formatting for a specific language:
 
 ### Setting Up Linters
 
-Linting in V-Agent is typically handled by language servers. Many language servers allow you to configure linting rules:
+Linting in Codebreu is typically handled by language servers. Many language servers allow you to configure linting rules:
 
 ```json [settings]
 "lsp": {
@@ -365,7 +365,7 @@ To run linter fixes automatically on save:
 
 ### Formatting Selections
 
-V-Agent supports formatting only the selected text via {#action editor::FormatSelections} ({#kb editor::FormatSelections}). How
+Codebreu supports formatting only the selected text via {#action editor::FormatSelections} ({#kb editor::FormatSelections}). How
 this works depends on the configured formatter:
 
 - The action is only shown when the active formatter can actually format ranges for at least one
@@ -382,7 +382,7 @@ this works depends on the configured formatter:
 
 ### Integrating Formatting and Linting
 
-V-Agent allows you to run both formatting and linting on save. Here's an example that uses Prettier for formatting and ESLint for linting JavaScript files:
+Codebreu allows you to run both formatting and linting on save. Here's an example that uses Prettier for formatting and ESLint for linting JavaScript files:
 
 ```json [settings]
 "languages": {
@@ -407,17 +407,17 @@ V-Agent allows you to run both formatting and linting on save. Here's an example
 
 If you encounter issues with formatting or linting:
 
-1. Check V-Agent's log file for error messages (Use the command palette: {#action zed::OpenLog})
+1. Check Codebreu's log file for error messages (Use the command palette: {#action zed::OpenLog})
 2. Ensure external tools (formatters, linters) are correctly installed and in your PATH
-3. Verify configurations in both V-Agent settings and language-specific config files (e.g., `.eslintrc`, `.prettierrc`)
+3. Verify configurations in both Codebreu settings and language-specific config files (e.g., `.eslintrc`, `.prettierrc`)
 
 ## Syntax Highlighting and Themes
 
-V-Agent offers customization options for syntax highlighting and themes, allowing you to tailor the visual appearance of your code.
+Codebreu offers customization options for syntax highlighting and themes, allowing you to tailor the visual appearance of your code.
 
 ### Customizing Syntax Highlighting
 
-V-Agent uses Tree-sitter grammars for syntax highlighting. Override the default highlighting using the `theme_overrides` setting.
+Codebreu uses Tree-sitter grammars for syntax highlighting. Override the default highlighting using the `theme_overrides` setting.
 
 This example makes comments italic and changes the color of strings:
 
@@ -451,11 +451,11 @@ Change your theme:
 }
 ```
 
-Create custom themes by creating a JSON file in `~/.config/v-agent/themes/`. V-Agent will automatically detect and make available any themes in this directory.
+Create custom themes by creating a JSON file in `~/.config/codebreu/themes/`. Codebreu will automatically detect and make available any themes in this directory.
 
 ### Using Theme Extensions
 
-V-Agent supports theme extensions. Browse and install theme extensions from the Extensions panel ({#kb zed::Extensions}).
+Codebreu supports theme extensions. Browse and install theme extensions from the Extensions panel ({#kb zed::Extensions}).
 
 To create your own theme extension, refer to the [Developing Theme Extensions](./extensions/themes.md) guide.
 
@@ -519,7 +519,7 @@ To rename a symbol across your project:
 
 These features depend on the capabilities of the language server for each language.
 
-When renaming a symbol that spans multiple files, V-Agent will open a preview in a multibuffer. This allows you to review all the changes across your project before applying them. To confirm the rename, simply save the multibuffer. If you decide not to proceed with the rename, you can undo the changes or close the multibuffer without saving.
+When renaming a symbol that spans multiple files, Codebreu will open a preview in a multibuffer. This allows you to review all the changes across your project before applying them. To confirm the rename, simply save the multibuffer. If you decide not to proceed with the rename, you can undo the changes or close the multibuffer without saving.
 
 ### Hover Information
 
@@ -531,7 +531,7 @@ The {#action project_symbols::Toggle} command allows you to search for symbols (
 
 ### Code Completion
 
-V-Agent provides intelligent code completion suggestions as you type. You can manually trigger completion with the {#action editor::ShowCompletions} command. Use <kbd>tab|tab</kbd> or <kbd>enter|enter</kbd> to accept suggestions.
+Codebreu provides intelligent code completion suggestions as you type. You can manually trigger completion with the {#action editor::ShowCompletions} command. Use <kbd>tab|tab</kbd> or <kbd>enter|enter</kbd> to accept suggestions.
 
 ### Diagnostics
 

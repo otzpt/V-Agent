@@ -65,15 +65,15 @@ actions!(
         OpenServerSettings,
         /// Quits the application.
         Quit,
-        /// Shows information about V-Agent.
+        /// Shows information about Codebreu.
         About,
         /// Opens the documentation website.
         OpenDocs,
         /// Views open source licenses.
         OpenLicenses,
-        /// Opens the V-Agent status page.
+        /// Opens the Codebreu status page.
         OpenStatusPage,
-        /// Opens the V-Agent merch store.
+        /// Opens the Codebreu merch store.
         GetMerch,
         /// Opens the telemetry log.
         OpenTelemetryLog,
@@ -321,7 +321,7 @@ pub enum NewWorktreeBranchTarget {
 #[action(namespace = git)]
 #[serde(deny_unknown_fields)]
 pub struct CreateWorktree {
-    /// When this is None, V-Agent will randomly generate a worktree name.
+    /// When this is None, Codebreu will randomly generate a worktree name.
     pub worktree_name: Option<String>,
     pub branch_target: NewWorktreeBranchTarget,
 }
@@ -435,7 +435,7 @@ pub mod feedback {
     actions!(
         feedback,
         [
-            /// Opens email client to send feedback to V-Agent support.
+            /// Opens email client to send feedback to Codebreu support.
             EmailZed,
             /// Opens the bug report form.
             FileBugReport,
@@ -807,7 +807,7 @@ pub mod outline {
 actions!(
     zed_predict_onboarding,
     [
-        /// Opens the V-Agent Predict onboarding modal.
+        /// Opens the Codebreu Predict onboarding modal.
         OpenZedPredictOnboarding
     ]
 );

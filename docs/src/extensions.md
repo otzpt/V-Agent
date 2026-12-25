@@ -1,11 +1,11 @@
 ---
 title: Extensions
-description: "Extend V-Agent with themes, language support, AI tools, and more through the extension system."
+description: "Extend Codebreu with themes, language support, AI tools, and more through the extension system."
 ---
 
 # Extensions
 
-V-Agent lets you add new functionality using user-defined extensions.
+Codebreu lets you add new functionality using user-defined extensions.
 
 - [Installing Extensions](./extensions/installing-extensions.md)
 - [Extension Capabilities](./extensions/capabilities.md)

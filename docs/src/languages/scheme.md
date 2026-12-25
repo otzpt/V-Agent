@@ -1,6 +1,6 @@
 ---
 title: Scheme
-description: "Configure Scheme language support in V-Agent, including language servers, formatting, and debugging."
+description: "Configure Scheme language support in Codebreu, including language servers, formatting, and debugging."
 ---
 
 # Scheme

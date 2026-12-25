@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use strum::{Display, EnumIter, EnumString};
 use uuid::Uuid;
 
-/// The name of the header used to indicate which version of V-Agent the client is running.
+/// The name of the header used to indicate which version of Codebreu the client is running.
 pub const ZED_VERSION_HEADER_NAME: &str = "x-zed-version";
 
 /// The name of the header used to indicate which edit prediction experiment should be used.
@@ -39,9 +39,9 @@ pub const EDIT_PREDICTIONS_USAGE_AMOUNT_HEADER_NAME: &str = "x-zed-edit-predicti
 
 pub const EDIT_PREDICTIONS_RESOURCE_HEADER_VALUE: &str = "edit_predictions";
 
-/// The name of the header used to indicate the minimum required V-Agent version.
+/// The name of the header used to indicate the minimum required Codebreu version.
 ///
-/// This can be used to force a V-Agent upgrade in order to continue communicating
+/// This can be used to force a Codebreu upgrade in order to continue communicating
 /// with the LLM service.
 pub const MINIMUM_REQUIRED_VERSION_HEADER_NAME: &str = "x-zed-minimum-required-version";
 

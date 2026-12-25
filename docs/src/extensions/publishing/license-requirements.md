@@ -1,6 +1,6 @@
 ---
 title: Extension License Requirements
-description: "Understand the license requirements for publishing a V-Agent extension."
+description: "Understand the license requirements for publishing a Codebreu extension."
 ---
 
 # Extension License Requirements {#extension-license-requirements}

@@ -1,13 +1,13 @@
 ---
-title: Helix Mode - V-Agent
-description: Helix-style keybindings and modal editing in V-Agent. Selection-first editing built on top of Vim mode.
+title: Helix Mode - Codebreu
+description: Helix-style keybindings and modal editing in Codebreu. Selection-first editing built on top of Vim mode.
 ---
 
 # Helix Mode
 
 _Work in progress. Not all Helix keybindings are implemented yet._
 
-V-Agent's Helix mode is an emulation layer that brings Helix-style keybindings and modal editing to V-Agent. It builds upon V-Agent's [Vim mode](./vim.md), so much of the core functionality is shared. Enabling `helix_mode` will also enable `vim_mode`.
+Codebreu's Helix mode is an emulation layer that brings Helix-style keybindings and modal editing to Codebreu. It builds upon Codebreu's [Vim mode](./vim.md), so much of the core functionality is shared. Enabling `helix_mode` will also enable `vim_mode`.
 
 For a guide on Vim-related features that are also available in Helix mode, please refer to our [Vim mode documentation](./vim.md).
 
