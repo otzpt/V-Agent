@@ -8,7 +8,10 @@
 >
 > V-Agent has since been rebuilt from the ground up on a native, GPU-accelerated
 > editor engine. Active development continues on the
-> [`main`](https://github.com/otzpt/V-Agent/tree/main) branch.
+> [`main`](https://github.com/otzpt/Codebreu/tree/main) branch.
+>
+> **V-Agent is now called [Codebreu](https://github.com/otzpt/Codebreu).**
+> Website: https://codebreu.vercel.app
 
 ---
 
