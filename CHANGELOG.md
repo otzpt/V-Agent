@@ -23,7 +23,8 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   - **Select Other Board…** searches every board arduino-cli knows. Boards
     whose core is not installed are marked; picking one installs the core in a
     terminal, then selects the board.
-  - With no board chosen, Verify and Upload ask for one instead of failing.
+  - With no board chosen, Verify and Upload ask for one instead of failing,
+    then carry on with the board picked.
 - **Tools menu** with Verify, Upload, Serial Monitor and Board…, and an
   **Arduino Upload for C/C++ Files** toggle (remembered between sessions).
   With it on, `.c` and `.cpp` files get the Arduino controls. arduino-cli only
@@ -32,8 +33,9 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   not changed.
 - **arduino-language-server** for `.ino` completions and diagnostics, the
   server Arduino IDE 2 uses. Downloaded on first use, together with clangd if
-  none is available. It starts for the chosen board (the Uno when none is
-  chosen) and restarts when the board changes.
+  none is available; the download is checked against the SHA-256 in the
+  release's checksums file. It starts for the chosen board (the Uno when none
+  is chosen) and restarts when the board changes.
 - **Serial monitor baud rate from the sketch.** The monitor opens at the rate
   in the first `Serial.begin(...)` instead of arduino-cli's 9600 default.
 - **Arduino tasks** (task: spawn): Upload, Compile, Serial Monitor and Install
@@ -45,14 +47,61 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   Lua and shell scripts. If none is installed, it offers to install one. On a
   sketch, Build & Run uploads.
 
+### Changed
+
+- **Ollama models are unloaded when you are done with them.** V-Agent asked
+  Ollama to keep every model loaded with no time limit, so a model stayed in
+  VRAM after the app was closed. It is now unloaded when you close the app, and
+  30 seconds after you close the agent panel or the last thread using it. A
+  running answer finishes first. If V-Agent crashes, Ollama's own time limit
+  applies (5 minutes by default). Models with a `keep_alive` in
+  `available_models` are left to Ollama.
+
 ### Fixed
 
+- **Ollama models without a context length in their Modelfile could not
+  load.** V-Agent asked for the full length the model was trained for, 1,048,576
+  tokens for Qwen4, which does not fit on most GPUs: the first message waited
+  minutes and then failed with no explanation. V-Agent now asks for at most
+  131,072 tokens. If the model still runs out of memory, it halves that, down to
+  32,768, and remembers the length that loaded until the model is pulled again.
+  If nothing fits, the thread shows Ollama's error and does not retry. Lengths
+  set in the settings or the Modelfile are left as they are.
+- **Thread titles reloaded the thread's first model after switching models.**
+  Titles kept using the model the thread started with, so with Ollama each
+  title pushed the model in use out of memory and reloading it added about
+  two minutes after every answer. Titles now use the thread's current model
+  unless `agent.thread_summary_model` is set. A title that fails is replaced by
+  the first line of the first message instead of being retried every turn.
 - **Run > ▶ Build & Run did nothing.** It started a task named "▶ Build & Run"
   that was never defined anywhere in the repository. It now runs the active
   file directly. The README said <kbd>F9</kbd> ran it, but F9 toggles a
   breakpoint; the README now points to the toolbar button and the menu.
+- **Install prompts for missing toolchains ran Windows commands on Linux.**
+  Opening a C, C++, Python, JavaScript, Go, Rust, Java, Ruby, PHP or Lua file
+  with no toolchain offered an Install button that ran `winget`, `scoop` or
+  `choco`. It now uses apt, dnf, pacman or xbps (the package managers
+  `install.sh` supports), with package names checked against Debian 13,
+  Ubuntu 24.04, Fedora 44, Arch and Void, and rustup for Rust. The package
+  manager lists what it will install and asks before installing. The install
+  runs in V-Agent's terminal, where sudo can ask for a password, instead of
+  trying three terminal emulators and, failing those, running with no window.
+  Windows is unchanged.
 - The missing-arduino-cli prompt on Linux tried to run `winget`. It now runs
   arduino-cli's official `install.sh` into `~/.local/bin`.
+- **Upload could flash the wrong board.** With a board chosen for a sketch but
+  no port saved, Upload used the first board plugged in, even one arduino-cli
+  recognised as a different board. It now uses a plugged-in board of the
+  chosen type, else an unrecognised one (a CH340 clone may be it), else asks
+  for a port.
+- **Install wakatime-cli** on Linux opens the releases page with the system's
+  URL handler instead of running `xdg-open` through `sh`.
+- Hackatime heartbeats reported the editor as `V-Agent/1.0.0` in every
+  release. They now report the version that is running.
+- `cargo clippy -p zed` failed on Linux: `vagent_hackatime.rs` and
+  `vagent_toolchain.rs` called `std::process::Command`, which `clippy.toml`
+  disallows. Both now use `util::command`, and a failed `wakatime-cli` start
+  is logged instead of ignored.
 
 ### Security
 
@@ -60,6 +109,14 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
   ignored unless they only contain characters an FQBN or port uses, since
   `sketch.yaml` can come from someone else's project and the values reach
   shell commands.
+- Toolchain installs run with a fixed system `PATH`, from the home folder.
+  Task terminals get the project's environment and activate a detected Python
+  venv first, so a repository shipping `.venv/bin/sudo` could have captured
+  the password typed into the install prompt.
+- Build & Run compiles into V-Agent's per-user cache folder
+  (`~/.cache/v-agent/run` on Linux) instead of the shared `/tmp/vagent-run`.
+  On a machine with other users, one of them could create `/tmp/vagent-run`
+  first and replace the program between compiling and running it.
 
 ## 1.2.1 (2026-10-10)
 

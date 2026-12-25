@@ -5109,6 +5109,8 @@ impl Panel for AgentPanel {
         self.is_active = active;
         if active {
             self.ensure_thread_initialized(window, cx);
+        } else {
+            crate::model_unload::schedule_unload(cx);
         }
     }
 
@@ -9736,6 +9738,103 @@ mod tests {
         });
 
         (panel, cx)
+    }
+
+    #[gpui::test]
+    async fn test_unloads_models_once_no_open_thread_uses_them(cx: &mut TestAppContext) {
+        let (panel, mut cx) = setup_visible_panel(cx).await;
+        let provider =
+            Arc::new(language_model::fake_provider::FakeLanguageModelProvider::default());
+        let model = provider.model("fake");
+        cx.update(|_, cx| {
+            crate::model_unload::init(cx);
+            language_model::LanguageModelRegistry::global(cx).update(cx, |registry, cx| {
+                registry.register_provider(provider.clone(), cx);
+                registry.set_default_model(Some(model.clone()), cx);
+            });
+        });
+        let in_use_after = |delay: Duration, cx: &mut VisualTestContext| {
+            cx.executor().advance_clock(delay);
+            cx.run_until_parked();
+            provider
+                .take_unload_requests()
+                .into_iter()
+                .map(|models| models.len())
+                .collect::<Vec<_>>()
+        };
+        let delay = crate::model_unload::UNLOAD_DELAY + Duration::from_secs(1);
+        let start_thread = |cx: &mut VisualTestContext| {
+            panel.update_in(cx, |panel, window, cx| {
+                panel.selected_agent = Agent::NativeAgent;
+                panel.activate_new_thread(true, AgentThreadSource::AgentPanel, window, cx);
+            });
+            cx.run_until_parked();
+            send_message(&panel, cx);
+            active_thread_id(&panel, cx)
+        };
+        let finish_turns = |cx: &mut VisualTestContext| {
+            while !provider.pending_completions().is_empty() {
+                provider.send_last_text(&model, "Done");
+                provider.end_last(&model);
+                cx.run_until_parked();
+            }
+        };
+        let set_panel_open = |open: bool, cx: &mut VisualTestContext| {
+            let workspace = panel.read_with(cx, |panel, _| panel.workspace.upgrade().unwrap());
+            workspace.update_in(cx, |workspace, window, cx| {
+                if open {
+                    workspace.open_panel::<AgentPanel>(window, cx);
+                } else {
+                    workspace.close_panel::<AgentPanel>(window, cx);
+                }
+            });
+            cx.run_until_parked();
+        };
+
+        let first_thread = start_thread(&mut cx);
+        finish_turns(&mut cx);
+        let second_thread = start_thread(&mut cx);
+        finish_turns(&mut cx);
+        in_use_after(delay, &mut cx);
+
+        panel.update_in(&mut cx, |panel, window, cx| {
+            panel.remove_thread(first_thread, window, cx)
+        });
+        cx.run_until_parked();
+        assert_eq!(
+            in_use_after(delay, &mut cx),
+            [1],
+            "the second thread still uses the model"
+        );
+
+        panel.update_in(&mut cx, |panel, window, cx| {
+            panel.remove_thread(second_thread, window, cx)
+        });
+        cx.run_until_parked();
+        assert_eq!(
+            in_use_after(delay, &mut cx),
+            [0],
+            "only the empty thread that replaced the closed one is left"
+        );
+
+        start_thread(&mut cx);
+        set_panel_open(false, &mut cx);
+        assert!(
+            in_use_after(delay, &mut cx).is_empty(),
+            "the closed panel is still writing an answer"
+        );
+        finish_turns(&mut cx);
+        assert_eq!(in_use_after(delay, &mut cx), [0]);
+
+        set_panel_open(true, &mut cx);
+        set_panel_open(false, &mut cx);
+        assert!(in_use_after(Duration::from_secs(5), &mut cx).is_empty());
+        set_panel_open(true, &mut cx);
+        assert_eq!(
+            in_use_after(delay, &mut cx),
+            [1],
+            "reopening the panel within the delay keeps the model"
+        );
     }
 
     async fn setup_visible_panel(

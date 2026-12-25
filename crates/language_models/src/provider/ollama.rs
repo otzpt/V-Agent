@@ -1,8 +1,12 @@
 use anyhow::{Result, anyhow};
-use collections::HashMap;
+use collections::{HashMap, HashSet};
 use credentials_provider::CredentialsProvider;
+use db::kvp::KeyValueStore;
 use fs::Fs;
-use futures::{FutureExt, StreamExt, future::BoxFuture};
+use futures::{
+    FutureExt, StreamExt,
+    future::{self, BoxFuture},
+};
 use futures::{Stream, TryFutureExt, stream};
 use gpui::{App, AsyncApp, Context, Entity, Task, TaskExt};
 use http_client::{CustomHeaders, HttpClient};
@@ -12,19 +16,20 @@ use language_model::{
     LanguageModelCompletionStream, LanguageModelId, LanguageModelName, LanguageModelProvider,
     LanguageModelProviderId, LanguageModelProviderName, LanguageModelProviderState,
     LanguageModelRequest, LanguageModelRequestTool, LanguageModelToolUse, LanguageModelToolUseId,
-    MessageContent, ModelRateLimiters, ProviderSettingsView, Role, StopReason,
-    SubPageProviderSettings, TokenUsage, env_var, unavailable_error,
+    MessageContent, ModelRateLimiters, ProviderErrorCategory, ProviderSettingsView, Role,
+    StopReason, SubPageProviderSettings, TokenUsage, env_var, unavailable_error,
 };
 use menu;
 use ollama::{
-    ChatMessage, ChatOptions, ChatRequest, ChatResponseDelta, OLLAMA_API_URL, OllamaFunctionCall,
-    OllamaFunctionTool, OllamaToolCall, get_models, show_model, stream_chat_completion,
+    ChatMessage, ChatOptions, ChatRequest, ChatResponseDelta, MIN_AUTOMATIC_CONTEXT,
+    OLLAMA_API_URL, OllamaFunctionCall, OllamaFunctionTool, OllamaToolCall, get_models, show_model,
+    stream_chat_completion, unload_model,
 };
+use serde::{Deserialize, Serialize};
 pub use settings::OllamaAvailableModel as AvailableModel;
 use settings::{Settings, SettingsStore, update_settings_file};
 use std::pin::Pin;
-use std::sync::Arc;
-use std::sync::LazyLock;
+use std::sync::{Arc, LazyLock, Mutex};
 use ui::{
     ButtonLike, ButtonLink, ConfiguredApiCard, Divider, List, ListBulletItem, Tooltip, prelude::*,
 };
@@ -42,6 +47,17 @@ const PROVIDER_NAME: LanguageModelProviderName = LanguageModelProviderName::new(
 
 const API_KEY_ENV_VAR_NAME: &str = "OLLAMA_API_KEY";
 static API_KEY_ENV_VAR: LazyLock<EnvVar> = env_var!(API_KEY_ENV_VAR_NAME);
+
+/// Key-value namespace for the context sizes that loaded after a model ran out
+/// of memory with a larger one, so a small GPU pays for the failed tries once.
+const CONTEXT_WINDOWS_NAMESPACE: &str = "ollama_context_windows";
+
+#[derive(Serialize, Deserialize)]
+struct SavedContextWindow {
+    /// A re-pulled or rebuilt model gets a new digest, which discards the entry.
+    digest: String,
+    num_ctx: u64,
+}
 
 #[derive(Default, Debug, Clone, PartialEq)]
 pub struct OllamaSettings {
@@ -65,6 +81,12 @@ pub struct State {
     fetched_models: Vec<ollama::Model>,
     fetch_model_task: Option<Task<()>>,
     last_fetch_models_error: Option<String>,
+    /// Models V-Agent has sent requests to and is responsible for unloading.
+    /// Those with a `keep_alive` in the settings are left to Ollama.
+    loaded_models: HashSet<String>,
+    /// Lowered context sizes by model name. Shared with request futures, which
+    /// lower them when a model runs out of memory.
+    context_windows: Arc<Mutex<HashMap<String, u64>>>,
 }
 
 impl State {
@@ -159,14 +181,19 @@ impl State {
                                     format!("Failed to fetch model from API: {error}",),
                                 )
                             },
-                            |model| {
-                                ollama::Model::new(
-                                    name,
-                                    model.context_length,
-                                    Some(model.supports_tools()),
-                                    Some(model.supports_vision()),
-                                    Some(model.supports_thinking()),
-                                )
+                            |show| {
+                                let max_tokens = show.context_window();
+                                ollama::Model {
+                                    automatic_context: show.num_ctx.is_none(),
+                                    digest: Some(model.digest.clone()),
+                                    ..ollama::Model::new(
+                                        name,
+                                        max_tokens,
+                                        Some(show.supports_tools()),
+                                        Some(show.supports_vision()),
+                                        Some(show.supports_thinking()),
+                                    )
+                                }
                             },
                         )
                     }
@@ -182,10 +209,77 @@ impl State {
             ollama_models.sort_by(|a, b| a.name.cmp(&b.name));
 
             this.update(cx, |this, cx| {
+                this.load_context_windows(&ollama_models, cx);
                 this.fetched_models = ollama_models;
                 cx.notify();
             })
         })
+    }
+
+    fn load_context_windows(&mut self, models: &[ollama::Model], cx: &mut Context<Self>) {
+        let store = KeyValueStore::global(cx);
+        let mut context_windows = self
+            .context_windows
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        context_windows.clear();
+        for model in models {
+            let Some(saved) = store
+                .scoped(CONTEXT_WINDOWS_NAMESPACE)
+                .read(&model.name)
+                .log_err()
+                .flatten()
+                .and_then(|json| serde_json::from_str::<SavedContextWindow>(&json).log_err())
+            else {
+                continue;
+            };
+            if model.digest.as_ref() == Some(&saved.digest) {
+                context_windows.insert(model.name.clone(), saved.num_ctx);
+            } else {
+                let store = store.clone();
+                let name = model.name.clone();
+                cx.background_spawn(async move {
+                    store.scoped(CONTEXT_WINDOWS_NAMESPACE).delete(name).await
+                })
+                .detach_and_log_err(cx);
+            }
+        }
+    }
+
+    fn unload_models(
+        &mut self,
+        in_use: &[LanguageModel],
+        cx: &App,
+    ) -> impl Future<Output = ()> + Send + use<> {
+        let http_client = self.http_client.clone();
+        let api_url = OllamaLanguageModelProvider::api_url(cx);
+        let api_key = self.api_key_state.key(&api_url);
+        let extra_headers = OllamaLanguageModelProvider::settings(cx)
+            .custom_headers
+            .clone();
+        let unused_models = self
+            .loaded_models
+            .extract_if(|name| {
+                !in_use.iter().any(|model| {
+                    model.provider_id == PROVIDER_ID && model.id.0.as_ref() == name.as_str()
+                })
+            })
+            .collect::<Vec<_>>();
+
+        async move {
+            future::join_all(unused_models.iter().map(|name| async {
+                unload_model(
+                    http_client.as_ref(),
+                    &api_url,
+                    api_key.as_deref(),
+                    name,
+                    &extra_headers,
+                )
+                .await
+                .log_err();
+            }))
+            .await;
+        }
     }
 
     fn restart_fetch_models_task(&mut self, cx: &mut Context<Self>) {
@@ -230,6 +324,7 @@ impl OllamaLanguageModelProvider {
                                     cx,
                                 );
                                 this.fetched_models.clear();
+                                this.loaded_models.clear();
                                 this.authenticate(cx).detach();
                             }
                             cx.notify();
@@ -238,11 +333,16 @@ impl OllamaLanguageModelProvider {
                 })
                 .detach();
 
+                cx.on_app_quit(|this: &mut State, cx| this.unload_models(&[], cx))
+                    .detach();
+
                 State {
                     http_client,
                     fetched_models: Default::default(),
                     fetch_model_task: None,
                     last_fetch_models_error: None,
+                    loaded_models: HashSet::default(),
+                    context_windows: Arc::default(),
                     api_key_state: ApiKeyState::new(Self::api_url(cx), (*API_KEY_ENV_VAR).clone()),
                     credentials_provider,
                 }
@@ -259,10 +359,20 @@ impl OllamaLanguageModelProvider {
         let settings = OllamaLanguageModelProvider::settings(cx);
 
         if settings.auto_discover {
-            for model in self.state.read(cx).fetched_models.iter() {
+            let state = self.state.read(cx);
+            let context_windows = state
+                .context_windows
+                .lock()
+                .unwrap_or_else(|poisoned| poisoned.into_inner());
+            for model in state.fetched_models.iter() {
                 let mut model = model.clone();
                 if let Some(context_window) = settings.context_window {
                     model.max_tokens = context_window;
+                    model.automatic_context = false;
+                } else if model.automatic_context
+                    && let Some(&lowered) = context_windows.get(&model.name)
+                {
+                    model.max_tokens = model.max_tokens.min(lowered);
                 }
                 models.insert(model.name.clone(), model);
             }
@@ -401,7 +511,7 @@ impl OllamaLanguageModelProvider {
         Ok(ChatRequest {
             model: config.name.clone(),
             messages,
-            keep_alive: config.keep_alive.clone().unwrap_or_default(),
+            keep_alive: config.keep_alive.clone(),
             stream: true,
             options: Some(ChatOptions {
                 num_ctx: Some(config.max_tokens),
@@ -506,6 +616,13 @@ impl LanguageModelProvider for OllamaLanguageModelProvider {
             .update(cx, |state, cx| state.restart_fetch_models_task(cx));
     }
 
+    fn unload_models(&self, in_use: &[LanguageModel], cx: &mut App) {
+        let unload = self
+            .state
+            .update(cx, |state, cx| state.unload_models(in_use, cx));
+        cx.background_spawn(unload).detach();
+    }
+
     fn settings_view(&self, _cx: &mut App) -> Option<ProviderSettingsView> {
         let state = self.state.clone();
         Some(ProviderSettingsView::SubPage(
@@ -538,30 +655,139 @@ impl LanguageModelClient for OllamaLanguageModelProvider {
             Err(error) => return async move { Err(error.into()) }.boxed(),
         };
 
+        if config.keep_alive.is_none() {
+            cx.update(|cx| {
+                self.state.update(cx, |state, _| {
+                    state.loaded_models.insert(config.name.clone());
+                })
+            });
+        }
+
         let http_client = self.http_client.clone();
-        let (api_key, api_url, extra_headers) = self.state.read_with(cx, |state, cx| {
-            let api_url = OllamaLanguageModelProvider::api_url(cx);
-            let extra_headers = OllamaLanguageModelProvider::settings(cx)
-                .custom_headers
-                .clone();
-            (state.api_key_state.key(&api_url), api_url, extra_headers)
-        });
+        let (api_key, api_url, extra_headers, context_windows) =
+            self.state.read_with(cx, |state, cx| {
+                let api_url = OllamaLanguageModelProvider::api_url(cx);
+                let extra_headers = OllamaLanguageModelProvider::settings(cx)
+                    .custom_headers
+                    .clone();
+                (
+                    state.api_key_state.key(&api_url),
+                    api_url,
+                    extra_headers,
+                    state.context_windows.clone(),
+                )
+            });
+        let store = cx.update(|cx| KeyValueStore::global(cx));
 
         let future = request_limiter.stream(async move {
-            let stream = stream_chat_completion(
-                http_client.as_ref(),
-                &api_url,
-                api_key.as_deref(),
-                request,
-                &extra_headers,
-            )
-            .await?;
-            let stream = map_to_language_model_completion_events(stream);
-            Ok(stream)
+            let mut request = request;
+            let mut lowered = false;
+            let stream = loop {
+                let num_ctx = request
+                    .options
+                    .as_ref()
+                    .and_then(|options| options.num_ctx)
+                    .unwrap_or(config.max_tokens);
+                let error = match stream_chat_completion(
+                    http_client.as_ref(),
+                    &api_url,
+                    api_key.as_deref(),
+                    &request,
+                    &extra_headers,
+                )
+                .await
+                {
+                    Ok(stream) => {
+                        if lowered {
+                            remember_context_window(&config, num_ctx, &context_windows, &store)
+                                .await;
+                        }
+                        break stream;
+                    }
+                    Err(error) => error,
+                };
+                if !is_out_of_memory(&error) {
+                    return Err(error.into());
+                }
+                if !config.automatic_context || num_ctx <= MIN_AUTOMATIC_CONTEXT {
+                    return Err(out_of_memory_error(&config.name, num_ctx, &error));
+                }
+                let smaller = (num_ctx / 2).max(MIN_AUTOMATIC_CONTEXT);
+                log::warn!(
+                    "Ollama ran out of memory loading {} with a {num_ctx}-token context, \
+                    retrying with {smaller}",
+                    config.name
+                );
+                if let Some(options) = request.options.as_mut() {
+                    options.num_ctx = Some(smaller);
+                }
+                // Later requests this session, such as the title after a failed
+                // turn, start here instead of repeating the failed loads. Only a
+                // length that loads is saved to disk.
+                context_windows
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .insert(config.name.clone(), smaller);
+                lowered = true;
+            };
+            Ok(map_to_language_model_completion_events(stream))
         });
 
         future.map_ok(|f| f.boxed()).boxed()
     }
+}
+
+// SIMPLIFICATION: Ollama reports a failed load only as text in a 500 response,
+// so this matches the CUDA and ggml wording. A backend that words it differently
+// gets the error shown without the smaller retry.
+fn is_out_of_memory(error: &anyhow::Error) -> bool {
+    let message = format!("{error:#}");
+    message.contains("out of memory") || message.contains("failed to allocate")
+}
+
+fn out_of_memory_error(
+    model_name: &str,
+    num_ctx: u64,
+    error: &anyhow::Error,
+) -> LanguageModelCompletionError {
+    // Not transient: the thread would otherwise retry a load that takes over
+    // a minute to fail each time.
+    LanguageModelCompletionError::from_provider_response(
+        PROVIDER_NAME,
+        None,
+        None,
+        format!(
+            "Ollama ran out of memory loading {model_name} with a context of {num_ctx} tokens. \
+            Set a smaller context window in the Ollama settings, or close what else is using \
+            the GPU.\n\n{error:#}"
+        ),
+        None,
+        ProviderErrorCategory::Other,
+    )
+}
+
+async fn remember_context_window(
+    config: &ollama::Model,
+    num_ctx: u64,
+    context_windows: &Mutex<HashMap<String, u64>>,
+    store: &KeyValueStore,
+) {
+    context_windows
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(config.name.clone(), num_ctx);
+    let Some(digest) = config.digest.clone() else {
+        return;
+    };
+    let saved = SavedContextWindow { digest, num_ctx };
+    let Some(json) = serde_json::to_string(&saved).log_err() else {
+        return;
+    };
+    store
+        .scoped(CONTEXT_WINDOWS_NAMESPACE)
+        .write(config.name.clone(), json)
+        .await
+        .log_err();
 }
 
 fn language_model(model: &ollama::Model) -> LanguageModel {
@@ -1127,6 +1353,7 @@ fn merge_settings_into_models(
         if let Some(model) = models.get_mut(&setting_model.name) {
             if context_window.is_none() {
                 model.max_tokens = setting_model.max_tokens;
+                model.automatic_context = false;
             }
             model.display_name = setting_model.display_name.clone();
             model.keep_alive = setting_model.keep_alive.clone();
@@ -1145,6 +1372,8 @@ fn merge_settings_into_models(
                     supports_vision: setting_model.supports_images,
                     supports_thinking: setting_model.supports_thinking,
                     disabled: None,
+                    automatic_context: false,
+                    digest: None,
                 },
             );
         }
@@ -1191,6 +1420,8 @@ mod tests {
                 supports_vision: None,
                 supports_thinking: None,
                 disabled: None,
+                automatic_context: false,
+                digest: None,
             },
         );
         models.insert(
@@ -1204,6 +1435,8 @@ mod tests {
                 supports_vision: None,
                 supports_thinking: None,
                 disabled: None,
+                automatic_context: false,
+                digest: None,
             },
         );
 
@@ -1250,6 +1483,25 @@ mod tests {
         assert_eq!(model_3b.max_tokens, 6000);
     }
 
+    #[test]
+    fn test_temperature_defaults_to_one_and_can_be_overridden() {
+        let temperature = |requested| {
+            let request = LanguageModelRequest {
+                temperature: requested,
+                ..Default::default()
+            };
+            let config = ollama::Model::new("model", None, None, None, None);
+            OllamaLanguageModelProvider::to_ollama_request(&config, request)
+                .unwrap()
+                .options
+                .unwrap()
+                .temperature
+        };
+
+        assert_eq!(temperature(None), Some(1.0));
+        assert_eq!(temperature(Some(0.8)), Some(0.8));
+    }
+
     struct TestCredentialsProvider;
 
     impl CredentialsProvider for TestCredentialsProvider {
@@ -1282,6 +1534,72 @@ mod tests {
     }
 
     #[gpui::test]
+    async fn test_unloads_only_unused_models_without_a_keep_alive_setting(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            let mut settings_store = SettingsStore::test(cx);
+            settings_store
+                .set_user_settings(
+                    r#"{"language_models": {"ollama": {
+                        "auto_discover": false,
+                        "available_models": [
+                            {"name": "used", "max_tokens": 4096},
+                            {"name": "unused", "max_tokens": 4096},
+                            {"name": "kept-by-settings", "max_tokens": 4096, "keep_alive": -1},
+                            {"name": "never-loaded", "max_tokens": 4096}
+                        ]
+                    }}}"#,
+                    cx,
+                )
+                .unwrap();
+            cx.set_global(settings_store);
+        });
+
+        let unloaded = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let http_client = http_client::FakeHttpClient::create({
+            let unloaded = unloaded.clone();
+            move |mut request| {
+                let unloaded = unloaded.clone();
+                async move {
+                    if request.uri().path() == "/api/generate" {
+                        let mut body = String::new();
+                        futures::AsyncReadExt::read_to_string(request.body_mut(), &mut body)
+                            .await?;
+                        let body: serde_json::Value = serde_json::from_str(&body)?;
+                        assert_eq!(body["keep_alive"], 0);
+                        unloaded
+                            .lock()
+                            .push(body["model"].as_str().unwrap_or_default().to_string());
+                    }
+                    Ok(http_client::Response::builder()
+                        .status(200)
+                        .body(http_client::AsyncBody::default())?)
+                }
+            }
+        });
+        let provider = cx.update(|cx| {
+            OllamaLanguageModelProvider::new(http_client, Arc::new(TestCredentialsProvider), cx)
+        });
+        let model = |name: &str| language_model(&ollama::Model::new(name, None, None, None, None));
+
+        for name in ["used", "unused", "kept-by-settings"] {
+            let stream = provider
+                .stream_completion(&model(name), Default::default(), &cx.to_async())
+                .await
+                .unwrap();
+            drop(stream);
+        }
+
+        cx.update(|cx| provider.unload_models(&[model("used")], cx));
+        cx.run_until_parked();
+        assert_eq!(std::mem::take(&mut *unloaded.lock()), ["unused"]);
+
+        cx.update(|cx| cx.shutdown());
+        assert_eq!(*unloaded.lock(), ["used"]);
+    }
+
+    #[gpui::test]
     async fn restart_fetch_models_task_records_error_on_failure(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {
             let settings_store = SettingsStore::test(cx);
@@ -1309,5 +1627,234 @@ mod tests {
             error.is_some(),
             "a failed model fetch should be recorded, not silently dropped"
         );
+    }
+
+    /// A fake Ollama with one model trained for 1M tokens. Chat requests above
+    /// `fits` tokens of context fail the way a real out-of-memory load does.
+    fn fake_ollama(
+        name: &'static str,
+        digest: Arc<parking_lot::Mutex<&'static str>>,
+        fits: u64,
+        requested: Arc<parking_lot::Mutex<Vec<u64>>>,
+    ) -> Arc<dyn HttpClient> {
+        http_client::FakeHttpClient::create(move |mut request| {
+            let digest = digest.clone();
+            let requested = requested.clone();
+            async move {
+                let mut body = String::new();
+                futures::AsyncReadExt::read_to_string(request.body_mut(), &mut body).await?;
+                let (status, response) = match request.uri().path() {
+                    "/api/tags" => (
+                        200,
+                        serde_json::json!({"models": [{
+                            "name": name,
+                            "modified_at": "",
+                            "size": 0,
+                            "digest": *digest.lock(),
+                            "details": {
+                                "format": "gguf",
+                                "family": "qwen4exp",
+                                "parameter_size": "35B",
+                                "quantization_level": "Q4_K_M",
+                            },
+                        }]})
+                        .to_string(),
+                    ),
+                    "/api/show" => (
+                        200,
+                        serde_json::json!({
+                            "capabilities": ["completion", "tools"],
+                            "model_info": {
+                                "general.architecture": "qwen4exp",
+                                "qwen4exp.context_length": 1_048_576,
+                            },
+                        })
+                        .to_string(),
+                    ),
+                    "/api/chat" => {
+                        let body: serde_json::Value = serde_json::from_str(&body)?;
+                        let num_ctx = body["options"]["num_ctx"].as_u64().unwrap_or_default();
+                        requested.lock().push(num_ctx);
+                        if num_ctx > fits {
+                            (
+                                500,
+                                serde_json::json!({"error": "llama-server startup failed: \
+                                    cudaMalloc failed: out of memory"})
+                                .to_string(),
+                            )
+                        } else {
+                            (
+                                200,
+                                serde_json::json!({
+                                    "model": name,
+                                    "created_at": "",
+                                    "message": {"role": "assistant", "content": "Hi"},
+                                    "done": true,
+                                })
+                                .to_string(),
+                            )
+                        }
+                    }
+                    _ => (200, String::new()),
+                };
+                Ok(http_client::Response::builder()
+                    .status(status)
+                    .body(http_client::AsyncBody::from(response))?)
+            }
+        })
+    }
+
+    fn fetched_model(
+        provider: &OllamaLanguageModelProvider,
+        name: &str,
+        cx: &mut gpui::TestAppContext,
+    ) -> LanguageModel {
+        cx.update(|cx| {
+            provider
+                .state
+                .update(cx, |state, cx| state.restart_fetch_models_task(cx))
+        });
+        cx.run_until_parked();
+        cx.update(|cx| {
+            provider
+                .provided_models(cx)
+                .into_iter()
+                .find(|model| model.id.0.as_ref() == name)
+                .unwrap()
+        })
+    }
+
+    #[gpui::test]
+    async fn test_automatic_context_is_capped_and_halved_until_the_model_loads(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            let settings_store = SettingsStore::test(cx);
+            cx.set_global(settings_store);
+        });
+        // The test key-value store is shared by every test in this process.
+        let name = "halving-test:35b";
+        let digest = Arc::new(parking_lot::Mutex::new("first-digest"));
+        let requested = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let new_provider = |cx: &mut gpui::TestAppContext| {
+            let http_client = fake_ollama(name, digest.clone(), 65_536, requested.clone());
+            cx.update(|cx| {
+                OllamaLanguageModelProvider::new(http_client, Arc::new(TestCredentialsProvider), cx)
+            })
+        };
+
+        let provider = new_provider(cx);
+        let model = fetched_model(&provider, name, cx);
+        assert_eq!(model.max_token_count, 131_072);
+
+        drop(
+            provider
+                .stream_completion(&model, Default::default(), &cx.to_async())
+                .await
+                .unwrap(),
+        );
+        assert_eq!(std::mem::take(&mut *requested.lock()), [131_072, 65_536]);
+
+        // The size that loaded is kept after a restart, so the failed try is not repeated.
+        let provider = new_provider(cx);
+        let model = fetched_model(&provider, name, cx);
+        assert_eq!(model.max_token_count, 65_536);
+        drop(
+            provider
+                .stream_completion(&model, Default::default(), &cx.to_async())
+                .await
+                .unwrap(),
+        );
+        assert_eq!(std::mem::take(&mut *requested.lock()), [65_536]);
+
+        // A re-pulled model starts again from the cap.
+        *digest.lock() = "second-digest";
+        let provider = new_provider(cx);
+        let model = fetched_model(&provider, name, cx);
+        assert_eq!(model.max_token_count, 131_072);
+    }
+
+    #[gpui::test]
+    async fn test_out_of_memory_at_the_smallest_context_is_shown_without_retrying(
+        cx: &mut gpui::TestAppContext,
+    ) {
+        cx.update(|cx| {
+            let settings_store = SettingsStore::test(cx);
+            cx.set_global(settings_store);
+        });
+        let name = "never-fits-test:35b";
+        let requested = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let http_client = fake_ollama(
+            name,
+            Arc::new(parking_lot::Mutex::new("digest")),
+            0,
+            requested.clone(),
+        );
+        let provider = cx.update(|cx| {
+            OllamaLanguageModelProvider::new(http_client, Arc::new(TestCredentialsProvider), cx)
+        });
+        let model = fetched_model(&provider, name, cx);
+
+        let Err(error) = provider
+            .stream_completion(&model, Default::default(), &cx.to_async())
+            .await
+        else {
+            panic!("a model that never fits should fail to load");
+        };
+        assert_eq!(
+            std::mem::take(&mut *requested.lock()),
+            [131_072, 65_536, 32_768]
+        );
+        assert!(
+            !error.is_transient(),
+            "the thread should not retry the load"
+        );
+        let message = error.to_string();
+        assert!(message.contains("ran out of memory"), "{message}");
+        assert!(message.contains("32768"), "{message}");
+
+        // The title request that follows a failed turn tries the smallest length only.
+        let model = cx.update(|cx| {
+            provider
+                .provided_models(cx)
+                .into_iter()
+                .find(|model| model.id.0.as_ref() == name)
+                .unwrap()
+        });
+        assert_eq!(model.max_token_count, 32_768);
+        assert!(
+            provider
+                .stream_completion(&model, Default::default(), &cx.to_async())
+                .await
+                .is_err()
+        );
+        assert_eq!(*requested.lock(), [32_768]);
+    }
+
+    #[test]
+    fn test_settings_context_sizes_are_not_lowered() {
+        let mut models = HashMap::default();
+        models.insert(
+            "model".to_string(),
+            ollama::Model {
+                automatic_context: true,
+                ..ollama::Model::new("model", Some(131_072), None, None, None)
+            },
+        );
+        let available_models = vec![AvailableModel {
+            name: "model".to_string(),
+            display_name: None,
+            max_tokens: 200_000,
+            keep_alive: None,
+            supports_tools: None,
+            supports_images: None,
+            supports_thinking: None,
+        }];
+
+        merge_settings_into_models(&mut models, &available_models, None);
+
+        let model = &models["model"];
+        assert_eq!(model.max_tokens, 200_000);
+        assert!(!model.automatic_context);
     }
 }

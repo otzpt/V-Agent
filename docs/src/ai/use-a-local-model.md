@@ -116,7 +116,13 @@ V-Agent automatically discovers models that Ollama has pulled. To disable autodi
 
 ### Ollama Context Length {#ollama-context}
 
-V-Agent requests to Ollama include context length as the `num_ctx` parameter. By default, V-Agent uses `4096` tokens.
+V-Agent sends the context length to Ollama as the `num_ctx` parameter. It uses the first of:
+
+1. `context_window` for all models, or `max_tokens` in `available_models` for one model.
+2. The `num_ctx` in the model's Modelfile.
+3. The context length the model was trained for, up to `131072` tokens.
+
+When a model runs out of memory while loading with the length from step 3, V-Agent halves it, down to `32768` tokens, and keeps the length that loaded until the model is pulled or rebuilt. If it still does not fit, the thread shows Ollama's error. Lengths you set in steps 1 and 2 are never changed.
 
 Set a context length for all Ollama models:
 
@@ -131,6 +137,46 @@ Set a context length for all Ollama models:
 ```
 
 You can also configure context length per model with `max_tokens` in `available_models`.
+
+### Ollama Temperature {#ollama-temperature}
+
+V-Agent sends a temperature of `1.0` to Ollama, which replaces the one saved in the Ollama model. To use another value:
+
+```json [settings]
+{
+  "agent": {
+    "model_parameters": [{ "provider": "ollama", "temperature": 0.8 }]
+  }
+}
+```
+
+### Thread Titles {#local-thread-titles}
+
+Unless `agent.thread_summary_model` is set, or your default model's provider has a fast model, a thread makes its title with its own model, including after you switch models. A second local model would push the first out of memory. If a title fails, the first line of your first message becomes the title, and V-Agent does not try again in that thread.
+
+### Unloading Ollama Models {#ollama-unload}
+
+V-Agent unloads the Ollama models it used when you close the app, and 30 seconds after you close the Agent Panel or the last thread using the model. A running answer finishes first. Other programs using the same model on that server have to load it again.
+
+Otherwise, Ollama's own time limit applies, which is 5 minutes after the last request by default. To set the limit yourself, add `keep_alive` to the model in `available_models`. V-Agent then never unloads that model. Use a duration such as `"30m"`, or `-1` to keep the model loaded:
+
+```json [settings]
+{
+  "language_models": {
+    "ollama": {
+      "available_models": [
+        {
+          "name": "qwen2.5-coder",
+          "max_tokens": 32768,
+          "keep_alive": "30m"
+        }
+      ]
+    }
+  }
+}
+```
+
+### Ollama Server Connection {#ollama-server}
 
 If your Ollama server requires a key, enter the key in the provider UI or set `OLLAMA_API_KEY`. For remote Ollama services such as Ollama Turbo, set the API URL to the remote endpoint and provide an API key.
 

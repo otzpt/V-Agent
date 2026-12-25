@@ -4311,7 +4311,7 @@ async fn test_title_generation_failure_allows_retry(cx: &mut TestAppContext) {
     cx.run_until_parked();
 
     thread.read_with(cx, |thread, _| {
-        assert_eq!(thread.title(), None);
+        assert_eq!(thread.title(), Some("Hello".into()));
         assert!(thread.has_failed_title_generation());
         assert!(
             thread
@@ -4342,6 +4342,113 @@ async fn test_title_generation_failure_allows_retry(cx: &mut TestAppContext) {
         assert!(!thread.has_failed_title_generation());
         assert_eq!(thread.title_generation_error(), None);
         assert!(!thread.is_generating_title());
+    });
+}
+
+#[gpui::test]
+async fn test_failed_title_is_not_retried_on_the_next_turn(cx: &mut TestAppContext) {
+    let ThreadTest {
+        model,
+        fake,
+        thread,
+        ..
+    } = setup(cx, TestModel::Fake).await;
+
+    let summary_model = fake.model("summary");
+    thread.update(cx, |thread, cx| {
+        thread.set_summarization_model(Some(summary_model.clone()), cx)
+    });
+
+    for (turn, prompt) in ["First question\nwith detail", "Second question"]
+        .into_iter()
+        .enumerate()
+    {
+        let send = thread
+            .update(cx, |thread, cx| {
+                thread.send(ClientUserMessageId::new(), [prompt], cx)
+            })
+            .unwrap();
+        cx.run_until_parked();
+        fake.send_last_text(&model, "Answer");
+        fake.end_last(&model);
+        cx.run_until_parked();
+
+        let title_requests = fake.pending_completions_for(&summary_model);
+        if turn == 0 {
+            let [title_request] = title_requests.as_slice() else {
+                panic!("expected one title request, got {}", title_requests.len());
+            };
+            fake.send_error(
+                &summary_model,
+                title_request,
+                LanguageModelCompletionError::from_http_status(
+                    language_model::LanguageModelProviderName::new("test"),
+                    gpui::http_client::StatusCode::INTERNAL_SERVER_ERROR,
+                    "Internal server error".to_string(),
+                    None,
+                ),
+            );
+            fake.end_stream(&summary_model, title_request);
+        } else {
+            assert!(
+                title_requests.is_empty(),
+                "a failed title should not be requested again on later turns"
+            );
+        }
+        send.collect::<Vec<_>>().await;
+        cx.run_until_parked();
+    }
+
+    thread.read_with(cx, |thread, _| {
+        assert_eq!(thread.title(), Some("First question".into()));
+    });
+}
+
+#[gpui::test]
+async fn test_title_uses_the_model_the_thread_switched_to(cx: &mut TestAppContext) {
+    let ThreadTest {
+        model: first_model,
+        fake,
+        thread,
+        ..
+    } = setup(cx, TestModel::Fake).await;
+
+    // No configured title model and no fast model, as with Ollama.
+    cx.update(|cx| {
+        LanguageModelRegistry::global(cx)
+            .update(cx, |registry, cx| registry.set_default_model(None, cx))
+    });
+    // A new thread starts with its own model as the title model, as `NativeAgent` sets it.
+    thread.update(cx, |thread, cx| {
+        thread.set_summarization_model(Some(first_model.clone()), cx)
+    });
+    let second_model = fake.model("second");
+    thread.update(cx, |thread, cx| thread.set_model(second_model.clone(), cx));
+
+    let send = thread
+        .update(cx, |thread, cx| {
+            thread.send(ClientUserMessageId::new(), ["Hello"], cx)
+        })
+        .unwrap();
+    cx.run_until_parked();
+    fake.send_last_text(&second_model, "Hey!");
+    fake.end_last(&second_model);
+    cx.run_until_parked();
+
+    let title_requests = fake.pending_completions_for(&second_model);
+    assert_eq!(title_requests.len(), 1);
+    assert_eq!(
+        title_requests[0].intent,
+        Some(CompletionIntent::ThreadSummarization)
+    );
+    assert!(fake.pending_completions_for(&first_model).is_empty());
+
+    fake.send_text(&second_model, &title_requests[0], "Greeting");
+    fake.end_stream(&second_model, &title_requests[0]);
+    send.collect::<Vec<_>>().await;
+    cx.run_until_parked();
+    thread.read_with(cx, |thread, _| {
+        assert_eq!(thread.title(), Some("Greeting".into()))
     });
 }
 
