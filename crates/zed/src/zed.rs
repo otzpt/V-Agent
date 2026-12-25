@@ -6331,6 +6331,7 @@ mod tests {
                 "theme_selector",
                 "toast",
                 "toolchain",
+                "vagent",
                 "variable_list",
                 "vim",
                 "which_key",

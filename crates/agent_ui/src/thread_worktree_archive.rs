@@ -296,8 +296,8 @@ async fn verify_created_by_zed(root: &RootPlan, cx: &mut AsyncApp) -> Result<()>
             .await
             .log_err();
             Err(anyhow!(
-                "refusing to delete worktree at {}: it is not the worktree Zed created \
-                 (it was likely removed and recreated outside Zed)",
+                "refusing to delete worktree at {}: it is not the worktree V-Agent created \
+                 (it was likely removed and recreated outside V-Agent)",
                 root.root_path.display()
             ))
         }
@@ -1621,7 +1621,9 @@ mod tests {
             .await
             .expect_err("remove_root should refuse to delete a recreated worktree");
         assert!(
-            error.to_string().contains("not the worktree V-Agent created"),
+            error
+                .to_string()
+                .contains("not the worktree V-Agent created"),
             "unexpected error: {error:#}"
         );
 
