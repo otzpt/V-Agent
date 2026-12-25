@@ -521,7 +521,7 @@ mod tests {
         let llms_txt = std::fs::read_to_string(destination.join("llms.txt"))?;
         assert!(llms_txt.contains("## Docs"));
         assert!(llms_txt.contains(
-            "- [Getting Started](https://zed.dev/docs/getting-started.md): Start using Zed."
+            "- [Getting Started](https://zed.dev/docs/getting-started.md): Start using Codebreu."
         ));
         assert!(llms_txt.contains("## AI"));
         assert!(
