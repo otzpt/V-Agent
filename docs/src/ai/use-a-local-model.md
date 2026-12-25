@@ -124,6 +124,8 @@ V-Agent sends the context length to Ollama as the `num_ctx` parameter. It uses t
 
 When a model runs out of memory while loading with the length from step 3, V-Agent halves it, down to `32768` tokens, and keeps the length that loaded until the model is pulled or rebuilt. If it still does not fit, the thread shows Ollama's error. Lengths you set in steps 1 and 2 are never changed.
 
+To change `context_window` in the UI, click the context meter in a thread that uses an Ollama model, or edit **Max Context** in the Ollama provider settings. **Auto** removes the setting. With a new size, the next message reloads the model and rereads the whole thread, which can take minutes on a long one.
+
 Set a context length for all Ollama models:
 
 ```json [settings]
