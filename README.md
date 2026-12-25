@@ -15,7 +15,7 @@
 
 [Install](#install) · [Documentation](./docs/src/SUMMARY.md) · [Changelog](./CHANGELOG.md) · [Roadmap](./ROADMAP.md)
 
-<img src="docs/assets/screenshot.png" alt="Codebreu with a C file and a Python file side by side and a terminal below" width="860">
+<img src="docs/assets/screenshot.png" alt="Codebreu with two Rust files side by side and a terminal below" width="860">
 
 </div>
 
@@ -45,8 +45,8 @@ brew". Up to version 1.2.2 it was called V-Agent.
   explorer, search, Git, AI and terminal panels.
 - **Lean agent profile.** Eight tools instead of 23 cut each request from about
   11,300 tokens to 6,200, which helps small local models.
-- **Its own theme.** Codebreu Dark uses the black, cream and amber of the logo.
-  Pick it in the theme selector.
+- **Its own theme.** Codebreu Dark is black and white with an amber accent and
+  bright syntax colours.
 - **No telemetry.** Zed's telemetry and automatic updater are turned off.
   Codebreu checks for a new version only when you ask it to.
 - **Everything from Zed.** Language servers, tree-sitter, Vim mode, multiple

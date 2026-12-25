@@ -61,15 +61,6 @@ derived "Codebreu Dark" theme.
 - Copyright © 2014 GitHub Inc.
 - License: MIT (see `assets/themes/one/LICENSE`)
 
-### Nightfox / Carbonfox
-The default theme references **Carbonfox**, from the Nightfox theme family.
-
-- Upstream: https://github.com/EdenEast/nightfox.nvim
-- Copyright © EdenEast
-- License: MIT
-
-*(Provided via a Zed theme extension; not redistributed in this repository.)*
-
 ---
 
 ## Icons
