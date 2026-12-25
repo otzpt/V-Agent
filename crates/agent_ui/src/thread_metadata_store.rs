@@ -1881,6 +1881,9 @@ mod tests {
     fn init_test(cx: &mut TestAppContext) {
         let fs = FakeFs::new(cx.executor());
         cx.update(|cx| {
+            // Migrations record that they ran in the database. In the one shared by
+            // default, a test running at the same time can mark them as done.
+            cx.set_global(db::AppDatabase::test_new());
             let settings_store = settings::SettingsStore::test(cx);
             cx.set_global(settings_store);
             theme_settings::init(theme::LoadThemes::JustBase, cx);
