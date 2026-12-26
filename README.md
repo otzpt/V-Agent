@@ -1,3 +1,6 @@
+> [!IMPORTANT]
+> Remove this line to confirm you've reviewed this PR before submitting.
+
 <div align="center">
 
 <img src="crates/zed/resources/app-icon.png" alt="Codebreu logo" width="112">

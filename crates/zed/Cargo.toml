@@ -2,10 +2,9 @@
 description = "A native, GPU-accelerated code editor with local-first AI."
 edition.workspace = true
 name = "zed"
-version = "1.3.0"
+version = "1.3.1"
 publish.workspace = true
 license = "GPL-3.0-or-later"
-authors = ["Codebreu contributors"]
 default-run = "codebreu"
 
 [lints]
@@ -163,13 +162,13 @@ line_ending_selector.workspace = true
 lsp_command_selector.workspace = true
 log.workspace = true
 lsp_locations.workspace = true
+managed_resources.workspace = true
 markdown.workspace = true
 markdown_preview.workspace = true
 menu.workspace = true
 migrator.workspace = true
 mimalloc = { version = "0.1", optional = true }
 miniprofiler_ui.workspace = true
-node_runtime.workspace = true
 notifications.workspace = true
 onboarding.workspace = true
 outline.workspace = true
@@ -181,6 +180,7 @@ profiling.workspace = true
 project.workspace = true
 project_panel.workspace = true
 project_symbols.workspace = true
+project_bookmarks.workspace = true
 prompt_store.workspace = true
 proto.workspace = true
 recent_projects.workspace = true
@@ -198,7 +198,6 @@ session.workspace = true
 settings.workspace = true
 settings_profile_selector.workspace = true
 settings_ui.workspace = true
-shellexpand.workspace = true
 sidebar.workspace = true
 smol.workspace = true
 snippet_provider.workspace = true
@@ -228,7 +227,6 @@ util.workspace = true
 uuid.workspace = true
 vim.workspace = true
 vim_mode_setting.workspace = true
-watch.workspace = true
 web_search.workspace = true
 web_search_providers.workspace = true
 which_key.workspace = true
@@ -250,6 +248,9 @@ gpui = { workspace = true, features = ["profiler", "windows-manifest"] }
 
 [target.'cfg(target_os = "windows")'.build-dependencies]
 windows_resources.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+sandbox_linux.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
 gpui = { workspace = true, features = ["profiler", "wayland", "x11"] }

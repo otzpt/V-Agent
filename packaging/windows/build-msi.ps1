@@ -18,11 +18,11 @@
   Usage:
     pwsh packaging/windows/build-msi.ps1 `
         -TargetDir C:\codebreu-zed-target `
-        -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.3.0-x64.msi
+        -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.3.1-x64.msi
 #>
 param(
     [string]$TargetDir = "C:\codebreu-zed-target",
-    [string]$OutFile   = "$env:USERPROFILE\Downloads\Codebreu-1.3.0-x64.msi"
+    [string]$OutFile   = "$env:USERPROFILE\Downloads\Codebreu-1.3.1-x64.msi"
 )
 
 $ErrorActionPreference = "Stop"
@@ -34,12 +34,17 @@ $icon      = Join-Path $scriptDir "..\..\crates\zed\resources\windows\app-icon.i
 if (-not (Test-Path (Join-Path $release "codebreu.exe"))) {
     throw "codebreu.exe not found in $release. Build it first: cargo build --release --bin codebreu"
 }
+if (-not (Test-Path (Join-Path $release "cli.exe"))) {
+    throw "cli.exe not found in $release. Build it first: cargo build --release --bin cli"
+}
 
 # Stage payload on this (ASCII) path so WiX never sees the repo's non-ASCII path.
 if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
 New-Item -ItemType Directory -Force -Path $stage | Out-Null
 
 Copy-Item (Join-Path $release "codebreu.exe")   $stage
+New-Item -ItemType Directory -Force -Path (Join-Path $stage "bin") | Out-Null
+Copy-Item (Join-Path $release "cli.exe")        (Join-Path $stage "bin\codebreu.exe")
 Copy-Item (Join-Path $release "conpty.dll")    $stage
 Copy-Item (Join-Path $release "OpenConsole.exe") $stage
 Copy-Item $icon (Join-Path $stage "codebreu.ico")

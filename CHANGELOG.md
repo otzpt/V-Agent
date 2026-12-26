@@ -6,6 +6,27 @@ planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
 ## 1.3.1 (unreleased)
 
+Updated to Zed 1.33.0, from 1.28.1. The main changes that come with it:
+
+### Added
+
+- A thinking level (such as Low, High or Max) for Ollama models that offer one.
+- Agent and terminal thread alerts are system notifications instead of pop-ups.
+- The model, profile and thinking level can be changed for one thread only, with
+  `ctrl-enter` or `ctrl-click` in their pickers.
+- `agent.terminal_output_limit_bytes` limits how much command output is sent to
+  the model, and `agent.auto_generate_thread_titles` turns automatic titles off.
+  Both help small local models.
+- A bookmark picker, a branch mode in the Git Panel, a `title_bar.show` setting,
+  and "Open Output in Editor" in the terminal menu.
+
+### Changed
+
+- Faster rendering, terminal, project scanning and large search results.
+- On Windows, the agent's sandbox no longer needs WSL. It needs Windows 11.
+- The file finder no longer starts with the selected text. Set
+  `file_finder.prefill_query_from_selection` to `true` to get that back.
+
 ### Fixed
 
 - The Debian and Ubuntu package now installs the system libraries Codebreu

@@ -121,7 +121,9 @@ impl EntryViewState {
         };
 
         if let Some(key) = active {
-            self.thinking_started_at.entry(key).or_insert_with(Instant::now);
+            self.thinking_started_at
+                .entry(key)
+                .or_insert_with(Instant::now);
         }
 
         // Anything that was streaming but no longer is has finished.
@@ -499,7 +501,7 @@ impl EntryViewState {
                                 let element = create_terminal(
                                     self.workspace.clone(),
                                     self.project.clone(),
-                                    terminal.clone(),
+                                    terminal,
                                     window,
                                     cx,
                                 )

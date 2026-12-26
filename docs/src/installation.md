@@ -65,7 +65,7 @@ equivalent. Do not rename the file:
 
 ```sh
 # The asset name carries the version, so "latest/download" cannot be used here.
-ver=1.3.0
+ver=1.3.1
 curl -LO "https://github.com/otzpt/Codebreu/releases/download/v$ver/codebreu-${ver}_1.x86_64.xbps"
 xbps-rindex -a codebreu-*.x86_64.xbps
 sudo xbps-install -R "$PWD" codebreu

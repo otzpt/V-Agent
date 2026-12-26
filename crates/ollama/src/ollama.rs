@@ -30,6 +30,7 @@ pub struct Model {
     pub supports_tools: Option<bool>,
     pub supports_vision: Option<bool>,
     pub supports_thinking: Option<bool>,
+    pub thinking: Option<Thinking>,
     pub disabled: Option<String>,
     /// Whether `max_tokens` was chosen by Codebreu rather than by the user's
     /// settings or the Modelfile, so it may be lowered if the model fails to load.
@@ -52,6 +53,7 @@ impl Model {
         supports_tools: Option<bool>,
         supports_vision: Option<bool>,
         supports_thinking: Option<bool>,
+        thinking: Option<Thinking>,
     ) -> Self {
         Self {
             name: name.to_owned(),
@@ -61,6 +63,7 @@ impl Model {
             supports_tools,
             supports_vision,
             supports_thinking,
+            thinking,
             disabled: None,
             automatic_context: false,
             digest: None,
@@ -76,6 +79,7 @@ impl Model {
             supports_tools: None,
             supports_vision: None,
             supports_thinking: None,
+            thinking: None,
             disabled: Some(reason),
             automatic_context: false,
             digest: None,
@@ -146,6 +150,21 @@ pub enum OllamaTool {
     Function { function: OllamaFunctionTool },
 }
 
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum ThinkingValue {
+    Boolean(bool),
+    Level(String),
+}
+
+#[cfg_attr(feature = "schemars", derive(schemars::JsonSchema))]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
+pub struct Thinking {
+    pub values: Vec<ThinkingValue>,
+    pub default: ThinkingValue,
+}
+
 #[derive(Serialize, Debug)]
 pub struct ChatRequest {
     pub model: String,
@@ -156,7 +175,7 @@ pub struct ChatRequest {
     pub keep_alive: Option<KeepAlive>,
     pub options: Option<ChatOptions>,
     pub tools: Vec<OllamaTool>,
-    pub think: Option<bool>,
+    pub think: Option<ThinkingValue>,
 }
 
 // https://github.com/ollama/ollama/blob/main/docs/modelfile.md#valid-parameters-and-values
@@ -200,14 +219,6 @@ pub struct LocalModelListing {
 }
 
 #[derive(Serialize, Deserialize)]
-pub struct LocalModel {
-    pub modelfile: String,
-    pub parameters: String,
-    pub template: String,
-    pub details: ModelDetails,
-}
-
-#[derive(Serialize, Deserialize)]
 pub struct ModelDetails {
     pub format: String,
     pub family: String,
@@ -224,6 +235,7 @@ pub struct ModelShow {
     /// The context size set in the model's Modelfile.
     pub num_ctx: Option<u64>,
     pub architecture: Option<String>,
+    pub thinking: Option<Thinking>,
 }
 
 impl<'de> Deserialize<'de> for ModelShow {
@@ -251,6 +263,7 @@ impl<'de> Deserialize<'de> for ModelShow {
                 let mut architecture: Option<String> = None;
                 let mut context_length: Option<u64> = None;
                 let mut num_ctx: Option<u64> = None;
+                let mut thinking: Option<Thinking> = None;
 
                 while let Some(key) = map.next_key::<String>()? {
                     match key.as_str() {
@@ -268,6 +281,9 @@ impl<'de> Deserialize<'de> for ModelShow {
                                     }
                                 }
                             }
+                        }
+                        "thinking" => {
+                            thinking = map.next_value()?;
                         }
                         "model_info" => {
                             let model_info: Value = map.next_value()?;
@@ -295,6 +311,7 @@ impl<'de> Deserialize<'de> for ModelShow {
                     context_length,
                     num_ctx,
                     architecture,
+                    thinking,
                 })
             }
         }
@@ -769,6 +786,62 @@ mod tests {
             context_window("num_ctx 262144", 1_048_576),
             Some(262_144),
             "a Modelfile num_ctx is the user's choice and is not capped"
+        );
+    }
+
+    #[test]
+    fn parse_show_model_thinking_controls() {
+        let response = serde_json::json!({
+            "capabilities": ["completion", "thinking"],
+            "thinking": {
+                "values": ["low", "high", "max"],
+                "default": "max"
+            }
+        });
+
+        let result: ModelShow = serde_json::from_value(response).unwrap();
+        assert_eq!(
+            result.thinking,
+            Some(Thinking {
+                values: vec![
+                    ThinkingValue::Level("low".to_string()),
+                    ThinkingValue::Level("high".to_string()),
+                    ThinkingValue::Level("max".to_string()),
+                ],
+                default: ThinkingValue::Level("max".to_string()),
+            })
+        );
+    }
+
+    #[test]
+    fn parse_show_model_boolean_thinking_controls() {
+        let response = serde_json::json!({
+            "capabilities": ["completion", "thinking"],
+            "thinking": {
+                "values": [false, true],
+                "default": false
+            }
+        });
+
+        let result: ModelShow = serde_json::from_value(response).unwrap();
+        assert_eq!(
+            result.thinking,
+            Some(Thinking {
+                values: vec![ThinkingValue::Boolean(false), ThinkingValue::Boolean(true)],
+                default: ThinkingValue::Boolean(false),
+            })
+        );
+    }
+
+    #[test]
+    fn serialize_thinking_values() {
+        assert_eq!(
+            serde_json::to_value(ThinkingValue::Boolean(true)).unwrap(),
+            serde_json::json!(true)
+        );
+        assert_eq!(
+            serde_json::to_value(ThinkingValue::Level("high".to_string())).unwrap(),
+            serde_json::json!("high")
         );
     }
 

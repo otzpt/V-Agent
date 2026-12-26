@@ -13,8 +13,9 @@ high-performance editor by Zed Industries, Inc.
 - Upstream: https://github.com/zed-industries/zed
 - Copyright © Zed Industries, Inc. and Zed contributors
 - License: **GPL-3.0-or-later** (see `LICENSE-GPL`); portions such as GPUI and
-  other libraries are Apache-2.0 (see `LICENSE-APACHE`)
-- **Currently synced to upstream `v1.28.1` (commit `e8bc16acee5a`).**
+  other libraries are Apache-2.0 (see `LICENSE-APACHE`). Since v1.33.0 GPUI is
+  fetched from https://github.com/zed-industries/gpui
+- **Currently synced to upstream `v1.33.0` (commit `3b41dc2616`).**
 
 Codebreu's history starts from a squashed snapshot rather than a git fork, so
 nothing in the commit graph records which upstream commit it corresponds to.
