@@ -283,7 +283,7 @@ Remaining: verify against a real Fedora install — the binary is built on
 Ubuntu 22.04, so the generated glibc/soname requires must resolve on Fedora,
 which has not been tested on a real system yet.
 
-## Upstream sync: synced to v1.28.1 (2026-12-07; v1.16.3 was 2026-10-10)
+## Upstream sync: synced to v1.33.0 (2026-12-26; v1.28.1 was 2026-12-07)
 
 Synced to `v1.16.3` (`03e2e21e3094`, see `CREDITS.md`); the v1.16.2 and v1.16.3
 syncs are in CHANGELOG.md. Sync one stable tag at a time, using
@@ -375,7 +375,36 @@ review banner to `README.md` whenever source files change (upstream commits
 banner was added to `README.md` after the sync commit, and stays until a human
 has reviewed the branch and removes it by hand.
 
-Next: upstream stable is `v1.31.0`.
+### v1.33.0 (2026-12-26)
+
+Synced from `v1.28.1` (`e8bc16acee5a`) to `v1.33.0` (`3b41dc26161f`) in one
+step: 548 upstream commits, 1416 files. Same method as v1.28.1. In this
+blob-filtered clone, fetch the missing blobs in one batch first
+(`git fetch --filter=blob:none --stdin`); `git merge-tree` otherwise downloads
+them one at a time. Run it with `LC_ALL=C`, or the conflict list is translated.
+
+42 files conflicted, and 36 were deleted on one side and changed on the other
+(all stay deleted). `publish_gpui.yml` was left out. What to know next time:
+
+- GPUI, `http_client`, `sum_tree`, `refineable` and `scheduler` left the
+  repository for https://github.com/zed-industries/gpui. The fork's changes
+  there were comments and one FreeBSD `cfg` in `gpui/src/platform.rs`
+  (`PlatformScreenCaptureFrame`). That line is not in the new repository, so
+  FreeBSD needs it upstream or a patched GPUI.
+- `.rules` became `AGENTS.md`. `CLAUDE.md` is kept as a link to it.
+- `LspInstaller` methods take an `AsyncApp`; `arduino.rs` follows.
+- The Windows sandbox starts commands through a console program built from
+  `crates/cli`. The zip and MSI ship it as `bin\\codebreu.exe`, and the MSI
+  shortcuts carry the app id, which system notifications need.
+
+**Checked on Linux**: `cargo check --workspace --all-targets` and
+`./script/clippy` on 12 crates, both without warnings. Tests of 21 crates pass,
+except `sandbox::network_events_report_denied_hosts`: it re-executes the test
+binary as the sandbox launcher, which only the app binary supports. Three
+`fetch` tests need `example.com` to resolve. A debug build was opened with a
+copy of real 1.3.0 data: settings, threads, Build and Run, Arduino Verify and a
+local Ollama model work. **Not checked**: Windows, Arduino Upload, an agent
+command inside the sandbox, Ollama thinking levels in the interface.
 
 ## Other tracked items (not blocking use)
 
