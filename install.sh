@@ -9,7 +9,7 @@
 # before we know anything about the machine, including whether bash exists.
 #
 # Environment:
-#   CODEBREU_VERSION=1.3.0   install a specific version instead of the latest
+#   CODEBREU_VERSION=1.3.1   install a specific version instead of the latest
 #   CODEBREU_METHOD=tarball  force the portable tarball
 #   CODEBREU_METHOD=xbps     Void: install from the xbps repository, which has to
 #                          be published first. Not auto-detected.

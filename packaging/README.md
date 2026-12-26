@@ -57,7 +57,7 @@ editor the user already has should be their decision, not the installer's.
 
 ```powershell
 # 1. Build the release binary (produces codebreu.exe)
-cargo build --release --bin codebreu
+cargo build --release --package zed --package cli --bin codebreu --bin cli
 
 # 2. Install the WiX tool once
 dotnet tool install --global wix
@@ -65,7 +65,7 @@ dotnet tool install --global wix
 # 3. Build the MSI into Downloads
 pwsh packaging/windows/build-msi.ps1 `
     -TargetDir C:\path\to\target `
-    -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.3.0-x64.msi
+    -OutFile   $env:USERPROFILE\Downloads\Codebreu-1.3.1-x64.msi
 ```
 
 Step 2 currently installs WiX v7, which refuses to build anything until its

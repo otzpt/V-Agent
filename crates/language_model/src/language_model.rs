@@ -129,6 +129,9 @@ pub struct LanguageModel {
     /// request. Only meaningful when `supports_thinking` is `true`.
     pub supports_disabling_thinking: bool,
     pub supports_fast_mode: bool,
+    pub supports_ultrafast_mode: bool,
+    /// Whether instruction updates can retain their positions in conversation history.
+    pub supports_system_prompt_updates: bool,
     /// The effort levels that can be used when thinking.
     pub supported_effort_levels: Arc<[LanguageModelEffortLevel]>,
     /// Whether this model supports provider-side automatic context
@@ -144,6 +147,11 @@ pub struct LanguageModel {
     pub prompt_compaction_strategy: PromptCompactionStrategy,
     pub supports_images: bool,
     pub supports_tools: bool,
+    /// Whether the provider's request conversion acts on
+    /// `LanguageModelToolLoading` and `LanguageModelToolResult::loaded_tools`,
+    /// loading deferred tools without changing the cached prompt prefix.
+    /// Callers check it before deferring tools; the conversions do not.
+    pub supports_tool_search: bool,
     pub tool_choice_support: LanguageModelToolChoiceSupport,
     /// Whether this model or provider supports streaming tool calls.
     pub supports_streaming_tools: bool,
@@ -220,6 +228,8 @@ impl LanguageModel {
             supports_thinking: false,
             supports_disabling_thinking: true,
             supports_fast_mode: false,
+            supports_ultrafast_mode: false,
+            supports_system_prompt_updates: false,
             supported_effort_levels: Arc::default(),
             supports_server_side_compaction: false,
             supports_explicit_compaction: false,
@@ -228,6 +238,7 @@ impl LanguageModel {
             prompt_compaction_strategy: PromptCompactionStrategy::default(),
             supports_images: false,
             supports_tools: false,
+            supports_tool_search: false,
             tool_choice_support: LanguageModelToolChoiceSupport::default(),
             supports_streaming_tools: false,
             supports_split_token_display: false,
@@ -317,6 +328,14 @@ impl LanguageModel {
 
     pub fn supports_fast_mode(&self) -> bool {
         self.supports_fast_mode
+    }
+
+    pub fn supports_speed(&self, speed: Speed) -> bool {
+        match speed {
+            Speed::Standard => true,
+            Speed::Fast => self.supports_fast_mode(),
+            Speed::Ultrafast => self.supports_ultrafast_mode,
+        }
     }
 
     pub fn supported_effort_levels(&self) -> Vec<LanguageModelEffortLevel> {
@@ -468,6 +487,7 @@ pub trait LanguageModelClient: 'static {
                                 Ok(LanguageModelCompletionEvent::Thinking { .. }) => None,
                                 Ok(LanguageModelCompletionEvent::RedactedThinking { .. }) => None,
                                 Ok(LanguageModelCompletionEvent::ReasoningDetails(_)) => None,
+                                Ok(LanguageModelCompletionEvent::InputTransformations(_)) => None,
                                 Ok(LanguageModelCompletionEvent::Stop(_)) => None,
                                 Ok(LanguageModelCompletionEvent::ToolUse(_)) => None,
                                 Ok(LanguageModelCompletionEvent::ToolUseJsonParseError {
@@ -490,40 +510,6 @@ pub trait LanguageModelClient: 'static {
                 stream,
                 last_token_usage,
             })
-        }
-        .boxed()
-    }
-
-    /// Completes `request` from `model`, resolving to its first complete tool use.
-    fn stream_completion_tool(
-        &self,
-        model: &LanguageModel,
-        request: LanguageModelRequest,
-        cx: &AsyncApp,
-    ) -> BoxFuture<'static, Result<LanguageModelToolUse, LanguageModelCompletionError>> {
-        let future = self.stream_completion(model, request, cx);
-
-        async move {
-            let events = future.await?;
-            let mut events = events.fuse();
-
-            while let Some(event) = events.next().await {
-                match event {
-                    Ok(LanguageModelCompletionEvent::ToolUse(tool_use))
-                        if tool_use.is_input_complete =>
-                    {
-                        return Ok(tool_use);
-                    }
-                    Err(err) => {
-                        return Err(err);
-                    }
-                    _ => {}
-                }
-            }
-
-            Err(LanguageModelCompletionError::Other(anyhow::anyhow!(
-                "Stream ended without receiving a complete tool use"
-            )))
         }
         .boxed()
     }
@@ -752,7 +738,7 @@ impl LanguageModelCostInfo {
     }
 
     fn cost_value_to_string(cost: &f64) -> SharedString {
-        if (cost.fract() - 0.0).abs() < std::f64::EPSILON {
+        if (cost.fract() - 0.0).abs() < f64::EPSILON {
             SharedString::from(format!("{:.0}", cost))
         } else {
             SharedString::from(format!("{:.2}", cost))

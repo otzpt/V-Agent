@@ -836,8 +836,7 @@ fn handle_postprocessing() -> Result<()> {
 
         title_tag_contents
             .trim()
-            .strip_suffix("- Codebreu")
-            .unwrap_or(title_tag_contents)
+            .trim_suffix("- Codebreu")
             .trim()
             .to_string()
     }

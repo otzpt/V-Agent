@@ -7,6 +7,8 @@ pub mod archive;
 pub mod command;
 #[cfg(not(target_family = "wasm"))]
 pub mod fs;
+#[cfg(target_os = "linux")]
+pub mod libc_type;
 #[cfg(not(target_family = "wasm"))]
 pub mod process;
 #[cfg(not(target_family = "wasm"))]
@@ -227,8 +229,8 @@ pub fn prevent_root_execution() {
     if is_root && !allow_root {
         eprintln!(
             "\
-Error: Running Zed as root or via sudo is unsupported.
-       Doing so (even once) may subtly break things for all subsequent non-root usage of Zed.
+Error: Running Codebreu as root or via sudo is unsupported.
+       Doing so (even once) may subtly break things for all subsequent non-root usage of Codebreu.
        It is untested and not recommended, don't complain when things break.
        If you wish to proceed anyways, set `ZED_ALLOW_ROOT=true` in your environment."
         );
@@ -445,31 +447,6 @@ pub fn set_pre_exec_to_start_new_session(
     command
 }
 
-pub fn merge_json_lenient_value_into(
-    source: serde_json_lenient::Value,
-    target: &mut serde_json_lenient::Value,
-) {
-    match (source, target) {
-        (serde_json_lenient::Value::Object(source), serde_json_lenient::Value::Object(target)) => {
-            for (key, value) in source {
-                if let Some(target) = target.get_mut(&key) {
-                    merge_json_lenient_value_into(value, target);
-                } else {
-                    target.insert(key, value);
-                }
-            }
-        }
-
-        (serde_json_lenient::Value::Array(source), serde_json_lenient::Value::Array(target)) => {
-            for value in source {
-                target.push(value);
-            }
-        }
-
-        (source, target) => *target = source,
-    }
-}
-
 /// Merges `source` into `target`: objects are merged recursively, key by key;
 /// any other colliding value in `target` — including arrays — is replaced by
 /// `source`'s value wholesale.
@@ -616,11 +593,6 @@ mod rng {
                 rng,
                 simple_text: std::env::var("SIMPLE_TEXT").is_ok_and(|v| !v.is_empty()),
             }
-        }
-
-        pub fn with_simple_text(mut self) -> Self {
-            self.simple_text = true;
-            self
         }
     }
 

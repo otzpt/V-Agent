@@ -17,7 +17,6 @@ doctest = false
 
 [dependencies]
 anyhow.workspace = true
-const_format.workspace = true
 dirs.workspace = true
 ignore.workspace = true
 util.workspace = true

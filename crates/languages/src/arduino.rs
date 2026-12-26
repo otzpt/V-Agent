@@ -521,29 +521,37 @@ impl LspInstaller for ArduinoLspAdapter {
         version: GitHubLspBinaryVersion,
         container_dir: PathBuf,
         delegate: &Arc<dyn LspAdapterDelegate>,
-    ) -> impl Send + Future<Output = Result<LanguageServerBinary>> + use<> {
+        cx: AsyncApp,
+    ) -> impl Future<Output = Result<LanguageServerBinary>> + use<> {
         let delegate = delegate.clone();
-        async move {
-            let version_dir =
-                container_dir.join(format!("arduino-language-server_{}", version.name));
-            let binary_path = version_dir.join(language_server_file_name());
-            if !binary_path.is_file() {
-                let kind = if consts::OS == "windows" {
-                    AssetKind::Zip
-                } else {
-                    AssetKind::TarGz
-                };
-                download_server_binary(
-                    delegate.background_executor(),
-                    delegate.http_client(),
-                    &version.url,
-                    version.digest.as_deref(),
-                    &version_dir,
-                    kind,
-                )
-                .await?;
-                remove_matching(&container_dir, |entry| entry != version_dir).await;
+        let download = cx.background_executor().spawn({
+            let delegate = delegate.clone();
+            async move {
+                let version_dir =
+                    container_dir.join(format!("arduino-language-server_{}", version.name));
+                let binary_path = version_dir.join(language_server_file_name());
+                if !binary_path.is_file() {
+                    let kind = if consts::OS == "windows" {
+                        AssetKind::Zip
+                    } else {
+                        AssetKind::TarGz
+                    };
+                    download_server_binary(
+                        delegate.background_executor(),
+                        delegate.http_client(),
+                        &version.url,
+                        version.digest.as_deref(),
+                        &version_dir,
+                        kind,
+                    )
+                    .await?;
+                    remove_matching(&container_dir, |entry| entry != version_dir).await;
+                }
+                anyhow::Ok(binary_path)
             }
+        });
+        async move {
+            let binary_path = download.await?;
 
             // The server runs clangd underneath; fetch the same build Codebreu
             // uses for C++ when nothing else provides one.
@@ -558,7 +566,12 @@ impl LspInstaller for ArduinoLspAdapter {
                 {
                     let clangd_version = c::latest_clangd_version(&delegate, false).await?;
                     CLspAdapter
-                        .fetch_server_binary(clangd_version, clangd_dir.to_path_buf(), &delegate)
+                        .fetch_server_binary(
+                            clangd_version,
+                            clangd_dir.to_path_buf(),
+                            &delegate,
+                            cx,
+                        )
                         .await?;
                 }
             }
@@ -571,6 +584,7 @@ impl LspInstaller for ArduinoLspAdapter {
         &self,
         container_dir: PathBuf,
         delegate: &dyn LspAdapterDelegate,
+        _: AsyncApp,
     ) -> Option<LanguageServerBinary> {
         let path = downloaded_language_server(&container_dir).await?;
         arduino_language_server(path, delegate).await.log_err()
