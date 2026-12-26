@@ -57,7 +57,7 @@ editor the user already has should be their decision, not the installer's.
 
 ```powershell
 # 1. Build the release binary (produces codebreu.exe)
-cargo build --release --bin codebreu
+cargo build --release --package zed --package cli --bin codebreu --bin cli
 
 # 2. Install the WiX tool once
 dotnet tool install --global wix
