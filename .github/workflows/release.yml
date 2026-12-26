@@ -138,14 +138,18 @@ jobs:
           Copy-Item "$rel/codebreu.exe" $out
           New-Item -ItemType Directory -Force "$out/bin" | Out-Null
           Copy-Item "$rel/cli.exe" "$out/bin/codebreu.exe"
-          foreach ($f in @("conpty.dll","OpenConsole.exe")) {
-            if (Test-Path "$rel/$f") { Copy-Item "$rel/$f" $out }
+          # The terminal needs these. crates/zed/build.rs only warns when it
+          # cannot fetch them, so stop here if one is missing.
+          $ErrorActionPreference = "Stop"
+          Copy-Item "$rel/conpty.dll" $out
+          foreach ($arch in @("x64","arm64")) {
+            New-Item -ItemType Directory -Force "$out/$arch" | Out-Null
+            Copy-Item "$rel/$arch/OpenConsole.exe" "$out/$arch/"
           }
           Compress-Archive -Path "$out/*" -DestinationPath "$out.zip" -Force
 
       - name: Package Windows (MSI)
         if: runner.os == 'Windows'
-        continue-on-error: true
         shell: pwsh
         run: |
           dotnet tool install --global wix 2>&1 | Out-Null
@@ -418,6 +422,8 @@ jobs:
           cp voidpkg/codebreu-*.x86_64.xbps "$GITHUB_WORKSPACE/"
 
       - name: Upload artifacts
+        # Keep what was packaged when a later packaging step fails.
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: Codebreu-${{ matrix.name }}

@@ -46,7 +46,10 @@ Copy-Item (Join-Path $release "codebreu.exe")   $stage
 New-Item -ItemType Directory -Force -Path (Join-Path $stage "bin") | Out-Null
 Copy-Item (Join-Path $release "cli.exe")        (Join-Path $stage "bin\codebreu.exe")
 Copy-Item (Join-Path $release "conpty.dll")    $stage
-Copy-Item (Join-Path $release "OpenConsole.exe") $stage
+foreach ($arch in @("x64", "arm64")) {
+    New-Item -ItemType Directory -Force (Join-Path $stage $arch) | Out-Null
+    Copy-Item (Join-Path $release "$arch\OpenConsole.exe") (Join-Path $stage $arch)
+}
 Copy-Item $icon (Join-Path $stage "codebreu.ico")
 
 $amd = Join-Path $release "amd_ags_x64.dll"

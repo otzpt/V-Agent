@@ -57,8 +57,13 @@
       <Component Id="ConptyDll">
         <File Source="$(var.StageDir)\conpty.dll" KeyPath="yes" />
       </Component>
-      <Component Id="OpenConsoleExe">
-        <File Source="$(var.StageDir)\OpenConsole.exe" KeyPath="yes" />
+      <!-- conpty.dll starts the host that matches the machine, from the
+           folder named after its architecture. -->
+      <Component Id="OpenConsoleX64" Subdirectory="x64">
+        <File Id="OpenConsoleX64" Source="$(var.StageDir)\x64\OpenConsole.exe" KeyPath="yes" />
+      </Component>
+      <Component Id="OpenConsoleArm64" Subdirectory="arm64">
+        <File Id="OpenConsoleArm64" Source="$(var.StageDir)\arm64\OpenConsole.exe" KeyPath="yes" />
       </Component>
       <!-- Optional. build-msi.ps1 sets HaveAmdAgs=no when the DLL is not on
            the build machine; without this guard WiX fails with WIX0103 on a

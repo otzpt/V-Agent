@@ -396,6 +396,8 @@ them one at a time. Run it with `LC_ALL=C`, or the conflict list is translated.
 - The Windows sandbox starts commands through a console program built from
   `crates/cli`. The zip and MSI ship it as `bin\codebreu.exe`, and the MSI
   shortcuts carry the app id, which system notifications need.
+- `crates/zed/build.rs` puts `OpenConsole.exe` in `x64\` and `arm64\`, not
+  beside `conpty.dll`. The zip and MSI follow that layout.
 
 **Checked on Linux**: `cargo check --workspace --all-targets` and
 `./script/clippy` on 12 crates, both without warnings. Tests of 21 crates pass,
