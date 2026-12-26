@@ -162,6 +162,9 @@ jobs:
       # the window WM_CLASS. That is what makes the desktop show Codebreu's icon
       # instead of Zed's (the previous "dev.zed.Zed" id matched an installed
       # Zed's icon). StartupWMClass ties the running window to this entry.
+      # dpkg-deb does not scan the ELF the way rpmbuild does, so Depends: is hand
+      # listed: the NEEDED libraries plus the ones opened at run time (wayland,
+      # vulkan, egl, fontconfig). The "t64" names are Ubuntu 24.04+ / Debian 13+.
       - name: Package Linux (.deb)
         if: runner.os == 'Linux'
         continue-on-error: true
@@ -182,6 +185,8 @@ jobs:
           Architecture: amd64
           Conflicts: v-agent
           Replaces: v-agent
+          Depends: libc6 (>= 2.35), libgcc-s1, libstdc++6 (>= 11), libasound2t64 | libasound2, libglib2.0-0t64 | libglib2.0-0, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-egl1, libvulkan1, libegl1, libfontconfig1
+          Recommends: git, mesa-vulkan-drivers | vulkan-icd
           Maintainer: Codebreu <codebreu@noreply.invalid>
           Description: A native, GPU-accelerated code editor with local-first AI.
           EOF
