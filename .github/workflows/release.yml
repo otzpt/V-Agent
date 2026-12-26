@@ -118,7 +118,7 @@ jobs:
           # as bin/codebreu.exe, the first place the app looks for it.
           LAUNCHER=""
           if [ "$RUNNER_OS" = "Windows" ]; then
-            LAUNCHER="--bin cli"
+            LAUNCHER="--package zed --package cli --bin cli"
           fi
           if ! cargo build --release --target ${{ matrix.target }} $LAUNCHER --bin codebreu 2>&1 | tee build.log; then
             echo "----- error lines -----"

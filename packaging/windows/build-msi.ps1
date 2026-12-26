@@ -35,7 +35,7 @@ if (-not (Test-Path (Join-Path $release "codebreu.exe"))) {
     throw "codebreu.exe not found in $release. Build it first: cargo build --release --bin codebreu"
 }
 if (-not (Test-Path (Join-Path $release "cli.exe"))) {
-    throw "cli.exe not found in $release. Build it first: cargo build --release --bin cli"
+    throw "cli.exe not found in $release. Build it first: cargo build --release --package cli --bin cli"
 }
 
 # Stage payload on this (ASCII) path so WiX never sees the repo's non-ASCII path.
