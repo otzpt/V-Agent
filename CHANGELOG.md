@@ -4,7 +4,7 @@ Notable changes to Codebreu, called V-Agent up to 1.2.2. Releases before 1.0.1 a
 [GitHub releases page](https://github.com/otzpt/Codebreu/releases). Work that is
 planned but not done lives in [ROADMAP.md](./ROADMAP.md).
 
-## 1.3.0 (unreleased)
+## 1.3.0 (2026-12-26)
 
 ### Added
 
