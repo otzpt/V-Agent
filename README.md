@@ -96,8 +96,9 @@ threads and extensions move over on their own.
 ## Set up local AI
 
 1. Install [Ollama](https://ollama.com/download).
-2. Download a model that supports tools, for example `ollama pull qwen3:8b` for
-   a GPU with 8 GB of memory.
+2. Download a model that supports tools, for example `ollama pull gpt-oss:20b` for
+   a GPU with 8 GB of memory and 16 GB of RAM. With 32 GB of RAM, use
+   `qwen4:35b-a3b-q4_K_M`.
 3. Open the agent panel and pick the model.
 
 [Choosing a model](./docs/src/ai/use-a-local-model.md#choosing-a-model) compares
