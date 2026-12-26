@@ -394,7 +394,7 @@ them one at a time. Run it with `LC_ALL=C`, or the conflict list is translated.
 - `.rules` became `AGENTS.md`. `CLAUDE.md` is kept as a link to it.
 - `LspInstaller` methods take an `AsyncApp`; `arduino.rs` follows.
 - The Windows sandbox starts commands through a console program built from
-  `crates/cli`. The zip and MSI ship it as `bin\\codebreu.exe`, and the MSI
+  `crates/cli`. The zip and MSI ship it as `bin\codebreu.exe`, and the MSI
   shortcuts carry the app id, which system notifications need.
 
 **Checked on Linux**: `cargo check --workspace --all-targets` and
