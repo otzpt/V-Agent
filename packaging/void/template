@@ -21,7 +21,7 @@
 # today). Hence archs is x86_64 and xbps-src will refuse the musl masterdir.
 
 pkgname=codebreu-bin
-version=1.2.2
+version=1.3.0
 revision=1
 archs="x86_64"
 # Libraries the ELF links directly (glib, libxcb, libxkbcommon, alsa-lib,
@@ -43,8 +43,8 @@ homepage="https://github.com/otzpt/Codebreu"
 # vsrcextract aborts with "unknown distfile suffix" on a .png.
 distfiles="${homepage}/releases/download/v${version}/Codebreu-linux-x86_64.tar.gz
  ${homepage}/raw/v${version}/crates/zed/resources/app-icon.png>codebreu.png"
-checksum="046716e3d846cde8849efc5334dcf6b91b6945369990d0c8013c0130ed68c3ff
- 7440d457850047c98a85a691073ccdfb04cf3186d6eccc3f32baaa1111c878bd"
+checksum="937b895630cf4fc44a44ff770b21a0cc6c0372acf8b9ff540e6a49b213af4548
+ bd05111dd0c7b100e264728c6fcab24c797ec472db6536ca7f2db3c3a4e6a58c"
 skip_extraction="codebreu.png"
 # Upstream ships the binary unstripped so its own hang detector can symbolize
 # backtraces. Matches options=('!strip') in the Arch PKGBUILD.
